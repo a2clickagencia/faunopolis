@@ -143,7 +143,7 @@ function init(){
   // poças de luz no chão (noite)
   const pc = document.createElement('canvas'); pc.width = pc.height = 128;
   const pg = pc.getContext('2d'); const gr = pg.createRadialGradient(64, 64, 4, 64, 64, 64);
-  gr.addColorStop(0, 'rgba(255,214,140,1)'); gr.addColorStop(.45, 'rgba(255,190,110,.42)'); gr.addColorStop(1, 'rgba(255,170,90,0)');
+  gr.addColorStop(0, 'rgba(255,214,140,.85)'); gr.addColorStop(.5, 'rgba(255,190,110,.3)'); gr.addColorStop(1, 'rgba(255,170,90,0)');
   pg.fillStyle = gr; pg.fillRect(0, 0, 128, 128);
   const poolTex = new THREE.CanvasTexture(pc);
   matPool = new THREE.MeshBasicMaterial({map: poolTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0, toneMapped: false});
@@ -231,6 +231,21 @@ function paverTextures(){
   }
   const map = new THREE.CanvasTexture(cc); map.encoding = THREE.sRGBEncoding; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.anisotropy = 8;
   return {map, normal: normalFromHeight(hc, 3.2)};
+}
+/* v2.6: textura 3D de cada material de caminho, gerada a partir do mesmo desenho do 2D */
+function pathMatTextures(m){
+  const S = 256, c = document.createElement('canvas'); c.width = c.height = S;
+  const g = c.getContext('2d'); g.scale(S / FP.TILE, S / FP.TILE); FP.Render.paintPathTile(g, m, FP.TILE);
+  const map = new THREE.CanvasTexture(c); map.encoding = THREE.sRGBEncoding; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.anisotropy = 4;
+  return {map, normal: normalFromHeight(c, 2.2)};
+}
+function cageNetTex(){
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  g.fillStyle = 'rgba(190,200,206,.16)'; g.fillRect(0, 0, 64, 64); // leve véu: a tela continua visível de longe
+  g.strokeStyle = 'rgba(225,232,236,.95)'; g.lineWidth = 3;
+  g.beginPath(); for (let k = -64; k <= 64; k += 16){ g.moveTo(k, 0); g.lineTo(k + 64, 64); g.moveTo(k, 64); g.lineTo(k + 64, 0); } g.stroke();
+  const tx = new THREE.CanvasTexture(c); tx.wrapS = tx.wrapT = THREE.RepeatWrapping; tx.anisotropy = 4;
+  return tx;
 }
 function asphaltTextures(){
   const n = noiseCanvas(256, 6, 4, 11);
@@ -391,6 +406,8 @@ R3.miniInfo = () => ({x: C.tx, y: C.ty, yaw: C.yaw});
 /* =============== CONSTRUÇÃO DA CENA =============== */
 let SUB = 2;                  // subdivisões do terreno por tile (1 nas qualidades baixas; definido ao iniciar o 3D)
 const WATER_Y = -.1;          // nível da água
+let pathMeshes = {}, cageWallMesh, cagePostMesh, cageRoofMesh;
+const CAGE_H = 2.6;
 let terrainMesh, terrainGeo, waterMesh, pathMesh, roadMesh, curbMesh, grassMesh, lineMesh, fenceMesh, postMesh, ownedLineMesh, overlayMesh, overlayCanvas, overlayCtx, overlayTex;
 let decoGroup, bldGroup, signGroup, animalGroup, carGroup, haloGroup;
 let bulbMesh, poolMesh;
@@ -434,6 +451,13 @@ function buildStatic(){
   const as = asphaltTextures();
   matRoad = PBR({map: as.map, normalMap: as.normal, normalScale: new THREE.Vector2(.5, .5), roughness: .92, envMapIntensity: .4, polygonOffset: true, polygonOffsetFactor: -1});
   pathMesh = new THREE.Mesh(new THREE.BufferGeometry(), matPath); pathMesh.receiveShadow = true; pathMesh.frustumCulled = false; scene.add(pathMesh);
+  pathMeshes = {1: pathMesh};
+  Object.keys(FP.PATHS).forEach(k => {
+    if (+k === 1) return;
+    const tx = pathMatTextures(+k);
+    const m = new THREE.Mesh(new THREE.BufferGeometry(), PBR({map: tx.map, normalMap: tx.normal, normalScale: new THREE.Vector2(.7, .7), roughness: FP.PATHS[k].key === 'concreto' ? .8 : .92, envMapIntensity: .5, polygonOffset: true, polygonOffsetFactor: -1}));
+    m.receiveShadow = true; m.frustumCulled = false; scene.add(m); pathMeshes[k] = m;
+  });
   roadMesh = new THREE.Mesh(new THREE.BufferGeometry(), matRoad); roadMesh.receiveShadow = true; roadMesh.frustumCulled = false; scene.add(roadMesh);
   curbMesh = new THREE.InstancedMesh(M3.S.rbox(1, .07, .1, .025, 1), matCurb, 24000);
   curbMesh.receiveShadow = true; curbMesh.castShadow = true; curbMesh.frustumCulled = false; curbMesh.count = 0; scene.add(curbMesh);
@@ -449,6 +473,17 @@ function buildStatic(){
   const postG = M3.S.lathe('fpost', [[0, 0], [.055, 0], [.05, .88], [.035, .96], [0, .98]], 10);
   postMesh = new THREE.InstancedMesh(postG, matPost, 20000);
   postMesh.castShadow = true; postMesh.receiveShadow = true; postMesh.frustumCulled = false; postMesh.count = 0; scene.add(postMesh);
+  // --- v2.6: viveiros telados (paredes e teto de tela, postes de metal) ---
+  const net = cageNetTex(), netRoof = net.clone(); netRoof.needsUpdate = true;
+  net.repeat.set(2, 2 * CAGE_H);
+  const wallG = new THREE.PlaneGeometry(1, CAGE_H); wallG.translate(0, CAGE_H / 2, 0);
+  cageWallMesh = new THREE.InstancedMesh(wallG, new THREE.MeshStandardMaterial({map: net, transparent: true, side: THREE.DoubleSide, color: 0xdfe6ea, metalness: .3, roughness: .6, depthWrite: false}), 12000);
+  const roofG = new THREE.PlaneGeometry(1, 1); roofG.rotateX(-Math.PI / 2);
+  netRoof.repeat.set(2, 2);
+  cageRoofMesh = new THREE.InstancedMesh(roofG, new THREE.MeshStandardMaterial({map: netRoof, transparent: true, opacity: .8, side: THREE.DoubleSide, color: 0xdfe6ea, metalness: .3, roughness: .6, depthWrite: false}), 30000);
+  cagePostMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(.04, .045, CAGE_H, 6).translate(0, CAGE_H / 2, 0), PBR({color: col('#4a545a'), metalness: .6, roughness: .45}), 12000);
+  [cageWallMesh, cageRoofMesh, cagePostMesh].forEach(m => { m.frustumCulled = false; m.count = 0; scene.add(m); });
+  cagePostMesh.castShadow = true;
   ownedLineMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), matLine, 4000);
   ownedLineMesh.frustumCulled = false; ownedLineMesh.count = 0; scene.add(ownedLineMesh);
   // --- sobreposição das ferramentas ---
@@ -610,8 +645,9 @@ function quadGeo(list, y){
 function rebuildPaths(G){
   mats();
   const paths = [], roads = [];
-  for (let i = 0; i < FP.W * FP.H; i++){ if (G.path[i]) paths.push(i); else if (G.road[i]) roads.push(i); }
-  pathMesh.geometry.dispose(); pathMesh.geometry = quadGeo(paths, .03);
+  const byMat = {}; Object.keys(pathMeshes).forEach(k => byMat[k] = []);
+  for (let i = 0; i < FP.W * FP.H; i++){ const m = G.path[i]; if (m){ paths.push(i); (byMat[m] || byMat[1]).push(i); } else if (G.road[i]) roads.push(i); }
+  Object.keys(pathMeshes).forEach(k => { const pm = pathMeshes[k]; pm.geometry.dispose(); pm.geometry = quadGeo(byMat[k], .03); pm.visible = byMat[k].length > 0; });
   roadMesh.geometry.dispose(); roadMesh.geometry = quadGeo(roads, .02);
   // meio-fio nas bordas do caminho
   let k = 0; const max = curbMesh.instanceMatrix.count;
@@ -724,11 +760,32 @@ function rebuildFences(G){
   const maxF = fenceMesh.instanceMatrix.count, maxP = postMesh.instanceMatrix.count;
   const qz = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
   const rail = (x, z, horiz) => { for (const hh of [.3, .58, .84]){ if (k >= maxF) return; V3.set(x, hh, z); S3.set(1, 1, 1); M4.compose(V3, horiz ? Q0 : qz, S3); fenceMesh.setMatrixAt(k++, M4); } };
+  let cw = 0, cr = 0, cp = 0; const cposts = new Set();
+  const maxW = cageWallMesh.instanceMatrix.count, maxR = cageRoofMesh.instanceMatrix.count;
+  const cages = FP.Render.cageSet || new Set();
+  const wall = (x, z, horiz) => { if (cw >= maxW) return; V3.set(x, 0, z); S3.set(1, 1, 1); M4.compose(V3, horiz ? Q0 : qz, S3); cageWallMesh.setMatrixAt(cw++, M4); };
   Object.values(G.enclosures).forEach(e => {
+    const caged = cages.has(e.id);
     e.tiles.forEach(i => {
       const x = i % FP.W, y = (i / FP.W) | 0, id = e.id;
       const top = y === 0 || G.enc[i - FP.W] !== id, bot = y === FP.H - 1 || G.enc[i + FP.W] !== id;
       const lef = x === 0 || G.enc[i - 1] !== id, rig = x === FP.W - 1 || G.enc[i + 1] !== id;
+      if (caged){
+        // v2.6: viveiro telado — paredes altas de tela e teto fechado
+        if (cr < maxR){ V3.set(x + .5, CAGE_H, y + .5); S3.set(1, 1, 1); M4.compose(V3, Q0, S3); cageRoofMesh.setMatrixAt(cr++, M4); }
+        if (top) wall(x + .5, y + .02, true);
+        if (bot) wall(x + .5, y + .98, true);
+        if (lef) wall(x + .02, y + .5, false);
+        if (rig) wall(x + .98, y + .5, false);
+        // postes só nos cantos e a cada 3 tiles (menos peças = mais leve)
+        if (top && (lef || x % 3 === 0)) cposts.add(x + ',' + y);
+        if (top && rig) cposts.add((x + 1) + ',' + y);
+        if (bot && (lef || x % 3 === 0)) cposts.add(x + ',' + (y + 1));
+        if (bot && rig) cposts.add((x + 1) + ',' + (y + 1));
+        if (lef && y % 3 === 0) cposts.add(x + ',' + y);
+        if (rig && y % 3 === 0) cposts.add((x + 1) + ',' + y);
+        return;
+      }
       if (top){ rail(x + .5, y + .04, true); posts.add(x + ',' + y); posts.add((x + 1) + ',' + y); }
       if (bot){ rail(x + .5, y + .96, true); posts.add(x + ',' + (y + 1)); posts.add((x + 1) + ',' + (y + 1)); }
       if (lef){ rail(x + .04, y + .5, false); posts.add(x + ',' + y); posts.add(x + ',' + (y + 1)); }
@@ -739,6 +796,9 @@ function rebuildFences(G){
   fenceMesh.count = k; postMesh.count = p;
   fenceMesh.instanceMatrix.needsUpdate = true; postMesh.instanceMatrix.needsUpdate = true;
   stash(fenceMesh); stash(postMesh);
+  cposts.forEach(s => { if (cp >= cagePostMesh.instanceMatrix.count) return; const [x, y] = s.split(','); V3.set(+x, 0, +y); S3.set(1, 1, 1); M4.compose(V3, Q0, S3); cagePostMesh.setMatrixAt(cp++, M4); });
+  cageWallMesh.count = cw; cageRoofMesh.count = cr; cagePostMesh.count = cp;
+  [cageWallMesh, cageRoofMesh, cagePostMesh].forEach(m => { m.instanceMatrix.needsUpdate = true; stash(m); });
 }
 
 /* ---------------- Vegetação, decoração e brinquedos ---------------- */
@@ -756,7 +816,7 @@ function rebuildDecos(G){
     if (d.luz){
       const [ox, oz] = d.naBorda ? FP.World.borderOffset(G, o.x, o.y) : [0, 0];
       (M3.LIGHTS[o.type] || [[0, .5, 0]]).forEach(([lx, ly, lz]) => bulbs.push([o.x + .5 + ox + lx, ly + (G.path[U.idx(o.x, o.y)] ? .03 : 0), o.y + .5 + oz + lz]));
-      pools.push([o.x + .5 + ox, o.y + .5 + oz, (d.alcance || 3) * 1.7]);
+      pools.push([o.x + .5 + ox, o.y + .5 + oz, (d.alcance || 3) * 2]);
     } else if (o.type === 'cristal' || o.type === 'arvore_mistica') pools.push([o.x + .5, o.y + .5, 2.4]);
   });
   Object.keys(groups).forEach(k => {
@@ -842,7 +902,7 @@ function updateView(){
     // prepara uma área um pouco maior, para não refazer a cada passo da câmera
     const mx = Math.max(4, (V.x1 - V.x0) * .18), my = Math.max(4, (V.y1 - V.y0) * .18);
     A.x0 = V.x0 - mx; A.x1 = V.x1 + mx; A.y0 = V.y0 - my; A.y1 = V.y1 + my; A.ok = true;
-    [grassMesh, fenceMesh, postMesh, curbMesh, lineMesh, ownedLineMesh, bulbMesh, poolMesh].concat(decoMeshes).forEach(cullInst);
+    [grassMesh, fenceMesh, postMesh, curbMesh, lineMesh, ownedLineMesh, bulbMesh, poolMesh, cageWallMesh, cageRoofMesh, cagePostMesh].concat(decoMeshes).forEach(cullInst);
     halos.forEach(h => h.visible = inView(h.position.x, h.position.z, 0));
     halosApplied = halos.length;
     // terreno: só a faixa de linhas visível (o índice está organizado por linhas)
@@ -1212,7 +1272,7 @@ function updateLighting(G){
   if (Q().env) updateEnv(Math.round(hr * 2) / 2);
   else hemi.intensity = 1.25 * (1 - d * .7);
   matGlow.color.setRGB(.6 + d * .5, .55 + d * .45, .42 + d * .3);
-  matPool.opacity = d * .8; matHalo.opacity = d * .7;
+  matPool.opacity = d * .5; matHalo.opacity = d * .42; // v2.6: menos brilho somado entre postes vizinhos
   matWin.emissive.setRGB(d * .9, d * .7, d * .3);
   renderer.toneMappingExposure = .86 - d * .08;
 }
@@ -1232,7 +1292,7 @@ R3.draw = function(dt){
     const tChanged = updateTerrain(G, !prev.ground);
     const dsig = oc + ':' + os;
     if (dsig !== decoSig){ decoSig = dsig; rebuildDecos(G); rebuildBuildings(G); }
-    let es = ''; for (const k in G.enclosures){ const e = G.enclosures[k]; es += k + ':' + e.tiles.length + ':' + e.minX + ':' + e.minY + ':' + e.maxX + ';'; }
+    let es = ''; for (const k in G.enclosures){ const e = G.enclosures[k]; es += k + ':' + e.tiles.length + ':' + e.minX + ':' + e.minY + ':' + e.maxX + (FP.Render.cageSet && FP.Render.cageSet.has(e.id) ? 'c' : '') + ';'; }
     if (es !== encSig){ encSig = es; rebuildFences(G); }
     const gs = dsig + '|' + es;
     if (tChanged || gs !== grassSig){ grassSig = gs; rebuildGrass(G); }

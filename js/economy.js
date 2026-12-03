@@ -209,7 +209,7 @@ E.checkStage = function(){
     M.refresh(true);
   }
 };
-E.unlocked = function(item){ return !item.stage || FP.G.stage >= item.stage || FP.G.mode === 'livre'; };
+E.unlocked = function(item){ return !item.stage || FP.G.stage >= item.stage || FP.isFreeMode(FP.G); };
 E.speciesUnlocked = spId => E.unlocked(FP.SPECIES[spId]) && E.unlocked(FP.BIOMES[FP.SPECIES[spId].bioma]);
 
 /* ---------- Mercado de animais ---------- */

@@ -76,8 +76,8 @@ UI.renderCamBar = function(){
   bar.classList.toggle('is3d', cur !== '2d');
 };
 function newGameDialog(mode){
-  UI.modal(`<h2>${mode === 'livre' ? '🌿 Modo livre' : '🏆 Nova carreira'}</h2>
-    <p>${mode === 'livre' ? 'Todo o conteúdo liberado e R$ 500.000 para construir o zoológico dos seus sonhos, sem risco de falência.' : 'Comece com R$ 60.000, um terreno pequeno e poucas espécies. Cresça em 5 etapas até o conteúdo fantástico.'}</p>
+  UI.modal(`<h2>${mode === 'criativo' ? '🎨 Modo criativo' : mode === 'livre' ? '🌿 Modo livre' : '🏆 Nova carreira'}</h2>
+    <p>${mode === 'criativo' ? 'Como no modo criativo dos jogos de construção: <b>o mapa inteiro já vem comprado</b>, todas as espécies, plantas, brinquedos, estruturas e instalações liberadas e <b>R$ 10.000.000</b> em caixa, sem risco de falência.' : mode === 'livre' ? 'Todo o conteúdo liberado e R$ 500.000 para construir o zoológico dos seus sonhos, sem risco de falência.' : 'Comece com R$ 60.000, um terreno pequeno e poucas espécies. Cresça em 5 etapas até o conteúdo fantástico.'}</p>
     <label class="field">Nome do seu zoológico<input id="ng-name" maxlength="32" value="Zoológico ${esc(U.pick(['Vale Verde','Sol Nascente','Horizonte','Raízes','Bicho Feliz','Mata Viva','Arco-Íris','Boa Vista']))}"></label>
     <div class="modal-actions"><button class="btn ghost" data-close>Cancelar</button><button class="btn primary" id="ng-go">Começar</button></div>`);
   $('#ng-go').onclick = () => {
@@ -87,12 +87,13 @@ function newGameDialog(mode){
     FP.Economy.computeAttraction();
     UI.startGame();
     UI.notify('info', 'Bem-vindo(a) a ' + name + '!', 'Abra o Guia rápido (botão 📘) para os primeiros passos. Dica: comece desenhando um recinto e ligando-o a um caminho.', {panel: 'guide'});
-    if (mode !== 'livre') UI.openPanel('guide');
+    if (mode === 'carreira') UI.openPanel('guide');
   };
 }
 UI.initMenu = function(){
   $('#menu-new').onclick = () => { FP.Audio.play('click'); newGameDialog('carreira'); };
   $('#menu-free').onclick = () => { FP.Audio.play('click'); newGameDialog('livre'); };
+  $('#menu-creative').onclick = () => { FP.Audio.play('click'); newGameDialog('criativo'); };
   $('#menu-continue').onclick = () => { if (FP.Save.load('auto')){ UI.startGame(); UI.toast('Jogo carregado.'); } };
   $('#menu-load').onclick = () => UI.loadDialog();
   $('#menu-help').onclick = () => UI.helpDialog();
@@ -264,7 +265,7 @@ UI.renderTop = function(){
   const open = G.hour >= FP.OPEN_H && G.hour < FP.CLOSE_H;
   $('#t-time').textContent = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0') + (open ? ' · aberto' : ' · fechado');
   $('#t-date').textContent = 'Dia ' + G.day + ' · ' + U.dateStr(G.day);
-  $('#t-stage').textContent = G.mode === 'livre' ? 'Modo livre' : 'Etapa ' + G.stage + ' · ' + FP.STAGES[G.stage].nome;
+  $('#t-stage').textContent = G.mode === 'criativo' ? 'Modo criativo' : G.mode === 'livre' ? 'Modo livre' : 'Etapa ' + G.stage + ' · ' + FP.STAGES[G.stage].nome;
   document.querySelectorAll('#speed button').forEach(b => b.classList.toggle('on', (b.dataset.speed === 'pause' && G.paused) || (!G.paused && +b.dataset.speed === G.speed)));
   if (G.event) $('#t-event').innerHTML = FP.EVENTS[G.event.id].icone + ' ' + FP.EVENTS[G.event.id].nome + ' (' + G.event.left + 'd)'; else $('#t-event').innerHTML = '';
 };
@@ -274,7 +275,7 @@ UI.setSpeed = s => { FP.G.speed = s; FP.G.paused = false; UI.renderTop(); };
 /* =============== BARRA DE CONSTRUÇÃO =============== */
 const BUILD_CATS = [
   {id:'select', icone:'🖱️', nome:'Selecionar / inspecionar', tool:'select'},
-  {id:'path', icone:'🛤️', nome:'Caminhos (C)', tool:'path'},
+  {id:'path', icone:'🛤️', nome:'Caminhos e pisos (C)', fly:'paths'},
   {id:'enclosure', icone:'🧱', nome:'Novo recinto (R) — pode ser desenhado sobre outro recinto para redesignar a área', tool:'enclosure'},
   {id:'release', icone:'🔓', nome:'Liberar área de recinto (X) — remove a designação sem demolir', tool:'release'},
   {id:'terrain', icone:'🏞️', nome:'Terreno e biomas', fly:'terrain'},
@@ -317,6 +318,7 @@ UI.onToolChange = function(){
     const c = BUILD_CATS.find(x => x.id === b.dataset.cat);
     let on = c.tool === I.tool;
     if (c.fly === 'terrain' && I.tool === 'terrain') on = true;
+    if (c.fly === 'paths' && I.tool === 'path') on = true;
     if ((c.fly === 'veg' || c.fly === 'deco' || c.fly === 'toys') && I.tool === 'deco'){ const d = FP.DECOS[I.toolArg] || {}; on = c.fly === (d.planta ? 'veg' : d.brinquedo ? 'toys' : 'deco'); }
     if ((c.fly === 'visit' || c.fly === 'oper') && I.tool === 'building') on = (FP.BUILDINGS[I.toolArg].tipo === 'visitante') === (c.fly === 'visit');
     if (c.id === 'enclosure' && (I.tool === 'expand' || I.tool === 'reshape' || I.tool === 'pond' || I.tool === 'fill')) on = true;
@@ -337,7 +339,7 @@ UI.onToolChange = function(){
   hint.querySelectorAll('[data-tmode]').forEach(b => b.onclick = () => { I.terrainMode = b.dataset.tmode; I.drag = null; UI.onToolChange(); });
   $('#tool-cancel').onclick = () => FP.Input.setTool('select');
 };
-const TOY_TAG = {todos:'todos', quad:'mamíferos', elefante:'elefantes', primata:'primatas', foca:'focas', predador:'felinos e predadores', herbivoro:'herbívoros', grande:'animais grandes', escalador:'escaladores', ave:'aves', nadador:'nadadores'};
+const TOY_TAG = {todos:'todos'}; Object.keys(FP.TOY_GROUPS).forEach(k => TOY_TAG[k] = FP.TOY_GROUPS[k].nome.toLowerCase());
 UI.toyWho = function(k, full){ const g = FP.DECOS[k].gosto; return full ? g.map(t => TOY_TAG[t] || t).join(', ') : (TOY_TAG[g[0]] || g[0]); };
 UI.openFlyout = function(c){
   const f = $('#flyout');
@@ -350,6 +352,7 @@ UI.openFlyout = function(c){
     items = FP.TERRAINS.map(t => ({kind:'terrain', id:t.id, nome:t.nome, custo:t.custo + '/tile', img:FP.Sprites.iconURL('terrain', t.id, 44), lock: !E.unlocked(t), stage: t.stage, rec: FP.World.recommendText('terrain', t.id, 6)}));
     items.push({kind:'landfill', id:FP.T.grama, nome:'Aterrar água', custo:'4+/tile', img:FP.Sprites.iconURL('terrain', FP.T.grama, 44), sub:'água → terra', rec:'Transforma lago em terra firme numa área inteira (vira grama, ou o terreno escolhido com o pincel por último).'});
   }
+  else if (c.fly === 'paths') items = Object.keys(FP.PATHS).map(k => { const m = FP.PATHS[k]; return {kind:'path', id:+k, nome:m.nome, custo:m.custo + '/tile', img:FP.Sprites.iconURL('path', +k, 44), sub: m.beleza ? '+beleza' : '', rec:'Arraste para construir. Arrastar sobre um caminho de outro material troca o piso (paga o preço do novo piso).'}; });
   else if (c.fly === 'toys') items = Object.keys(FP.DECOS).filter(k => FP.DECOS[k].brinquedo).map(k => { const d = FP.DECOS[k]; return {kind:'deco', id:k, nome:d.nome, custo:d.custo, img:FP.Sprites.iconURL('deco', k, 44), lock: !E.unlocked(d), stage: d.stage, sub: UI.toyWho(k), desc: 'Favorito de: ' + UI.toyWho(k, true), rec: FP.World.recommendText('deco', k, 8)}; });
   else if (c.fly === 'veg' || c.fly === 'deco') items = Object.keys(FP.DECOS).filter(k => !FP.DECOS[k].brinquedo && !!FP.DECOS[k].planta === (c.fly === 'veg')).map(k => { const d = FP.DECOS[k]; return {kind:'deco', id:k, nome:d.nome, custo:d.custo, img:FP.Sprites.iconURL('deco', k, 44), lock: !E.unlocked(d), stage: d.stage, sub: d.biomas.length ? d.biomas.map(b => FP.BIOMES[b].icone).join('') : (d.abrigo ? 'abrigo' : d.agua ? 'água' : d.comedouro ? 'comida' : d.enriq ? 'enriquecimento' : d.foraRecinto || d.naBorda ? 'visitantes' : ''), desc: d.desc, rec: FP.World.recommendText('deco', k, 8) || (d.naBorda ? 'Para visitantes: pode ficar na borda do próprio caminho.' : d.foraRecinto ? 'Para as áreas dos visitantes.' : '')}; });
   else items = Object.keys(FP.BUILDINGS).filter(k => FP.BUILDINGS[k].tipo === (c.fly === 'visit' ? 'visitante' : 'operacional')).map(k => { const b = FP.BUILDINGS[k]; return {kind:'building', id:k, nome:b.nome, custo:b.custo, img:FP.Sprites.iconURL('building', k, 44), lock: !E.unlocked(b), stage: b.stage, sub: b.w + '×' + b.h + (b.noCaminho ? ' · no caminho' : ''), desc: b.desc}; });
@@ -368,6 +371,7 @@ UI.openFlyout = function(c){
     if (k === 'landfill') FP.Input.setTool('landfill', FP.Input.lastLand !== undefined ? FP.Input.lastLand : +id);
     else if (k === 'terrain'){ FP.Input.setTool('terrain', +id); if (+id !== FP.T.agua) FP.Input.lastLand = +id; }
     else if (k === 'deco') FP.Input.setTool('deco', id);
+    else if (k === 'path'){ FP.Input.lastPath = +id; FP.Input.setTool('path', +id); }
     else FP.Input.setTool('building', id);
     f.querySelectorAll('.fly-item').forEach(x => x.classList.toggle('on', x === b));
     if (document.body.classList.contains('phone')) f.classList.add('hidden');
@@ -395,7 +399,7 @@ UI.hover = function(t, m){
       html = `<b>${b.icone} ${b.nome}</b><br><small>${o.type === 'entrada' ? 'Ingresso: ' + U.money(G.ticket) : (o.door >= 0 || b.foraCaminhoOk ? '✅ Conectada' : '⛔ Sem acesso a caminho')}${o.uses ? ' · ' + o.uses + ' usos' : ''}${o.revenue ? ' · ' + U.money(o.revenue) : ''}</small>`;
     } else if (o){
       const d = FP.DECOS[o.type]; html = `<b>${d.nome}</b>${d.biomas.length ? '<br><small>Biomas: ' + d.biomas.map(b => FP.BIOMES[b].nome).join(', ') + '</small>' : ''}`;
-    } else if (!G.owned[i] && !G.road[i]) html = `<small>Terreno não adquirido · lote ${U.money(FP.World.chunkPrice(G))}</small>`;
+    } else if (!G.owned[i] && !G.road[i]) html = `<small>Terreno não adquirido · lote ${U.money(FP.World.chunkPrice(G, ...FP.World.chunkOf(t.x, t.y)))}</small>`;
     else if (G.litter[i]) html = `<small>Lixo no caminho (${G.litter[i]})</small>`;
   }
   const tip = $('#tooltip');
@@ -907,7 +911,8 @@ function drawFinChart(){
 function pProgress(){
   const G = FP.G;
   let h = '';
-  if (G.mode === 'livre') h += '<p class="note">🌿 Modo livre: todo o conteúdo está liberado.</p>';
+  if (G.mode === 'criativo') h += '<p class="note">🎨 Modo criativo: mapa inteiro aberto e todo o conteúdo liberado.</p>';
+  else if (G.mode === 'livre') h += '<p class="note">🌿 Modo livre: todo o conteúdo está liberado.</p>';
   for (let n = 1; n <= 5; n++){
     const st = FP.STAGES[n];
     const done = G.stage >= n;

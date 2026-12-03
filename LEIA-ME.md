@@ -2,7 +2,7 @@
 
 Jogo de simulação, construção e gestão de zoológico em **3D de alta qualidade** e 2D (HTML5, roda no navegador, sem instalação).
 
-> **Versão 2.4**: veja as novidades em [`NOVIDADES_v2.4.md`](NOVIDADES_v2.4.md) (desempenho no celular) e [`NOVIDADES_v2.3.md`](NOVIDADES_v2.3.md). Histórico: [`NOVIDADES_v7.2.md`](NOVIDADES_v7.2.md) (2.2, celular e tablet), [`NOVIDADES_v7.1.md`](NOVIDADES_v7.1.md) (2.1) e [`NOVIDADES_v2.0.md`](NOVIDADES_v2.0.md).
+> **Versão 2.6**: veja as novidades em [`NOVIDADES_v2.6.md`](NOVIDADES_v2.6.md) (modo criativo, pisos, brinquedos equilibrados, viveiros, luz e terrenos), [`NOVIDADES_v2.5.md`](NOVIDADES_v2.5.md), [`NOVIDADES_v2.4.md`](NOVIDADES_v2.4.md) (desempenho no celular) e [`NOVIDADES_v2.3.md`](NOVIDADES_v2.3.md). Histórico: [`NOVIDADES_v7.2.md`](NOVIDADES_v7.2.md) (2.2, celular e tablet), [`NOVIDADES_v7.1.md`](NOVIDADES_v7.1.md) (2.1) e [`NOVIDADES_v2.0.md`](NOVIDADES_v2.0.md).
 
 ## Como jogar agora
 - **No navegador:** https://faunopolis.a2clickagencia.workers.dev
@@ -11,7 +11,7 @@ Jogo de simulação, construção e gestão de zoológico em **3D de alta qualid
 - **Desta pasta:** dê dois cliques em `JOGAR.bat` (Windows) ou abra `index.html` no Chrome, Edge, Firefox ou Safari.
 
 ## O que tem no jogo
-- 64 espécies em 7 biomas (Savana, Brasil, Pantanal, Árido, Ásia, Polar e Área fantástica)
+- 65 espécies em 7 biomas (Savana, Brasil, Pantanal, Árido, Ásia, Polar e Área fantástica)
 - Recintos com capacidade (ex.: 5/15), ampliação, terreno por bioma, vegetação, água, abrigo e enriquecimento
 - Animais individuais com fome, saúde, bem-estar, reprodução, envelhecimento e doenças
 - Tratadores, auxiliares de limpeza, biólogos, veterinários, administradores e guias

@@ -19,8 +19,8 @@ W.newGame = function(mode, parkName){
   const G = FP.G = {
     version: FP.VERSION, mode, parkName: parkName || 'Meu Zoológico',
     day: 1, hour: 7, speed: 1, paused: false,
-    money: mode === 'livre' ? 500000 : 60000,
-    ticket: 15, rep: 15, stage: mode === 'livre' ? 5 : 1,
+    money: mode === 'criativo' ? FP.CREATIVE_MONEY : mode === 'livre' ? 500000 : 60000,
+    ticket: 15, rep: 15, stage: mode === 'livre' || mode === 'criativo' ? 5 : 1,
     ground: new Uint8Array(n), owned: new Uint8Array(n), path: new Uint8Array(n),
     road: new Uint8Array(n), enc: new Int32Array(n).fill(-1), obj: new Int32Array(n).fill(-1),
     litter: new Uint8Array(n),
@@ -52,7 +52,15 @@ W.newGame = function(mode, parkName){
   for (let i = 0; i < n; i++) if (G.path[i] && G.obj[i] >= 0 && G.objects[G.obj[i]].kind === 'deco') W.removeObject(G, G.obj[i]);
   // equipe inicial
   FP.Staff.hire('tratador', true); FP.Staff.hire('limpeza', true);
-  if (mode === 'livre'){ FP.Staff.hire('tratador', true); }
+  if (mode === 'livre' || mode === 'criativo'){ FP.Staff.hire('tratador', true); }
+  /* v2.6: modo criativo — o mapa inteiro do zoológico já vem comprado */
+  if (mode === 'criativo'){
+    for (let cy = 0; cy * FP.CHUNK < FP.H; cy++) for (let cx = 0; cx * FP.CHUNK < FP.W; cx++){
+      if ((cy + 1) * FP.CHUNK > W.AVENUE_Y || cy * FP.CHUNK > W.zooMaxY(G)) continue;
+      setChunkOwned(G, cx, cy);
+    }
+    G.rep = 40;
+  }
   W.refreshNetwork(G);
   FP.Market.refresh(true);
   return G;
@@ -208,11 +216,34 @@ W.chunkBuyable = (G, cx, cy) => {
   return N4.some(([dx, dy]) => W.chunkOwned(G, cx + dx, cy + dy));
 };
 W.ownedChunks = G => { let n = 0; for (let cy = 0; cy * FP.CHUNK < FP.H; cy++) for (let cx = 0; cx * FP.CHUNK < FP.W; cx++) if (W.chunkOwned(G, cx, cy)) n++; return n; };
-// v2.0: curva de preço mais suave (o mapa tem 4,8x mais lotes) com teto
-W.chunkPrice = G => Math.round(Math.min(400000, 6000 * Math.pow(1.11, Math.max(0, W.ownedChunks(G) - 9))) / 100) * 100;
+/* v2.6: preço por lote conforme o terreno e a localização, com aumento bem suave.
+   Antes cada lote comprado deixava TODOS os outros 11% mais caros (exponencial).
+   Agora: base R$ 5.000 + 1,5% por lote já comprado (no máximo +60%), e cada lote tem
+   o seu preço: água/floresta e lotes perto da entrada custam mais; terreno simples e
+   distante custa menos. */
+W.chunkInfo = function(G, cx, cy){
+  let water = 0, wild = 0, n = 0;
+  for (let y = cy * FP.CHUNK; y < (cy + 1) * FP.CHUNK; y++) for (let x = cx * FP.CHUNK; x < (cx + 1) * FP.CHUNK; x++){
+    if (!U.inMap(x, y)) continue; const i = U.idx(x, y); n++;
+    if (G.ground[i] === FP.T.agua) water++;
+    else if (G.ground[i] === FP.T.floresta || (G.obj[i] >= 0 && G.objects[G.obj[i]] && G.objects[G.obj[i]].kind === 'deco')) wild++;
+  }
+  const gx = U.ix(G.gate) / FP.CHUNK, gy = U.iy(G.gate) / FP.CHUNK;
+  const dist = Math.hypot(cx + .5 - gx, cy + .5 - gy);
+  return {water: water / Math.max(1, n), wild: wild / Math.max(1, n), dist};
+};
+W.chunkPrice = function(G, cx, cy){
+  const grow = 1 + Math.min(.6, Math.max(0, W.ownedChunks(G) - 9) * .015);
+  let f = 1;
+  if (cx !== undefined){
+    const c = W.chunkInfo(G, cx, cy);
+    f = .85 + c.water * .5 + c.wild * .25 + (c.dist < 4 ? .2 : c.dist < 7 ? .08 : 0);
+  }
+  return Math.round(5000 * grow * f / 100) * 100;
+};
 W.buyChunk = function(G, cx, cy){
   if (!W.chunkBuyable(G, cx, cy)) return {ok:false, msg:'Este lote não pode ser comprado (precisa ser vizinho do seu terreno).'};
-  const price = W.chunkPrice(G);
+  const price = W.chunkPrice(G, cx, cy);
   if (G.money < price) return {ok:false, msg:'Dinheiro insuficiente para comprar este lote (' + U.money(price) + ').'};
   FP.Economy.spend(price, 'terreno');
   setChunkOwned(G, cx, cy);
@@ -267,6 +298,9 @@ W.removeObject = function(G, id){
 };
 
 /* ---------- Caminhos ---------- */
+/* v2.6: materiais de caminho (G.path guarda 1..N = material; 0 = sem caminho) */
+W.canRepave = (G, i, mat) => !!G.path[i] && G.path[i] !== mat && W.inZoo(G, i);
+W.pathCost = mat => (FP.PATHS[mat] || FP.PATHS[1]).custo;
 W.canPath = (G, i) => W.inZoo(G, i) && !G.road[i] && !G.path[i] && G.enc[i] < 0 && G.obj[i] < 0 && G.ground[i] !== FP.T.agua;
 W.PATH_COST = 12;
 
@@ -521,7 +555,8 @@ W.encStats = function(G, enc){
         if (d.agua){ st.waterSource = true; st.drinker = true; }
         if (d.comedouro) st.feeder = true;
         if (d.enriq) st.enrich[ob.type] = true;
-        if (d.brinquedo){ st.toys[ob.type] = (st.toys[ob.type] || 0) + 1; st.toyPos.push({x: ob.x + .5, y: ob.y + .5, type: ob.type}); }
+        if (d.enriq && d.gosto){ st.enrichGroups = st.enrichGroups || {}; d.gosto.forEach(g => st.enrichGroups[g] = true); }
+        if (d.brinquedo || (d.enriq && d.gosto)){ st.toys[ob.type] = (st.toys[ob.type] || 0) + 1; st.toyPos.push({x: ob.x + .5, y: ob.y + .5, type: ob.type}); }
         st.beauty += d.beleza;
       }
     }
@@ -549,7 +584,8 @@ W.habitat = function(G, enc, spId, detail){
   const fol = sp.fol > 0 ? Math.min(1, (pc / Math.max(1, st.N)) / sp.fol) : 1;
   const shelter = sp.abrigo ? (st.shelter ? 1 : .25) : 1;
   const fun = W.toyFun(G, enc, spId);
-  const enrich = sp.enriq ? (st.enrich[sp.enriq] ? 1 : .4 + .4 * fun) : 1;
+  // v2.6: a exigência de enriquecimento também é atendida por qualquer item de enriquecimento do grupo da espécie
+  const enrich = sp.enriq ? (st.enrich[sp.enriq] || (st.enrichGroups && st.enrichGroups[FP.speciesGroup(spId)]) ? 1 : .4 + .4 * fun) : 1;
   const v = Math.round(100 * (terr * .4 + water * .2 + fol * .2 + shelter * .1 + enrich * .1));
   if (!enc.habitatCache) enc.habitatCache = {};
   enc.habitatCache[spId] = v;
@@ -572,7 +608,7 @@ W.recommend = function(kind, id){
     else if (d.abrigo){ ideal = all.filter(sp => sp.abrigo); nota = 'Obrigatório para essas espécies.'; }
     else if (d.agua){ ideal = all.filter(sp => !W.needsLake(sp)); nota = 'Basta como fonte de água para quem não nada. Quem nada (hipopótamo, jacaré, pinguim…) precisa de lago.'; }
     else if (d.comedouro){ nota = 'Bom para todos os animais: a comida dura mais e rende mais.'; }
-    else if (d.enriq){ ideal = all.filter(sp => sp.enriq === id); nota = 'Enriquecimento exigido por essas espécies.'; }
+    else if (d.enriq){ ideal = all.filter(sp => sp.enriq === id || FP.toyLiked(id, sp.id)); nota = 'Enriquecimento: diverte essas espécies e atende quem exige enriquecimento no recinto.'; }
   }
   const order = (a, b) => (a.stage - b.stage) || a.nome.localeCompare(b.nome, 'pt');
   return {ideal: ideal.sort(order), bom: bom.sort(order), nota};
@@ -691,7 +727,7 @@ W.computeBeauty = function(G){
   for (let i = 0; i < G.path.length; i++){
     if (!G.path[i] || !G.reach || !G.reach[i]) continue;
     const x = U.ix(i), y = U.iy(i);
-    let b = 0;
+    let b = (FP.PATHS[G.path[i]] || FP.PATHS[1]).beleza || 0; // v2.6: pisos nobres (pedra, deck, paralelepípedo) deixam o caminho mais bonito
     for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++){
       const nx = x + dx, ny = y + dy; if (!U.inMap(nx, ny)) continue;
       const o = G.obj[U.idx(nx, ny)];

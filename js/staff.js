@@ -152,7 +152,7 @@ S.manualClean = function(enc){
 };
 
 /* ---------- Saúde e doenças ---------- */
-H.enabled = () => FP.G.stage >= 3 || FP.G.mode === 'livre';
+H.enabled = () => FP.G.stage >= 3 || FP.isFreeMode(FP.G);
 H.clinics = () => Object.values(FP.G.objects).filter(o => o.type === 'clinica' && o.door >= 0);
 H.quarSlots = () => H.clinics().length * 6;
 H.infect = function(a, d, known){

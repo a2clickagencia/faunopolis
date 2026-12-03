@@ -41,7 +41,7 @@ function chunkSig(G, cx, cy, full){
   // a assinatura inclui recintos e objetos, com 2 tiles de margem (copas passam da borda)
   const m = full ? 2 : 0;
   const xs = Math.max(0, cx * CH - m), xe = Math.min(FP.W, cx * CH + CH + m), ys = Math.max(0, cy * CH - m), ye = Math.min(FP.H, (cy + 1) * CH + m);
-  for (let y = ys; y < ye; y++){ let i = y * FP.W + xs; const e = y * FP.W + xe; for (; i < e; i++){ h = (h * 31 + G.ground[i] * 4 + G.path[i] * 2 + G.road[i]) | 0; if (full) h = (h * 17 + G.obj[i] * 3 + G.enc[i]) | 0; } }
+  for (let y = ys; y < ye; y++){ let i = y * FP.W + xs; const e = y * FP.W + xe; for (; i < e; i++){ h = (h * 31 + G.ground[i] * 4 + G.path[i] * 2 + G.road[i]) | 0; if (full) h = (h * 17 + G.obj[i] * 3 + G.enc[i] + (R.cageSet.has(G.enc[i]) ? 9973 : 0)) | 0; } }
   return h;
 }
 let chunkBuilds = 0;   // pedaços montados neste quadro (o resto espera o próximo, para não travar)
@@ -120,25 +120,28 @@ function drawGround(g, G, x0, y0, x1, y1, ov){
     for (let y = Math.max(y0, RW.ROAD_Y0); y <= Math.min(y1, RW.AVENUE_Y - 1); y++) g.fillRect((RW.ROAD_X + 1) * T - 1.5, y * T + 6, 3, 14);
     for (let x = x0; x <= x1; x++) g.fillRect(x * T + 6, (RW.AVENUE_Y + 1) * T - 1.5, 14, 3);
 
-    // 3. caminhos
-    const pt = getPathTex();
+    // 3. caminhos (v2.6: cada material com a sua textura e borda)
+    const mats = new Set();
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++){
-      const i = y * FP.W + x;
-      if (!G.path[i]) continue;
-      g.drawImage(pt, x * T, y * T, T + ov, T + ov);
+      const i = y * FP.W + x, m = G.path[i];
+      if (!m) continue;
+      mats.add(m);
+      g.drawImage(getPathTex(m), x * T, y * T, T + ov, T + ov);
     }
-    g.strokeStyle = '#a7966f'; g.lineWidth = 2;
-    g.beginPath();
-    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++){
-      const i = y * FP.W + x;
-      if (!G.path[i]) continue;
-      const px = x * T, py = y * T;
-      if (y === 0 || !G.path[i - FP.W]){ g.moveTo(px, py + 1); g.lineTo(px + T, py + 1); }
-      if (y === FP.H - 1 || !G.path[i + FP.W]){ g.moveTo(px, py + T - 1); g.lineTo(px + T, py + T - 1); }
-      if (x === 0 || !G.path[i - 1]){ g.moveTo(px + 1, py); g.lineTo(px + 1, py + T); }
-      if (x === FP.W - 1 || !G.path[i + 1]){ g.moveTo(px + T - 1, py); g.lineTo(px + T - 1, py + T); }
-    }
-    g.stroke();
+    mats.forEach(m => {
+      g.strokeStyle = (FP.PATHS[m] || FP.PATHS[1]).borda; g.lineWidth = 2;
+      g.beginPath();
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++){
+        const i = y * FP.W + x;
+        if (G.path[i] !== m) continue;
+        const px = x * T, py = y * T;
+        if (y === 0 || !G.path[i - FP.W]){ g.moveTo(px, py + 1); g.lineTo(px + T, py + 1); }
+        if (y === FP.H - 1 || !G.path[i + FP.W]){ g.moveTo(px, py + T - 1); g.lineTo(px + T, py + T - 1); }
+        if (x === 0 || !G.path[i - 1]){ g.moveTo(px + 1, py); g.lineTo(px + 1, py + T); }
+        if (x === FP.W - 1 || !G.path[i + 1]){ g.moveTo(px + T - 1, py); g.lineTo(px + T - 1, py + T); }
+      }
+      g.stroke();
+    });
 }
 
 // Em modo 3D a conversão tela↔mundo é feita por raio contra o chão (FP.R3)
@@ -150,24 +153,44 @@ R.clampCam = function(){
 R.centerOn = function(tx, ty){ cam.x = tx * T; cam.y = ty * T; R.clampCam(); };
 
 /* textura do caminho (pedras) */
-let pathTex = null;
-function getPathTex(){
-  if (pathTex) return pathTex;
+/* v2.6: textura de cada material de caminho (1 tile) */
+const pathTex = {};
+function getPathTex(m){
+  m = FP.PATHS[m] ? m : 1;
+  if (pathTex[m]) return pathTex[m];
   const c = document.createElement('canvas'); c.width = c.height = T * 2;
   const p = c.getContext('2d'); p.scale(2, 2);
-  p.fillStyle = '#d8cba9'; p.fillRect(0, 0, T, T);
-  const r = U.rng(42);
-  for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++){
-    p.fillStyle = r() < .5 ? '#cfc09c' : '#e2d6b8';
-    p.beginPath(); p.roundRect(x * 8 + 1 + (y % 2) * 2, y * 8 + 1, 6, 6, 2); p.fill();
-  }
-  return pathTex = c;
+  R.paintPathTile(p, m, T);
+  return pathTex[m] = c;
 }
+R.paintPathTile = function(p, m, T){
+  const M = FP.PATHS[m] || FP.PATHS[1], r = U.rng(42 + m * 7);
+  p.fillStyle = M.cor; p.fillRect(0, 0, T, T);
+  const k = M.key;
+  if (k === 'intertravado'){
+    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++){ p.fillStyle = r() < .5 ? '#cfc09c' : '#e2d6b8'; p.beginPath(); p.roundRect(x * 8 + 1 + (y % 2) * 2, y * 8 + 1, 6, 6, 2); p.fill(); }
+  } else if (k === 'terra'){
+    for (let n = 0; n < 40; n++){ p.fillStyle = r() < .5 ? 'rgba(90,60,30,.18)' : 'rgba(230,200,150,.2)'; p.beginPath(); p.arc(r() * T, r() * T, .6 + r() * 1.6, 0, 7); p.fill(); }
+    p.strokeStyle = 'rgba(90,60,30,.18)'; p.lineWidth = 1; p.beginPath(); p.moveTo(0, T * .35 + r() * 3); p.lineTo(T, T * .4); p.moveTo(0, T * .7); p.lineTo(T, T * .66 + r() * 3); p.stroke();
+  } else if (k === 'pedra'){
+    const pts = [[4,5,6],[14,4,6],[25,6,6],[8,15,7],[20,15,6],[29,16,4],[4,26,6],[15,26,7],[26,27,6]];
+    pts.forEach(([x, y, s]) => { p.fillStyle = ['#b8b3a5', '#9f9a8c', '#c4bfb1', '#a8a293'][Math.floor(r() * 4)]; p.beginPath(); p.ellipse(x, y, s * (.8 + r() * .3), s * (.65 + r() * .3), r() * 3, 0, 7); p.fill(); p.strokeStyle = 'rgba(60,55,45,.35)'; p.lineWidth = .8; p.stroke(); });
+  } else if (k === 'deck'){
+    for (let y = 0; y < 4; y++){ p.fillStyle = r() < .5 ? '#b9875a' : '#a8784c'; p.fillRect(0, y * 8 + .5, T, 7); p.fillStyle = 'rgba(70,40,15,.25)'; for (let n = 0; n < 3; n++) p.fillRect(r() * T, y * 8 + 2 + r() * 3, 6 + r() * 6, .6); p.fillStyle = '#3e2a16'; p.fillRect(2, y * 8 + 3.5, 1, 1); p.fillRect(T - 3, y * 8 + 3.5, 1, 1); }
+    p.fillStyle = 'rgba(40,25,10,.5)'; for (let y = 0; y <= 4; y++) p.fillRect(0, y * 8 - .5, T, 1);
+  } else if (k === 'paralelepipedo'){
+    for (let y = 0; y < 5; y++) for (let x = -1; x < 6; x++){ p.fillStyle = ['#a3a39e', '#8f8f89', '#b0b0aa', '#979791'][Math.floor(r() * 4)]; p.beginPath(); p.roundRect(x * 6.4 + (y % 2) * 3.2 + .6, y * 6.4 + .6, 5.2, 5.2, 1.2); p.fill(); }
+  } else if (k === 'concreto'){
+    p.fillStyle = 'rgba(0,0,0,.05)'; for (let n = 0; n < 30; n++) p.fillRect(r() * T, r() * T, 1, 1);
+    p.strokeStyle = 'rgba(110,110,105,.55)'; p.lineWidth = 1; p.beginPath(); p.moveTo(T / 2, 0); p.lineTo(T / 2, T); p.moveTo(0, T / 2); p.lineTo(T, T / 2); p.stroke();
+  }
+};
 
 /* ---------- Quadro ---------- */
 R.draw = function(dt){
   const G = FP.G; if (!G) return;
   time += dt;
+  R.updateCages(G);
   if (FP.R3 && FP.R3.active){ draw3D(G, dt); return; }
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.fillStyle = '#24402f'; g.fillRect(0, 0, W, H);
@@ -281,14 +304,14 @@ R.draw = function(dt){
   }
   g.fill();
   if (FP.Input.tool === 'land'){
-    const price = FP.World.chunkPrice(G);
     for (let cy = 0; cy * ch < FP.H; cy++) for (let cx = 0; cx * ch < FP.W; cx++){
       if (!FP.World.chunkBuyable(G, cx, cy)) continue;
+      const price = FP.World.chunkPrice(G, cx, cy);
       const hov = FP.Input.hoverChunk && FP.Input.hoverChunk[0] === cx && FP.Input.hoverChunk[1] === cy;
       g.strokeStyle = hov ? '#F2B33D' : 'rgba(242,179,61,.6)'; g.lineWidth = hov ? 4 : 2; g.setLineDash([10, 6]);
       g.strokeRect(cx * ch * T + 3, cy * ch * T + 3, ch * T - 6, ch * T - 6); g.setLineDash([]);
       if (hov){ g.fillStyle = 'rgba(242,179,61,.18)'; g.fillRect(cx * ch * T, cy * ch * T, ch * T, ch * T); }
-      label(cx * ch * T + ch * T / 2, cy * ch * T + ch * T / 2, '🏷️ ' + U.money(price), '#1E2A2F', '#F2B33D', 13);
+      label(cx * ch * T + ch * T / 2, cy * ch * T + ch * T / 2, '🏷️ ' + U.money(price), '#1E2A2F', '#F2B33D', Math.min(30, 13 / Math.max(.42, cam.zoom))); // v2.6: legível mesmo com a câmera afastada
     }
   }
   // limite do terreno próprio
@@ -363,13 +386,14 @@ function draw3D(G, dt){
         e.tiles.forEach(i => g.fillRect((i % FP.W) * T, ((i / FP.W) | 0) * T, T, T)); g.globalAlpha = 1;
       });
       if (I.tool === 'land'){
-        const ch = FP.CHUNK, price = FP.World.chunkPrice(G);
+        const ch = FP.CHUNK;
         for (let cy = 0; cy * ch < FP.H; cy++) for (let cx = 0; cx * ch < FP.W; cx++){
           if (!FP.World.chunkBuyable(G, cx, cy)) continue;
+          const price = FP.World.chunkPrice(G, cx, cy);
           const hov = I.hoverChunk && I.hoverChunk[0] === cx && I.hoverChunk[1] === cy;
           g.fillStyle = hov ? 'rgba(242,179,61,.45)' : 'rgba(242,179,61,.16)'; g.fillRect(cx * ch * T, cy * ch * T, ch * T, ch * T);
           g.strokeStyle = '#F2B33D'; g.lineWidth = hov ? 10 : 5; g.strokeRect(cx * ch * T + 4, cy * ch * T + 4, ch * T - 8, ch * T - 8);
-          if (hov) label((cx + .5) * ch * T, (cy + .5) * ch * T, '🏷️ ' + U.money(price), '#1E2A2F', '#F2B33D', 13);
+          label((cx + .5) * ch * T, (cy + .5) * ch * T, '🏷️ ' + U.money(price), '#1E2A2F', hov ? '#F2B33D' : 'rgba(242,179,61,.75)', hov ? 13 : 11);
         }
       }
       drawSelection(G);
@@ -430,19 +454,48 @@ function label(x, y, txt, fg, bg, size){
 }
 R.label = label;
 
+/* v2.6: recintos com aves que voam ou primatas viram viveiros telados (gaiolas) */
+R.cageSet = new Set();
+R.updateCages = function(G){
+  const s = new Set(); for (const a of G.animals) if (!a.quar && a.enc >= 0 && FP.needsCage(a.sp)) s.add(a.enc);
+  R.cageSet = s; return s;
+};
 function drawFences(G, x0, y0, x1, y1){
-  const segs = [];
+  const segs = [], cage = [];
   Object.values(G.enclosures).forEach(e => {
     if (e.maxX < x0 - 1 || e.minX > x1 + 1 || e.maxY < y0 - 1 || e.minY > y1 + 1) return;
+    const caged = R.cageSet.has(e.id);
+    if (caged){
+      // tela superior: trama fina sobre o recinto
+      g.save(); g.beginPath();
+      e.tiles.forEach(i => { const x = i % FP.W, y = (i / FP.W) | 0; if (x >= x0 && x <= x1 && y >= y0 && y <= y1) g.rect(x * T, y * T, T, T); });
+      g.clip();
+      g.strokeStyle = 'rgba(220,228,232,.22)'; g.lineWidth = 1; g.beginPath();
+      const ax = Math.max(x0, e.minX) * T, bx = (Math.min(x1, e.maxX) + 1) * T, ay = Math.max(y0, e.minY) * T, by = (Math.min(y1, e.maxY) + 1) * T;
+      for (let s = ax - (by - ay); s < bx; s += 8){ g.moveTo(s, ay); g.lineTo(s + (by - ay), by); g.moveTo(s, by); g.lineTo(s + (by - ay), ay); }
+      g.stroke(); g.restore();
+    }
     e.tiles.forEach(i => {
       const x = i % FP.W, y = (i / FP.W) | 0;
       const id = e.id;
-      if (y === 0 || G.enc[i - FP.W] !== id) segs.push([x, y, x + 1, y]);
-      if (y === FP.H - 1 || G.enc[i + FP.W] !== id) segs.push([x, y + 1, x + 1, y + 1]);
-      if (x === 0 || G.enc[i - 1] !== id) segs.push([x, y, x, y + 1]);
-      if (x === FP.W - 1 || G.enc[i + 1] !== id) segs.push([x + 1, y, x + 1, y + 1]);
+      const L = caged ? cage : segs;
+      if (y === 0 || G.enc[i - FP.W] !== id) L.push([x, y, x + 1, y]);
+      if (y === FP.H - 1 || G.enc[i + FP.W] !== id) L.push([x, y + 1, x + 1, y + 1]);
+      if (x === 0 || G.enc[i - 1] !== id) L.push([x, y, x, y + 1]);
+      if (x === FP.W - 1 || G.enc[i + 1] !== id) L.push([x + 1, y, x + 1, y + 1]);
     });
   });
+  if (cage.length){
+    const cp = () => { g.beginPath(); cage.forEach(s => { g.moveTo(s[0] * T, s[1] * T); g.lineTo(s[2] * T, s[3] * T); }); };
+    g.lineCap = 'butt';
+    cp(); g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 7; g.save(); g.translate(2, 2.5); g.stroke(); g.restore();
+    cp(); g.strokeStyle = '#59636a'; g.lineWidth = 5.5; g.stroke();
+    cp(); g.strokeStyle = '#c9d3d8'; g.lineWidth = 3; g.setLineDash([2, 2]); g.stroke(); g.setLineDash([]);
+    const posts = new Set(); cage.forEach(s => { posts.add(s[0] + ',' + s[1]); posts.add(s[2] + ',' + s[3]); });
+    g.fillStyle = '#3a4248'; g.beginPath();
+    posts.forEach(p => { const [x, y] = p.split(','); g.rect(x * T - 3, y * T - 3, 6, 6); });
+    g.fill();
+  }
   if (!segs.length) return;
   const path = () => { g.beginPath(); segs.forEach(s => { g.moveTo(s[0] * T, s[1] * T); g.lineTo(s[2] * T, s[3] * T); }); };
   g.lineCap = 'round';
@@ -532,11 +585,12 @@ function drawNight(G, x0, y0, x1, y1){
   g.save();
   g.fillStyle = `rgba(14,22,48,${a.toFixed(3)})`;
   g.fillRect(x0 * T, y0 * T, (x1 - x0 + 1) * T, (y1 - y0 + 1) * T);
-  g.globalCompositeOperation = 'lighter';
+  // v2.6: 'lighten' (o maior valor) em vez de 'lighter' (soma): postes vizinhos não estouram mais
+  g.globalCompositeOperation = 'lighten';
   Object.values(G.objects).forEach(o => {
     if (o.x < x0 - 3 || o.x > x1 + 3 || o.y < y0 - 3 || o.y > y1 + 3) return;
     let r = 0;
-    if (o.kind === 'deco' && FP.DECOS[o.type].luz) r = (FP.DECOS[o.type].alcance || 3) * T * .7;
+    if (o.kind === 'deco' && FP.DECOS[o.type].luz) r = (FP.DECOS[o.type].alcance || 3) * T;
     else if (o.kind === 'building' && o.type !== 'banco' && o.type !== 'lixeira') r = 40 + o.w * 10;
     else if (o.type === 'cristal' || o.type === 'arvore_mistica') r = 50;
     if (!r) return;
@@ -544,7 +598,7 @@ function drawNight(G, x0, y0, x1, y1){
     const cx = (o.x + o.w / 2 + bx) * T, cy = (o.y + o.h / 2 + by) * T;
     const gr = g.createRadialGradient(cx, cy, 2, cx, cy, r);
     const col = o.type === 'cristal' || o.type === 'arvore_mistica' ? '150,120,255' : '255,200,110';
-    gr.addColorStop(0, `rgba(${col},${(.35 * dark).toFixed(3)})`); gr.addColorStop(1, `rgba(${col},0)`);
+    gr.addColorStop(0, `rgba(${col},${(.42 * dark).toFixed(3)})`); gr.addColorStop(.6, `rgba(${col},${(.18 * dark).toFixed(3)})`); gr.addColorStop(1, `rgba(${col},0)`);
     g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill();
   });
   g.restore();
@@ -571,8 +625,22 @@ function drawSelection(G){
     const o = G.objects[sel.id]; if (!o) return;
     g.strokeStyle = '#F2B33D'; g.lineWidth = 2.5; g.setLineDash([6, 4]); g.lineDashOffset = -time * 20;
     g.strokeRect(o.x * T, o.y * T, o.w * T, o.h * T); g.setLineDash([]);
+    if (o.kind === 'deco' && FP.DECOS[o.type].luz) R.lightRadius(g, G, o, true);
   }
 }
+/* v2.6: círculo translúcido com o alcance exato de uma luz (em tiles) */
+R.lightRadius = function(gc, G, o, strong){
+  const d = FP.DECOS[o.type]; if (!d || !d.luz) return;
+  const [bx, by] = d.naBorda ? FP.World.borderOffset(G, o.x, o.y) : [0, 0];
+  const cx = (o.x + .5 + bx) * T, cy = (o.y + .5 + by) * T, r = (d.alcance || 3) * T;
+  gc.save();
+  const gr = gc.createRadialGradient(cx, cy, 0, cx, cy, r);
+  gr.addColorStop(0, strong ? 'rgba(255,214,120,.38)' : 'rgba(255,214,120,.16)'); gr.addColorStop(1, strong ? 'rgba(255,214,120,.12)' : 'rgba(255,214,120,.04)');
+  gc.fillStyle = gr; gc.beginPath(); gc.arc(cx, cy, r, 0, 7); gc.fill();
+  gc.strokeStyle = strong ? 'rgba(255,204,90,.95)' : 'rgba(255,204,90,.45)'; gc.lineWidth = strong ? 2.5 : 1.5; gc.setLineDash(strong ? [] : [6, 5]);
+  gc.beginPath(); gc.arc(cx, cy, r, 0, 7); gc.stroke(); gc.setLineDash([]);
+  gc.restore();
+};
 
 /* Valor da lente para um recinto (0..100) */
 R.lensValue = function(e){
@@ -606,7 +674,7 @@ R.drawMinimap = function(){
   for (let i = 0, n = FP.W * FP.H; i < n; i++){
     let c = rgb(FP.TERRAINS[G.ground[i]].cor);
     if (G.road[i]) c = road;
-    if (G.path[i]) c = path;
+    if (G.path[i]) c = G.path[i] === 1 ? path : rgb((FP.PATHS[G.path[i]] || FP.PATHS[1]).mini);
     if (G.enc[i] >= 0) c = enc;
     const o = G.obj[i];
     if (o >= 0 && G.objects[o] && G.objects[o].kind === 'building') c = rgb(FP.BUILDINGS[G.objects[o].type].cor);

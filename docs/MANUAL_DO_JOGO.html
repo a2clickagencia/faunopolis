@@ -12,13 +12,14 @@
   <img src="../assets/brand/logo-negativo.svg" alt="Faunópolis">
   <h1>Manual Completo do Jogo</h1>
   <p>Jogabilidade, sistemas, fórmulas, física, sprites, assets, interface, balanceamento e arquitetura técnica de Faunópolis — o simulador de construção e gestão de zoológico em 2D e 3D, para computador, celular e tablet.</p>
-  <div class="meta">Versão do jogo 2.4.1 · Documento 2.4.1 · 22 de novembro de 2026 · Baseado no GDD “visão, conceito e design do jogo” (v1.0)</div>
+  <div class="meta">Versão do jogo 2.6.0 · Documento 2.6.0 · 3 de dezembro de 2026 · Baseado no GDD “visão, conceito e design do jogo” (v1.0)</div>
 </header>
 <div class="layout">
 <nav class="toc">
   <b>Sumário</b>
   <ol>
-    <li><a href="#novidades"><b>Novidades das versões 2.3 e 2.4</b></a></li>
+    <li><a href="#novidades"><b>Novidades das versões 2.3 a 2.6</b></a>
+      <ul style="list-style:none;padding-left:10px;margin:2px 0"><li><a href="#v26-criativo">↳ 2.6: modo criativo</a></li><li><a href="#v26-pisos">↳ 2.6: caminhos e pisos</a></li><li><a href="#v26-brinquedos">↳ 2.6: brinquedos e grupos</a></li><li><a href="#v26-veg">↳ 2.6: vegetação</a></li><li><a href="#v26-viveiros">↳ 2.6: viveiros telados</a></li><li><a href="#v26-luz">↳ 2.6: iluminação</a></li><li><a href="#v26-terreno">↳ 2.6: preço dos terrenos</a></li><li><a href="#v25">↳ 2.5 – 2.5.2</a></li></ul></li>
     <li><a href="#visao">Visão geral</a></li>
     <li><a href="#inicio">Primeiros passos</a></li>
     <li><a href="#controles">Controles</a></li>
@@ -55,7 +56,197 @@
 </nav>
 <main>
 
-<h2 id="novidades">Novidades das versões 2.3 e 2.4</h2>
+<h2 id="novidades">Novidades das versões 2.3 a 2.6</h2>
+<div class="box gold"><b>Versão 2.6.0 (3 de dezembro de 2026): revisões do playtest.</b> Esta versão traz o modo criativo, seis materiais de caminho, brinquedos equilibrados entre todos os animais, mais enriquecimento e vegetação, viveiros fechados para aves e primatas, uma luz mais suave com raio visível e o preço dos terrenos refeito. Tudo funciona igual no 2D e no 3D, no computador e no celular.</div>
+
+<figure class="shot"><img src="img/v26/3d-viveiro-pisos.jpg" alt="Viveiro telado com araras, caminhos de deck, pedra rústica e terra batida, no 3D"><figcaption>3D: viveiro telado das araras (paredes e teto de tela), recinto das zebras com cerca de madeira e caminhos de pedra rústica, deck e terra batida.</figcaption></figure>
+
+<h3 id="v26-criativo">2.6: 🎨 Modo criativo</h3>
+<div class="shots2">
+<figure class="shot"><img src="img/v26/menu-inicial.jpg" alt="Menu inicial com o botão Modo criativo"><figcaption>Menu inicial: o botão <b>🎨 Modo criativo</b> fica logo abaixo de Modo livre.</figcaption></figure>
+<figure class="shot"><img src="img/v26/modo-criativo.jpg" alt="Janela do modo criativo"><figcaption>Janela de início: só é preciso dar um nome ao zoológico.</figcaption></figure>
+</div>
+<ul>
+<li><b>Mapa inteiro aberto:</b> todos os lotes do mapa até a entrada já começam comprados.</li>
+<li><b>Tudo desbloqueado:</b> todas as espécies, plantas, brinquedos, estruturas e instalações, como na etapa 5.</li>
+<li><b>R$ 10.000.000 em caixa.</b> É bastante, mas <b>não é infinito</b>, então gastar continua contando. Não há falência.</li>
+<li>Começa com reputação 40 e um tratador extra. A barra superior mostra “Modo criativo” no lugar da etapa.</li>
+<li>Serve para projetar o zoológico dos sonhos, testar layouts e tirar fotos.</li>
+</ul>
+
+<h3 id="v26-pisos">2.6: 🛤️ Caminhos e pisos (6 materiais)</h3>
+<div class="shots2">
+<figure class="shot"><img src="img/v26/menu-pisos.jpg" alt="Menu Caminhos e pisos"><figcaption>O menu <b>Caminhos e pisos (C)</b> mostra os 6 materiais com textura, preço e bônus de beleza.</figcaption></figure>
+<figure class="shot"><img src="img/v26/2d-recintos-viveiros.jpg" alt="Caminhos de vários materiais no 2D"><figcaption>2D: terra batida, pedra rústica, deck, paralelepípedo, concreto e intertravado lado a lado.</figcaption></figure>
+</div>
+<ul>
+<li><b>Escolha o piso antes de construir:</b> abra 🛤️ <b>Caminhos e pisos</b>, toque no material e arraste no mapa.</li>
+<li><b>Trocar o piso de um caminho pronto:</b> com outro material escolhido, passe por cima do caminho. Só os tiles de material diferente mudam, e você paga apenas o preço do piso novo. A prévia mostra “troca o piso”.</li>
+<li>A tecla <kbd>C</kbd> abre direto o último piso usado.</li>
+<li>Os pisos <b>pedra rústica, deck e paralelepípedo</b> dão <b>+1 de beleza</b> em cada tile, o que melhora a beleza do parque vista pelos visitantes.</li>
+<li>Saves antigos continuam iguais: os caminhos de antes são de piso intertravado.</li>
+<li>Cada material tem textura própria no 2D, no 3D (com relevo) e no minimapa.</li>
+</ul>
+<div class="tablewrap"><!--PATHS-->
+<table class="data"><thead><tr><th>Material</th><th>Preço/tile</th><th>Beleza</th><th>Cores</th></tr></thead><tbody>
+<tr><td><b>Piso intertravado</b></td><td>R$ 12</td><td>—</td><td><span class="sw" style="background:#d8cba9"></span> #d8cba9 · <span class="sw" style="background:#cfc09c"></span> #cfc09c · borda <span class="sw" style="background:#a7966f"></span></td></tr>
+<tr><td><b>Terra batida</b></td><td>R$ 6</td><td>—</td><td><span class="sw" style="background:#b48c5c"></span> #b48c5c · <span class="sw" style="background:#a07a4c"></span> #a07a4c · borda <span class="sw" style="background:#7a5a36"></span></td></tr>
+<tr><td><b>Pedra rústica</b></td><td>R$ 18</td><td>+1</td><td><span class="sw" style="background:#a9a496"></span> #a9a496 · <span class="sw" style="background:#8f8a7c"></span> #8f8a7c · borda <span class="sw" style="background:#6f6a5e"></span></td></tr>
+<tr><td><b>Deck de madeira</b></td><td>R$ 22</td><td>+1</td><td><span class="sw" style="background:#b9875a"></span> #b9875a · <span class="sw" style="background:#9c6c42"></span> #9c6c42 · borda <span class="sw" style="background:#5e3e22"></span></td></tr>
+<tr><td><b>Paralelepípedo</b></td><td>R$ 16</td><td>+1</td><td><span class="sw" style="background:#9b9b97"></span> #9b9b97 · <span class="sw" style="background:#86867f"></span> #86867f · borda <span class="sw" style="background:#5f5f5a"></span></td></tr>
+<tr><td><b>Concreto moderno</b></td><td>R$ 14</td><td>—</td><td><span class="sw" style="background:#cfd0cc"></span> #cfd0cc · <span class="sw" style="background:#bfc0bb"></span> #bfc0bb · borda <span class="sw" style="background:#8f908b"></span></td></tr>
+</tbody></table>
+<!--/PATHS--></div>
+
+<h3 id="v26-brinquedos">2.6: 🧸 Brinquedos equilibrados (de 17 para 42)</h3>
+<div class="shots2">
+<figure class="shot"><img src="img/v26/menu-brinquedos.jpg" alt="Menu de brinquedos"><figcaption>Cada brinquedo mostra o preço e o grupo de animais que gosta dele.</figcaption></figure>
+<figure class="shot"><img src="img/v26/menu-brinquedos-novos.jpg" alt="Brinquedos novos"><figcaption>Alguns dos 25 brinquedos novos: tronco para empurrar, chuveiro, poça de lama, labirinto de tubos, pedra rúnica, fonte estelar…</figcaption></figure>
+</div>
+<p>Antes, os primatas tinham muito mais brinquedos que os outros animais. Agora <b>cada espécie pertence a um de 10 grupos</b>, e <b>todos os grupos têm exatamente a mesma quantidade de opções</b>:</p>
+<ul>
+<li>4 brinquedos próprios do grupo.</li>
+<li>2 brinquedos que servem para todos: a bola de enriquecimento e a caixa de petiscos.</li>
+<li>2 itens de enriquecimento.</li>
+<li>10 plantas do bioma (veja a seção de vegetação abaixo).</li>
+</ul>
+<p>Com isso, um recinto de zebras tem tantas escolhas quanto um recinto de babuínos. No menu, passe o mouse (ou toque) num item para ver os animais mais indicados.</p>
+<div class="tablewrap"><!--TOYGROUPS-->
+<table class="data"><thead><tr><th>Grupo</th><th>Espécies</th><th>Brinquedos (próprios + para todos)</th><th>Enriquecimento</th></tr></thead><tbody>
+<tr><td>🐒 <b>Primatas</b></td><td><small>Gibão, Orangotango, Babuíno, Mico-leão-dourado, Bicho-preguiça, Macaco-japonês</small></td><td>6: <small>Bola de enriquecimento, Caixa de petiscos, Pneu suspenso, Comedouro quebra-cabeça, Rede de cordas, Picolé de frutas</small></td><td>2: <small>Estrutura de escalada, Poleiro alto de galhos</small></td></tr>
+<tr><td>🦜 <b>Aves</b></td><td><small>Avestruz, Tucano, Arara-vermelha, Tuiuiú, Ema, Gavião-real (harpia), Arara-azul, Flamingo, Pavão, Coruja-das-neves</small></td><td>6: <small>Bola de enriquecimento, Caixa de petiscos, Poleiro com balanço, Espelho para aves, Banheira para aves, Argolas com sininhos</small></td><td>2: <small>Poleiro alto de galhos, Banho de areia</small></td></tr>
+<tr><td>🐆 <b>Felinos</b></td><td><small>Leão, Onça-pintada, Tigre, Guepardo, Caracal, Leopardo-das-neves</small></td><td>6: <small>Bola de enriquecimento, Caixa de petiscos, Tronco arranhador, Saco de aromas, Caixa-esconderijo, Plataforma de vigia</small></td><td>2: <small>Estrutura de escalada, Bloco de gelo</small></td></tr>
+<tr><td>🐺 <b>Outros predadores</b></td><td><small>Lobo-guará, Raposa-do-deserto, Urso-polar, Raposa-do-ártico, Hiena-malhada, Lobo-ártico</small></td><td>6: <small>Bola de enriquecimento, Caixa de petiscos, Osso de couro, Trilha de cheiros, Cabo de guerra, Toca para escavar</small></td><td>2: <small>Cupinzeiro, Bloco de gelo</small></td></tr>
+<tr><td>🦓 <b>Herbívoros</b></td><td><small>Zebra, Girafa, Anta, Camelo, Impala, Gnu, Facocero, Veado-campeiro, Cervo-do-pantanal, Órix, Rena</small></td><td>6: <small>Bola de enriquecimento, Caixa de petiscos, Escova de coçar, Monte de folhas e sementes, Bloco de sal mineral, Rede de feno suspensa</small></td><td>2: <small>Banho de areia, Pequena cascata</small></td></tr>
+<tr><td>🐘 <b>Gigantes</b></td><td><small>Elefante-africano, Rinoceronte, Hipopótamo, Panda-gigante, Elefante-asiático</small></td><td>6: <small>Bola de enriquecimento, Caixa de petiscos, Bola gigante, Tronco para empurrar, Chuveiro de água, Poça de lama</small></td><td>2: <small>Bloco de gelo, Banho de areia</small></td></tr>
+<tr><td>🦦 <b>Mamíferos pequenos</b></td><td><small>Suricato, Tamanduá-bandeira, Panda-vermelho, Quati</small></td><td>6: <small>Bola de enriquecimento, Caixa de petiscos, Túnel de troncos, Caixa de areia, Labirinto de tubos, Ninho de feno</small></td><td>2: <small>Estrutura de escalada, Cupinzeiro</small></td></tr>
+<tr><td>🐊 <b>Répteis</b></td><td><small>Jacaré-do-pantanal, Jabuti, Sucuri, Lagarto-monitor, Dragão-de-komodo</small></td><td>6: <small>Bola de enriquecimento, Caixa de petiscos, Pedra aquecida, Tronco oco, Lâmpada de aquecimento, Pilha de galhos</small></td><td>2: <small>Cupinzeiro, Rochas para tomar sol</small></td></tr>
+<tr><td>🐧 <b>Nadadores</b></td><td><small>Capivara, Ariranha, Pinguim, Foca, Morsa</small></td><td>6: <small>Bola de enriquecimento, Caixa de petiscos, Boia flutuante, Escorregador aquático, Picolé de peixe, Gerador de bolhas</small></td><td>2: <small>Bloco de gelo, Pequena cascata</small></td></tr>
+<tr><td>🦄 <b>Criaturas fantásticas</b></td><td><small>Unicórnio, Grifo, Dragão, Fênix, Pégaso, Kirin, Basilisco</small></td><td>6: <small>Bola de enriquecimento, Caixa de petiscos, Orbe mágico, Pedra rúnica, Fonte estelar, Ninho dourado</small></td><td>2: <small>Cristal arcano, Rochas para tomar sol</small></td></tr>
+</tbody></table>
+<!--/TOYGROUPS--></div>
+
+<h3 id="v26-enriq">2.6: 🌳 Enriquecimento com alcance maior</h3>
+<ul>
+<li><b>Estrutura de escalada:</b> primatas, felinos e mamíferos pequenos.</li>
+<li><b>Cupinzeiro:</b> mamíferos pequenos, outros predadores e répteis.</li>
+<li><b>Bloco de gelo:</b> nadadores, felinos, gigantes e outros predadores.</li>
+<li><b>4 itens novos:</b>
+  <ul>
+  <li>Poleiro alto de galhos: aves e primatas.</li>
+  <li>Banho de areia: aves, herbívoros e gigantes.</li>
+  <li>Rochas para tomar sol: répteis e criaturas fantásticas.</li>
+  <li>Pequena cascata: nadadores e herbívoros.</li>
+  </ul></li>
+<li>No habitat, a parte de <b>enriquecimento</b> conta 100% quando o recinto tem o item exigido pela espécie <b>ou</b> qualquer item de enriquecimento do grupo dela. Itens de enriquecimento com “gosto” também contam como diversão, como os brinquedos.</li>
+</ul>
+
+<h3 id="v26-veg">2.6: 🌿 Muito mais vegetação (de 17 para 54 plantas)</h3>
+<div class="shots2">
+<figure class="shot"><img src="img/v26/3d-plantas-novas.jpg" alt="Canteiro com as plantas novas no 3D"><figcaption>3D: as 37 plantas novas, com vitória-régia e lótus no lago.</figcaption></figure>
+<figure class="shot"><img src="img/v26/3d-plantas-detalhe.jpg" alt="Detalhe das plantas novas"><figcaption>Detalhe: cerejeira, bordo, cogumelo gigante, arbusto de ametista, abeto nevado, flores da tundra…</figcaption></figure>
+</div>
+<p><b>Cada bioma agora tem exatamente 10 plantas</b>, e todo animal gosta de todas as plantas do seu bioma.</p>
+<table><tr><th>Bioma</th><th>Plantas novas</th></tr>
+<tr><td>🦁 Savana</td><td>Marula, eufórbia-candelabro, babosa (aloe), capim-dourado, flamboyant, papiro</td></tr>
+<tr><td>🦜 Brasil (tropical e cerrado)</td><td>Pequizeiro, buriti, orquídeas</td></tr>
+<tr><td>🐊 Pantanal (aquático e pântano)</td><td>Vitória-régia (na água), taboa, flor de lótus (na água)</td></tr>
+<tr><td>🐪 Deserto</td><td>Agave, tamareira, rosa-do-deserto, capim-do-deserto</td></tr>
+<tr><td>🐯 Ásia (temperado)</td><td>Cerejeira (sakura), bordo-japonês, pinheiro-japonês (bonsai), azaleia</td></tr>
+<tr><td>🐧 Polar (nevado)</td><td>Bétula, abeto, salgueiro-ártico, musgo e líquen, urze, arbusto de mirtilo, flores da tundra, pinheiro-anão, rocha com líquen</td></tr>
+<tr><td>🐉 Fantástico</td><td>Cogumelo gigante, flor lunar, salgueiro de luz, arbusto de ametista, lírio espiritual, árvore prateada, videira arcana, samambaia estelar</td></tr>
+</table>
+<figure class="shot"><img src="img/v26/menu-vegetacao.jpg" alt="Menu de vegetação"><figcaption>Menu 🌳 Vegetação: os ícones mostram o bioma de cada planta.</figcaption></figure>
+
+<h3 id="v26-viveiros">2.6: 🕸️ Viveiros fechados para aves e primatas</h3>
+<div class="shots2">
+<figure class="shot"><img src="img/v26/3d-visao-geral.jpg" alt="Viveiros no 3D"><figcaption>3D: dois viveiros telados (micos e araras) ao lado do recinto aberto das zebras e girafas.</figcaption></figure>
+<figure class="shot"><img src="img/v26/2d-recintos-viveiros.jpg" alt="Viveiros no 2D"><figcaption>2D: tela metálica com postes quadrados e a trama da tela por cima do recinto.</figcaption></figure>
+</div>
+<ul>
+<li>Quando um recinto recebe <b>aves que voam</b> (todas, menos avestruz e ema) ou <b>primatas</b>, ele vira <b>viveiro telado</b> sozinho. São 15 espécies ao todo.</li>
+<li><b>3D:</b> paredes altas de tela (2,6 m), postes de metal nos cantos e a cada 3 tiles, e teto de tela.</li>
+<li><b>2D:</b> cerca de tela metálica cinza com postes quadrados e uma trama diagonal por cima dos tiles do recinto.</li>
+<li>Animais em quarentena não contam. Se o recinto fica só com animais que não precisam de tela, ele volta a ter cerca de madeira.</li>
+</ul>
+
+<h3 id="v26-luz">2.6: 💡 Iluminação com raio visível e menos estouro</h3>
+<div class="shots2">
+<figure class="shot"><img src="img/v26/2d-raio-de-luz.jpg" alt="Raio de alcance do poste"><figcaption>Ao posicionar um poste, o círculo cheio mostra o alcance dele e os tracejados mostram o dos postes vizinhos.</figcaption></figure>
+<figure class="shot"><img src="img/v26/3d-noite-luz-suave.jpg" alt="Noite no 3D com luz suave"><figcaption>3D à noite: a luz dos postes vizinhos se mistura sem estourar em branco.</figcaption></figure>
+</div>
+<ul>
+<li><b>Ao escolher onde pôr</b> um poste, poste duplo, luminária ou holofote, aparecem o círculo de alcance da peça, os círculos das luzes próximas e o texto “alcance N tiles”.</li>
+<li><b>Ao selecionar</b> uma luz já construída, o círculo de alcance também aparece.</li>
+<li><b>Menos saturação:</b>
+  <ul>
+  <li>No 2D, as luzes não se somam mais (vale a mais forte em cada ponto).</li>
+  <li>No 3D, o brilho das poças e halos caiu cerca de 40%.</li>
+  <li>O círculo iluminado agora tem exatamente o tamanho do alcance.</li>
+  </ul></li>
+</ul>
+
+<h3 id="v26-terreno">2.6: 🗺️ Preço dos terrenos refeito</h3>
+<figure class="shot"><img src="img/v26/2d-preco-terrenos.jpg" alt="Preço de cada lote"><figcaption>Com 🗺️ Comprar terreno, cada lote à venda mostra o seu preço. Lotes com água ou mata, ou perto da entrada, custam um pouco mais.</figcaption></figure>
+<p>Antes o preço subia 17% a cada lote comprado e logo ficava alto demais. Agora ele depende do <b>terreno</b> e da <b>localização</b>, e o aumento é suave e tem limite:</p>
+<div class="formula">aumento   = 1 + mín(0,60; máx(0; lotes possuídos − 9) × 0,015)      → no máximo +60%
+fator     = 0,85 + 0,50 × fração de água + 0,25 × fração de mata nativa
+            + 0,20 se o lote está a menos de 4 lotes da entrada (ou + 0,08 se a menos de 7)
+PREÇO     = 5.000 × aumento × fator   (arredondado a R$ 100)</div>
+<p>Exemplos: um lote de grama longe da entrada custa cerca de <b>R$ 4.300</b> no começo. Um lote com lago, perto da entrada, chega a uns R$ 7.000 a 8.000. Mesmo com 50 lotes comprados, o preço sobe no máximo 60%.</p>
+
+<h3 id="v26-desempenho">2.6: ⚡ Desempenho no PC e no celular</h3>
+<ul>
+<li>As plantas e os brinquedos novos do 3D têm poucos polígonos (folhagem em detalhe baixo) e passam pelo mesmo sistema de distância e cache das peças antigas.</li>
+<li>Os viveiros usam <b>malhas instanciadas</b>: 3 desenhos para todas as telas, tetos e postes do parque. Elas têm recorte pela câmera e só são refeitas quando um recinto muda.</li>
+<li>Os pisos do 3D são uma malha por material (no máximo 6 desenhos) e só são refeitos quando um caminho muda.</li>
+<li>No 2D, as texturas dos pisos e os desenhos novos ficam em cache.</li>
+<li>Medição num celular emulado (375×812, qualidade automática “baixa”): cena com 3 recintos, 2 viveiros e dezenas de itens novos em <b>88 desenhos</b> e cerca de <b>100 mil triângulos</b> por quadro, dentro do limite de 30 quadros por segundo da economia de bateria.</li>
+</ul>
+<figure class="shot narrow"><img src="img/v26/celular-viveiros.jpg" alt="O jogo no celular"><figcaption>Celular (375×812): viveiros, pisos e brinquedos novos com a qualidade automática.</figcaption></figure>
+
+<h3 id="v25">2.5.2: quarentena de uma vez só</h3>
+<ul>
+<li><b>Dois botões novos no painel 🏥 Saúde:</b>
+  <ul>
+  <li><b>🏥 Pôr em quarentena os doentes:</b> todos os animais com doença identificada vão para a quarentena de uma vez. Se faltar vaga, os mais contagiosos e graves entram primeiro e o jogo avisa quantos ficaram de fora.</li>
+  <li><b>✅ Liberar animais saudáveis:</b> todos os animais já curados saem juntos e voltam ao recinto de origem. Se esse recinto não existir mais ou estiver cheio, eles vão para onde está o grupo da mesma espécie ou para outro recinto compatível.</li>
+  </ul></li>
+<li>Os botões mostram quantos animais serão afetados e ficam apagados quando não há nada a fazer.</li>
+<li>Em <b>☑️ Selecionar vários</b>, no painel do recinto, também dá para mandar os animais marcados para a quarentena.</li>
+</ul>
+<h3>2.5.1: vários animais de uma vez e cobra nova no 3D</h3>
+<ul>
+<li><b>Ações em grupo:</b> no painel do recinto, toque em <b>☑️ Selecionar vários</b>. Marque os animais um a um ou use os atalhos:
+  <ul>
+  <li>Todos, Machos, Fêmeas, Filhotes, Idosos ou por espécie.</li>
+  </ul>
+  Depois escolha uma ação:
+  <ul>
+  <li><b>🔀 Mover</b>, com compatibilidade e espaço conferidos animal por animal.</li>
+  <li><b>💲 Vender</b>, com o valor total mostrado antes de confirmar.</li>
+  <li><b>🌍 Conservação</b>, que dá reputação.</li>
+  </ul></li>
+<li><b>Cobra no 3D:</b> o corpo agora é um cilindro liso, deitado em “S”, com ventre claro e manchas no dorso. Vale para a sucuri e o basilisco.</li>
+</ul>
+<h3>2.5: recintos recuperados, zoo termina na entrada, celular mais leve</h3>
+<ul>
+<li><b>Recintos novos com 0 tiles:</b> corrigido.
+  <ul>
+  <li><b>Causa:</b> o mapa de recintos guardava o número de cada recinto em 16 bits. Em parques grandes, esse número passava do limite.</li>
+  <li><b>Solução:</b> agora usa 32 bits, e os saves afetados são consertados ao carregar.</li>
+  </ul></li>
+<li><b>O zoológico termina na linha da entrada:</b> não dá mais para comprar lotes nem construir depois dela. Lotes vazios comprados ali antes são devolvidos com reembolso de R$ 6.000 cada.</li>
+<li><b>Desempenho no celular:</b>
+  <ul>
+  <li>A busca de caminho dos visitantes reaproveita memória.</li>
+  <li>Cada quadro toma no máximo 16 decisões de visitantes no celular (48 no PC).</li>
+  <li>O save ficou cerca de 4 vezes menor.</li>
+  <li>O painel lateral não trava mais a rolagem.</li>
+  <li>A tela inicial abre mais rápido.</li>
+  </ul></li>
+</ul>
+
 <h3>2.4.1: visão 2D afastada sem travar</h3>
 <ul>
 <li>Com o zoom bem afastado (mapa inteiro), árvores, decoração, instalações e cercas são pré-desenhadas nos pedaços guardados do mapa. Cada pedaço só é refeito quando algo muda nele.</li>
@@ -135,7 +326,7 @@
 </ul>
 
 <h2 id="visao">1. Visão geral</h2>
-<p><b>Faunópolis</b> é um jogo de simulação, construção e gestão de zoológico com visão superior (top-down) em 2D. O jogador começa com um terreno pequeno, R$ 60.000 e poucas espécies, e precisa planejar o espaço, construir e ampliar recintos, adquirir e cuidar dos animais, contratar funcionários, atrair visitantes, definir o preço do ingresso e equilibrar receitas e despesas — até transformar um pequeno zoológico em um parque de referência, com sete biomas e, por fim, criaturas fantásticas.</p>
+<p><b>Faunópolis</b> é um jogo de simulação, construção e gestão de zoológico com visão aérea em 2D e câmeras em 3D (isométrica, órbita livre, seguir animal, primeira pessoa e tour). O jogador começa com um terreno pequeno, R$ 60.000 e poucas espécies, e precisa planejar o espaço, construir e ampliar recintos, adquirir e cuidar dos animais, contratar funcionários, atrair visitantes, definir o preço do ingresso e equilibrar receitas e despesas — até transformar um pequeno zoológico em um parque de referência, com sete biomas e, por fim, criaturas fantásticas.</p>
 <div class="box gold"><b>Essência do jogo.</b> Crescer sem perder o controle: um zoológico maior pode render mais, mas só é bem-sucedido se os animais estiverem bem cuidados, os visitantes satisfeitos e as contas equilibradas.</div>
 <h3>Os quatro indicadores</h3>
 <div class="grid2">
@@ -148,7 +339,8 @@
 <h3>Modos de jogo</h3>
 <table><tr><th>Modo</th><th>Dinheiro inicial</th><th>Conteúdo</th><th>Falência</th></tr>
 <tr><td>🏆 Carreira</td><td>R$ 60.000</td><td>Liberado em 5 etapas (pequeno zoológico → conteúdo fantástico)</td><td>Sim: 20 dias seguidos com saldo negativo</td></tr>
-<tr><td>🌿 Livre</td><td>R$ 500.000</td><td>Tudo liberado (todas as espécies, biomas, instalações, doenças e eventos)</td><td>Não</td></tr></table>
+<tr><td>🌿 Livre</td><td>R$ 500.000</td><td>Tudo liberado (todas as espécies, biomas, instalações, doenças e eventos)</td><td>Não</td></tr>
+<tr><td>🎨 Criativo (2.6)</td><td>R$ 10.000.000</td><td>Tudo liberado <b>e o mapa inteiro já comprado</b> até a entrada; reputação inicial 40</td><td>Não</td></tr></table>
 
 <h2 id="inicio">2. Primeiros passos</h2>
 <ol>
@@ -174,7 +366,7 @@
 <tr><td>Cancelar ferramenta / fechar painel</td><td>Clique direito sem arrastar</td><td><kbd>Esc</kbd></td></tr>
 <tr><td>Pausar / continuar</td><td>Botão ⏸</td><td><kbd>Espaço</kbd></td></tr>
 <tr><td>Velocidade 1× / 2× / 4× / 8×</td><td>Botões ▶ ▶▶ ⏩ ⏭</td><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></td></tr>
-<tr><td>Ferramenta Caminho / Recinto / Demolir</td><td>Barra esquerda</td><td><kbd>C</kbd> / <kbd>R</kbd> / <kbd>B</kbd></td></tr>
+<tr><td>Ferramenta Caminho (último piso usado) / Recinto / Demolir</td><td>Barra esquerda</td><td><kbd>C</kbd> / <kbd>R</kbd> / <kbd>B</kbd></td></tr>
 <tr><td>Alternar lentes</td><td>Botões acima do minimapa</td><td><kbd>L</kbd></td></tr>
 <tr><td>Salvamento rápido</td><td>Menu ☰ → Salvar</td><td><kbd>F5</kbd></td></tr>
 <tr><td><b>Desfazer a última ação</b> (2.3)</td><td>Botão ↶ no fim da barra de construção</td><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td></tr>
@@ -186,7 +378,7 @@
 <p>A interface prioriza o mapa: os painéis só aparecem quando você seleciona algo ou abre um menu.</p>
 <div class="grid2">
 <div class="card"><h4>Barra superior</h4>Símbolo · <b>Saldo</b> e resultado do dia · <b>Visitantes</b> no parque e no dia · <b>Avaliação</b> (estrelas = reputação/20) · <b>Satisfação</b> · <b>Bem-estar</b> · etapa e evento atual · <b>hora</b> (aberto/fechado) e data · velocidade · menu ☰.</div>
-<div class="card"><h4>Barra de construção (esquerda)</h4>🖱️ Selecionar · 🛤️ Caminhos · 🧱 Novo recinto · 🏞️ Terreno e biomas · 🌳 Vegetação · 🪨 Decoração e enriquecimento · 🍔 Instalações para visitantes · 🏥 Instalações operacionais · 🗺️ Comprar terreno · 🧨 Demolir. Categorias abrem uma paleta com ícone, nome, preço e bioma de cada item; itens bloqueados mostram 🔒 e a etapa necessária.</div>
+<div class="card"><h4>Barra de construção (esquerda)</h4>🖱️ Selecionar · 🛤️ Caminhos e pisos (6 materiais) · 🧱 Novo recinto · 🏞️ Terreno e biomas · 🌳 Vegetação · 🪨 Decoração e enriquecimento · 🍔 Instalações para visitantes · 🏥 Instalações operacionais · 🗺️ Comprar terreno · 🧨 Demolir. Categorias abrem uma paleta com ícone, nome, preço e bioma de cada item; itens bloqueados mostram 🔒 e a etapa necessária.</div>
 <div class="card"><h4>Barra de gestão (inferior)</h4>🦓 Animais · 🛒 Mercado · 👷 Equipe · 🥕 Alimentação · 🩺 Saúde · 🎟️ Visitantes · 💰 Finanças · 🏆 Progresso · 🔔 Notificações (com contador de alertas) · 📘 Guia.</div>
 <div class="card"><h4>Minimapa e lentes (inferior direito)</h4>Mapa completo com a área visível. Lentes colorem os recintos por indicador: 👁️ normal · 💚 bem-estar · 🧹 limpeza · ➕ saúde · 🌿 habitat · 👥 lotação (verde = bom, amarelo = atenção, vermelho = crítico).</div>
 </div>
@@ -213,9 +405,9 @@
 </table>
 
 <h2 id="mapa">6. Mapa, terreno e lotes</h2>
-<p>O mapa tem <b>72 × 56 tiles</b> de 32 px, divididos em <b>lotes de 8 × 8 tiles</b>. O zoológico começa com 3 × 3 lotes (24 × 24 tiles). Uma estrada pública chega à entrada pelo sul; a última faixa do mapa é estrada e não pode ser comprada.</p>
+<p>O mapa tem <b>160 × 120 tiles</b> de 32 px, divididos em <b>lotes de 8 × 8 tiles</b>. O zoológico começa com um bloco de lotes em volta da entrada. Uma estrada pública chega à entrada pelo sul, e o zoológico termina na linha da entrada (2.5): depois dela não é possível comprar nem construir.</p>
 <ul>
-<li><b>Comprar terreno (🗺️):</b> clique em um lote destacado vizinho ao seu terreno. Preço: <code>6.000 × 1,17^(lotes possuídos − 9)</code>, arredondado a R$ 100 — cada lote fica mais caro.</li>
+<li><b>Comprar terreno (🗺️):</b> clique num lote destacado vizinho ao seu terreno. Cada lote à venda mostra o seu preço. Desde a 2.6, o preço depende do terreno e da localização: <code>5.000 × aumento × fator</code>, com aumento suave (+1,5% por lote acima de 9, no máximo +60%) e fator 0,85 + 0,5 × água + 0,25 × mata + bônus perto da entrada. Veja a <a href="#v26-terreno">fórmula completa</a>.</li>
 <li>O terreno inicial é gerado por ruído procedural: grama, manchas de floresta (com árvores nativas), areia, rochas, cerrado e lagos. Vegetação nativa pode ser mantida, aproveitada em recintos ou demolida.</li>
 <li>Terreno não adquirido aparece escurecido; o limite do seu terreno é uma linha tracejada creme.</li>
 </ul>
@@ -240,7 +432,7 @@
 <h2 id="construcao">7. Construção</h2>
 <table>
 <tr><th>Ferramenta</th><th>Como usar</th><th>Custo</th><th>Regras</th></tr>
-<tr><td>🛤️ Caminho</td><td>Clique e arraste (pinta tile a tile; diagonais viram “escadinhas” para manter a conexão ortogonal)</td><td>R$ 12/tile</td><td>Terreno próprio, livre, fora de recintos e da água</td></tr>
+<tr><td>🛤️ Caminhos e pisos</td><td>Escolha o material no menu e arraste (pinta tile a tile; diagonais viram “escadinhas” para manter a conexão ortogonal). Arrastar um piso diferente sobre um caminho pronto <b>troca o material</b>.</td><td>R$ 6 a R$ 22/tile, conforme o material</td><td>Terreno próprio, livre, fora de recintos e da água</td></tr>
 <tr><td>🧱 Novo recinto</td><td>Arraste um retângulo</td><td>R$ 15/tile + R$ 14 por trecho de cerca + R$ 200</td><td>Mínimo 3×3; área livre de caminhos, instalações e outros recintos (vegetação existente é incorporada)</td></tr>
 <tr><td>↔️ Ampliar</td><td>No painel do recinto → Ampliar, depois arraste uma área encostada</td><td>R$ 15/tile novo + cerca adicional</td><td>A área deve tocar o recinto selecionado</td></tr>
 <tr><td>🏞️ Terreno</td><td>Arraste para pintar; pincel 1×1, 3×3 ou 5×5</td><td>Custo do terreno por tile</td><td>Não pinta caminhos, estrada nem sob instalações</td></tr>
@@ -248,7 +440,7 @@
 <tr><td>🍔/🏥 Instalações</td><td>Clique (prévia verde/vermelha)</td><td>Por instalação</td><td>Fora de recintos e da água; precisa <b>encostar em um caminho ligado à entrada</b> para funcionar (exceto estacionamento)</td></tr>
 <tr><td>🧨 Demolir</td><td>Arraste um retângulo</td><td>Reembolso: 40% de objetos, R$ 6 por caminho, R$ 5 por tile de recinto</td><td>A entrada e seu acesso não podem ser removidos. Recinto com animais precisa manter ≥ 9 tiles; para demolir inteiro, esvazie-o</td></tr>
 </table>
-<p>Durante o arraste aparece uma prévia com dimensões, custo, capacidade resultante (ampliação) ou o motivo do bloqueio.</p>
+<p>Durante o arraste aparece uma prévia com dimensões, custo, capacidade resultante (ampliação) ou o motivo do bloqueio. Recintos com aves que voam ou primatas viram <a href="#v26-viveiros">viveiros telados</a> automaticamente.</p>
 
 <h2 id="recintos">8. Recintos e capacidade</h2>
 <p>O recinto é a unidade fundamental. Cada um possui: identificação e nome, área (tiles), capacidade, população, espécies, limpeza, qualidade ambiental, adequação do habitat, alimentação, bem-estar e saúde dos animais, custo de manutenção (R$ 0,50/tile + R$ 5 por dia), prioridade da equipe e opção de reprodução.</p>
@@ -270,7 +462,8 @@ ocupação            = espaço usado ÷ tiles</div>
               (×0,5 se espécie não nadadora e mais de 45% do recinto for água)
 vegetação   = min(1, (plantas preferidas ÷ tiles) ÷ densidade desejada)   [1 se não precisa]
 abrigo      = 1 com Abrigo; 0,25 sem (se exigido)
-enriquecim. = 1 com o objeto exigido; 0,4 sem (se exigido)
+enriquecim. = 1 com o objeto exigido ou com qualquer item de enriquecimento do grupo da espécie (2.6);
+              senão 0,4 + 0,4 × diversão dos brinquedos (se exigido)
 
 HABITAT = 100 × (0,40·terreno + 0,20·água + 0,20·vegetação + 0,10·abrigo + 0,10·enriquecimento)</div>
 <p>No painel do recinto cada componente aparece em uma barra, com dicas do que a espécie prefere.</p>
@@ -314,37 +507,71 @@ bem-estar += (alvo − bem-estar) × 0,12</div>
 <p>Tabela gerada automaticamente a partir de <code>js/config.js</code>. Espaço em tiles por adulto; alimento em unidades por dia; tempos em dias de jogo; fertilidade = chance diária de concepção em condições ideais.</p>
 <div class="tablewrap"><!--SPECIES-->
 <table class="data"><thead><tr><th>Espécie</th><th>Bioma</th><th>Etapa</th><th>Preço</th><th>Espaço</th><th>Alimento/dia</th><th>Grupo mín.</th><th>Atrat.</th><th>Maturidade</th><th>Gestação</th><th>Ninhada</th><th>Vida</th><th>Fert./dia</th><th>Terrenos (afinidade)</th><th>Água</th><th>Vegetação desejada</th><th>Abrigo / Enriq.</th><th>Traços</th></tr></thead><tbody>
-<tr><td><b>Zebra</b></td><td>África — Savana</td><td>1</td><td>R$ 2.800</td><td>6</td><td>6 · feno e folhagens</td><td>3</td><td>6</td><td>25 d</td><td>12 d</td><td>1–1</td><td>220 d</td><td>10%</td><td>Capim de savana (1), Grama (0.7), Areia (0.3)</td><td>3%</td><td>0.06/tile<br><small>Acácia, Capim alto, Arbusto, Baobá</small></td><td>—</td><td>vel. 1.5</td></tr>
-<tr><td><b>Avestruz</b></td><td>África — Savana</td><td>1</td><td>R$ 1.800</td><td>5</td><td>4 · sementes e grãos</td><td>2</td><td>5</td><td>18 d</td><td>8 d</td><td>1–3</td><td>200 d</td><td>12%</td><td>Capim de savana (1), Areia (0.8), Grama (0.5)</td><td>2%</td><td>0.03/tile<br><small>Acácia, Capim alto, Arbusto</small></td><td>—</td><td>vel. 2</td></tr>
-<tr><td><b>Suricato</b></td><td>África — Savana</td><td>1</td><td>R$ 600</td><td>1.5</td><td>1 · insetos</td><td>5</td><td>5</td><td>10 d</td><td>6 d</td><td>1–3</td><td>120 d</td><td>14%</td><td>Areia (1), Capim de savana (0.8), Rochoso (0.5)</td><td>0%</td><td>0.02/tile<br><small>Capim alto, Arbusto</small></td><td>Abrigo / Cupinzeiro</td><td>vel. 1.8</td></tr>
-<tr><td><b>Girafa</b></td><td>África — Savana</td><td>2</td><td>R$ 9.000</td><td>12</td><td>12 · feno e folhagens</td><td>2</td><td>9</td><td>40 d</td><td>20 d</td><td>1–1</td><td>300 d</td><td>7%</td><td>Capim de savana (1), Grama (0.6)</td><td>2%</td><td>0.12/tile<br><small>Acácia, Baobá</small></td><td>—</td><td>vel. 1.3</td></tr>
-<tr><td><b>Leão</b></td><td>África — Savana</td><td>2</td><td>R$ 12.000</td><td>10</td><td>7 · carne</td><td>2</td><td>10</td><td>35 d</td><td>14 d</td><td>1–2</td><td>260 d</td><td>8%</td><td>Capim de savana (1), Grama (0.6), Rochoso (0.5)</td><td>3%</td><td>0.04/tile<br><small>Acácia, Capim alto, Baobá</small></td><td>Abrigo</td><td>predador, vel. 1.4</td></tr>
-<tr><td><b>Elefante-africano</b></td><td>África — Savana</td><td>4</td><td>R$ 30.000</td><td>20</td><td>30 · feno e folhagens</td><td>2</td><td>13</td><td>60 d</td><td>30 d</td><td>1–1</td><td>420 d</td><td>5%</td><td>Capim de savana (1), Grama (0.7), Lama / brejo (0.6)</td><td>8%</td><td>0.06/tile<br><small>Acácia, Baobá, Arbusto</small></td><td>—</td><td>nada, vel. 1</td></tr>
-<tr><td><b>Rinoceronte</b></td><td>África — Savana</td><td>4</td><td>R$ 25.000</td><td>16</td><td>20 · feno e folhagens</td><td>1</td><td>12</td><td>50 d</td><td>28 d</td><td>1–1</td><td>380 d</td><td>5%</td><td>Capim de savana (1), Lama / brejo (0.8), Grama (0.6)</td><td>5%</td><td>0.04/tile<br><small>Acácia, Arbusto</small></td><td>—</td><td>vel. 1.1</td></tr>
-<tr><td><b>Capivara</b></td><td>Brasil — Floresta e Cerrado</td><td>1</td><td>R$ 900</td><td>3</td><td>3 · feno e folhagens</td><td>3</td><td>5</td><td>14 d</td><td>8 d</td><td>1–3</td><td>140 d</td><td>13%</td><td>Grama (1), Lama / brejo (0.9), Solo de floresta (0.6)</td><td>15%</td><td>0.06/tile<br><small>Arbusto, Árvore tropical, Mangue, Aguapés</small></td><td>—</td><td>nada, vel. 1.2</td></tr>
-<tr><td><b>Tucano</b></td><td>Brasil — Floresta e Cerrado</td><td>1</td><td>R$ 1.500</td><td>2</td><td>1.5 · frutas</td><td>2</td><td>6</td><td>15 d</td><td>6 d</td><td>1–2</td><td>150 d</td><td>12%</td><td>Solo de floresta (1), Grama (0.6)</td><td>2%</td><td>0.25/tile<br><small>Árvore tropical, Palmeira, Bromélias, Ipê-amarelo</small></td><td>—</td><td>voa, vel. 2.2</td></tr>
-<tr><td><b>Arara-vermelha</b></td><td>Brasil — Floresta e Cerrado</td><td>1</td><td>R$ 2.200</td><td>2</td><td>1.5 · sementes e grãos</td><td>2</td><td>7</td><td>16 d</td><td>7 d</td><td>1–2</td><td>200 d</td><td>10%</td><td>Solo de floresta (1), Grama (0.6)</td><td>2%</td><td>0.25/tile<br><small>Árvore tropical, Palmeira, Ipê-amarelo</small></td><td>— / Estrutura de escalada</td><td>voa, vel. 2.4</td></tr>
-<tr><td><b>Tamanduá-bandeira</b></td><td>Brasil — Floresta e Cerrado</td><td>2</td><td>R$ 4.000</td><td>6</td><td>3 · insetos</td><td>1</td><td>7</td><td>25 d</td><td>14 d</td><td>1–1</td><td>180 d</td><td>7%</td><td>Cerrado (terra roxa) (1), Grama (0.7), Capim de savana (0.6)</td><td>2%</td><td>0.06/tile<br><small>Ipê-amarelo, Arbusto, Capim alto</small></td><td>— / Cupinzeiro</td><td>vel. 1</td></tr>
-<tr><td><b>Lobo-guará</b></td><td>Brasil — Floresta e Cerrado</td><td>2</td><td>R$ 5.500</td><td>8</td><td>2 · carne</td><td>1</td><td>8</td><td>22 d</td><td>12 d</td><td>1–2</td><td>170 d</td><td>8%</td><td>Cerrado (terra roxa) (1), Capim de savana (0.7), Grama (0.6)</td><td>2%</td><td>0.06/tile<br><small>Ipê-amarelo, Arbusto, Capim alto</small></td><td>Abrigo</td><td>predador, vel. 1.7</td></tr>
-<tr><td><b>Onça-pintada</b></td><td>Brasil — Floresta e Cerrado</td><td>2</td><td>R$ 14.000</td><td>10</td><td>6 · carne</td><td>1</td><td>11</td><td>30 d</td><td>13 d</td><td>1–2</td><td>240 d</td><td>7%</td><td>Solo de floresta (1), Grama (0.6), Lama / brejo (0.5)</td><td>8%</td><td>0.15/tile<br><small>Árvore tropical, Palmeira, Bromélias</small></td><td>Abrigo</td><td>predador, nada, vel. 1.5</td></tr>
-<tr><td><b>Anta</b></td><td>Brasil — Floresta e Cerrado</td><td>2</td><td>R$ 6.000</td><td>8</td><td>8 · frutas</td><td>1</td><td>7</td><td>30 d</td><td>18 d</td><td>1–1</td><td>260 d</td><td>6%</td><td>Solo de floresta (1), Lama / brejo (0.9), Grama (0.6)</td><td>12%</td><td>0.12/tile<br><small>Árvore tropical, Bromélias, Arbusto</small></td><td>—</td><td>nada, vel. 1.1</td></tr>
-<tr><td><b>Jacaré-do-pantanal</b></td><td>Manguezal e Pantanal</td><td>2</td><td>R$ 5.000</td><td>5</td><td>3 · peixe</td><td>2</td><td>8</td><td>40 d</td><td>15 d</td><td>1–3</td><td>350 d</td><td>6%</td><td>Lama / brejo (1), Grama (0.4)</td><td>35%</td><td>0.06/tile<br><small>Mangue, Aguapés, Arbusto</small></td><td>—</td><td>predador, nada, vel. 0.7</td></tr>
-<tr><td><b>Ariranha</b></td><td>Manguezal e Pantanal</td><td>2</td><td>R$ 5.500</td><td>4</td><td>4 · peixe</td><td>3</td><td>8</td><td>20 d</td><td>10 d</td><td>1–2</td><td>160 d</td><td>9%</td><td>Lama / brejo (1), Grama (0.6), Solo de floresta (0.5)</td><td>40%</td><td>0.06/tile<br><small>Mangue, Aguapés, Arbusto</small></td><td>Abrigo</td><td>predador, nada, vel. 1.6</td></tr>
-<tr><td><b>Tuiuiú</b></td><td>Manguezal e Pantanal</td><td>2</td><td>R$ 3.500</td><td>4</td><td>2 · peixe</td><td>2</td><td>7</td><td>20 d</td><td>9 d</td><td>1–2</td><td>220 d</td><td>8%</td><td>Lama / brejo (1), Grama (0.6)</td><td>20%</td><td>0.05/tile<br><small>Mangue, Aguapés, Palmeira</small></td><td>—</td><td>nada, voa, vel. 1.3</td></tr>
-<tr><td><b>Raposa-do-deserto</b></td><td>Região árida e desértica</td><td>2</td><td>R$ 2.500</td><td>2</td><td>1.5 · insetos</td><td>2</td><td>7</td><td>14 d</td><td>8 d</td><td>1–2</td><td>150 d</td><td>10%</td><td>Areia (1), Rochoso (0.6)</td><td>0%</td><td>0.03/tile<br><small>Cacto, Arbusto seco</small></td><td>Abrigo</td><td>predador, vel. 1.8</td></tr>
-<tr><td><b>Camelo</b></td><td>Região árida e desértica</td><td>2</td><td>R$ 8.000</td><td>12</td><td>12 · feno e folhagens</td><td>2</td><td>7</td><td>40 d</td><td>22 d</td><td>1–1</td><td>320 d</td><td>6%</td><td>Areia (1), Rochoso (0.6), Capim de savana (0.5)</td><td>0%</td><td>0.02/tile<br><small>Cacto, Arbusto seco, Palmeira</small></td><td>—</td><td>vel. 1.2</td></tr>
-<tr><td><b>Jabuti</b></td><td>Região árida e desértica</td><td>2</td><td>R$ 1.500</td><td>3</td><td>1 · feno e folhagens</td><td>2</td><td>4</td><td>60 d</td><td>20 d</td><td>1–3</td><td>900 d</td><td>5%</td><td>Areia (1), Rochoso (0.8), Grama (0.6), Cerrado (terra roxa) (0.6)</td><td>0%</td><td>0.04/tile<br><small>Cacto, Arbusto seco, Arbusto</small></td><td>Abrigo</td><td>vel. 0.35</td></tr>
-<tr><td><b>Tigre</b></td><td>Ásia — Florestas tropicais</td><td>3</td><td>R$ 20.000</td><td>12</td><td>8 · carne</td><td>1</td><td>12</td><td>35 d</td><td>14 d</td><td>1–2</td><td>250 d</td><td>7%</td><td>Solo de floresta (1), Grama (0.7)</td><td>8%</td><td>0.15/tile<br><small>Árvore tropical, Bambuzal, Samambaia</small></td><td>Abrigo</td><td>predador, nada, vel. 1.5</td></tr>
-<tr><td><b>Panda-vermelho</b></td><td>Ásia — Florestas tropicais</td><td>3</td><td>R$ 9.000</td><td>3</td><td>2 · feno e folhagens</td><td>1</td><td>9</td><td>20 d</td><td>12 d</td><td>1–2</td><td>180 d</td><td>8%</td><td>Solo de floresta (1), Grama (0.6)</td><td>2%</td><td>0.3/tile<br><small>Bambuzal, Árvore tropical, Samambaia</small></td><td>— / Estrutura de escalada</td><td>vel. 1.1</td></tr>
-<tr><td><b>Gibão</b></td><td>Ásia — Florestas tropicais</td><td>3</td><td>R$ 7.000</td><td>4</td><td>2 · frutas</td><td>2</td><td>8</td><td>30 d</td><td>14 d</td><td>1–1</td><td>250 d</td><td>7%</td><td>Solo de floresta (1), Grama (0.5)</td><td>2%</td><td>0.3/tile<br><small>Árvore tropical, Bambuzal, Samambaia</small></td><td>— / Estrutura de escalada</td><td>vel. 1.9</td></tr>
-<tr><td><b>Orangotango</b></td><td>Ásia — Florestas tropicais</td><td>4</td><td>R$ 22.000</td><td>10</td><td>6 · frutas</td><td>2</td><td>11</td><td>60 d</td><td>30 d</td><td>1–1</td><td>400 d</td><td>4%</td><td>Solo de floresta (1), Grama (0.4)</td><td>2%</td><td>0.25/tile<br><small>Árvore tropical, Bambuzal, Samambaia</small></td><td>Abrigo / Estrutura de escalada</td><td>vel. 0.9</td></tr>
-<tr><td><b>Pinguim</b></td><td>Região polar</td><td>4</td><td>R$ 2.000</td><td>2</td><td>2 · peixe</td><td>4</td><td>9</td><td>18 d</td><td>9 d</td><td>1–2</td><td>200 d</td><td>11%</td><td>Neve (1), Gelo (1), Rochoso (0.5)</td><td>35%</td><td>0/tile</td><td>— / Bloco de gelo</td><td>nada, vel. 0.9</td></tr>
-<tr><td><b>Urso-polar</b></td><td>Região polar</td><td>4</td><td>R$ 28.000</td><td>16</td><td>12 · peixe</td><td>1</td><td>12</td><td>45 d</td><td>20 d</td><td>1–2</td><td>300 d</td><td>5%</td><td>Neve (1), Gelo (1), Rochoso (0.6)</td><td>25%</td><td>0/tile</td><td>Abrigo / Bloco de gelo</td><td>predador, nada, vel. 1.2</td></tr>
-<tr><td><b>Raposa-do-ártico</b></td><td>Região polar</td><td>4</td><td>R$ 4.500</td><td>3</td><td>2 · carne</td><td>2</td><td>7</td><td>16 d</td><td>9 d</td><td>1–3</td><td>150 d</td><td>10%</td><td>Neve (1), Gelo (0.8), Rochoso (0.7)</td><td>0%</td><td>0.02/tile<br><small>Pinheiro nevado</small></td><td>Abrigo</td><td>predador, vel. 1.8</td></tr>
-<tr><td><b>Unicórnio</b></td><td>Área fantástica</td><td>5</td><td>R$ 60.000</td><td>12</td><td>2 · essência mística</td><td>2</td><td>18</td><td>50 d</td><td>25 d</td><td>1–1</td><td>900 d</td><td>4%</td><td>Solo místico (1), Grama (0.7)</td><td>5%</td><td>0.1/tile<br><small>Árvore mística, Cristal arcano</small></td><td>—</td><td>vel. 1.6</td></tr>
-<tr><td><b>Grifo</b></td><td>Área fantástica</td><td>5</td><td>R$ 80.000</td><td>14</td><td>10 · carne</td><td>1</td><td>20</td><td>55 d</td><td>20 d</td><td>1–1</td><td>800 d</td><td>3%</td><td>Solo místico (1), Rochoso (0.9)</td><td>3%</td><td>0.04/tile<br><small>Árvore mística, Cristal arcano</small></td><td>Abrigo</td><td>predador, voa, vel. 1.7</td></tr>
-<tr><td><b>Dragão</b></td><td>Área fantástica</td><td>5</td><td>R$ 150.000</td><td>24</td><td>20 · carne</td><td>1</td><td>30</td><td>80 d</td><td>35 d</td><td>1–1</td><td>2000 d</td><td>2%</td><td>Solo místico (1), Rochoso (1), Lama / brejo (0.5)</td><td>5%</td><td>0.02/tile<br><small>Cristal arcano, Árvore mística</small></td><td>Abrigo / Cristal arcano</td><td>predador, nada, voa, vel. 1.3</td></tr>
-<tr><td><b>Fênix</b></td><td>Área fantástica</td><td>5</td><td>R$ 90.000</td><td>6</td><td>2 · essência mística</td><td>1</td><td>22</td><td>40 d</td><td>20 d</td><td>1–1</td><td>3000 d</td><td>3%</td><td>Solo místico (1), Rochoso (0.7), Areia (0.6)</td><td>0%</td><td>0.04/tile<br><small>Cristal arcano, Árvore mística</small></td><td>— / Cristal arcano</td><td>voa, vel. 2.2</td></tr>
+<tr><td><b>Zebra</b></td><td>África — Savana</td><td>1</td><td>R$ 2.800</td><td>6</td><td>6 · feno e folhagens</td><td>3</td><td>6</td><td>25 d</td><td>12 d</td><td>1–1</td><td>220 d</td><td>10%</td><td>Capim de savana (1), Grama (0.7), Areia (0.3)</td><td>3%</td><td>0.06/tile<br><small>Arbusto, Capim alto, Acácia, Baobá, Marula, Eufórbia-candelabro, Babosa (aloe), Capim-dourado, Flamboyant, Papiro</small></td><td>—</td><td>vel. 1.5</td></tr>
+<tr><td><b>Avestruz</b></td><td>África — Savana</td><td>1</td><td>R$ 1.800</td><td>5</td><td>4 · sementes e grãos</td><td>2</td><td>5</td><td>18 d</td><td>8 d</td><td>1–3</td><td>200 d</td><td>12%</td><td>Capim de savana (1), Areia (0.8), Grama (0.5)</td><td>2%</td><td>0.03/tile<br><small>Arbusto, Capim alto, Acácia, Baobá, Marula, Eufórbia-candelabro, Babosa (aloe), Capim-dourado, Flamboyant, Papiro</small></td><td>—</td><td>vel. 2</td></tr>
+<tr><td><b>Suricato</b></td><td>África — Savana</td><td>1</td><td>R$ 600</td><td>1.5</td><td>1 · insetos</td><td>5</td><td>5</td><td>10 d</td><td>6 d</td><td>1–3</td><td>120 d</td><td>14%</td><td>Areia (1), Capim de savana (0.8), Rochoso (0.5)</td><td>0%</td><td>0.02/tile<br><small>Arbusto, Capim alto, Acácia, Baobá, Marula, Eufórbia-candelabro, Babosa (aloe), Capim-dourado, Flamboyant, Papiro</small></td><td>Abrigo / Cupinzeiro</td><td>vel. 1.8</td></tr>
+<tr><td><b>Girafa</b></td><td>África — Savana</td><td>2</td><td>R$ 9.000</td><td>12</td><td>12 · feno e folhagens</td><td>2</td><td>9</td><td>40 d</td><td>20 d</td><td>1–1</td><td>300 d</td><td>7%</td><td>Capim de savana (1), Grama (0.6)</td><td>2%</td><td>0.12/tile<br><small>Arbusto, Capim alto, Acácia, Baobá, Marula, Eufórbia-candelabro, Babosa (aloe), Capim-dourado, Flamboyant, Papiro</small></td><td>—</td><td>vel. 1.3</td></tr>
+<tr><td><b>Leão</b></td><td>África — Savana</td><td>2</td><td>R$ 12.000</td><td>10</td><td>7 · carne</td><td>2</td><td>10</td><td>35 d</td><td>14 d</td><td>1–2</td><td>260 d</td><td>8%</td><td>Capim de savana (1), Grama (0.6), Rochoso (0.5)</td><td>3%</td><td>0.04/tile<br><small>Arbusto, Capim alto, Acácia, Baobá, Marula, Eufórbia-candelabro, Babosa (aloe), Capim-dourado, Flamboyant, Papiro</small></td><td>Abrigo</td><td>predador, vel. 1.4</td></tr>
+<tr><td><b>Elefante-africano</b></td><td>África — Savana</td><td>4</td><td>R$ 30.000</td><td>20</td><td>30 · feno e folhagens</td><td>2</td><td>13</td><td>60 d</td><td>30 d</td><td>1–1</td><td>420 d</td><td>5%</td><td>Capim de savana (1), Grama (0.7), Lama / brejo (0.6)</td><td>8%</td><td>0.06/tile<br><small>Arbusto, Capim alto, Acácia, Baobá, Marula, Eufórbia-candelabro, Babosa (aloe), Capim-dourado, Flamboyant, Papiro</small></td><td>—</td><td>nada, vel. 1</td></tr>
+<tr><td><b>Rinoceronte</b></td><td>África — Savana</td><td>4</td><td>R$ 25.000</td><td>16</td><td>20 · feno e folhagens</td><td>1</td><td>12</td><td>50 d</td><td>28 d</td><td>1–1</td><td>380 d</td><td>5%</td><td>Capim de savana (1), Lama / brejo (0.8), Grama (0.6)</td><td>5%</td><td>0.04/tile<br><small>Arbusto, Capim alto, Acácia, Baobá, Marula, Eufórbia-candelabro, Babosa (aloe), Capim-dourado, Flamboyant, Papiro</small></td><td>—</td><td>vel. 1.1</td></tr>
+<tr><td><b>Capivara</b></td><td>Brasil — Floresta e Cerrado</td><td>1</td><td>R$ 900</td><td>3</td><td>3 · feno e folhagens</td><td>3</td><td>5</td><td>14 d</td><td>8 d</td><td>1–3</td><td>140 d</td><td>13%</td><td>Grama (1), Lama / brejo (0.9), Solo de floresta (0.6)</td><td>15%</td><td>0.06/tile<br><small>Arbusto, Árvore tropical, Palmeira, Ipê-amarelo, Bromélias, Samambaia, Capim-dourado, Pequizeiro, Buriti, Orquídeas</small></td><td>—</td><td>nada, vel. 1.2</td></tr>
+<tr><td><b>Tucano</b></td><td>Brasil — Floresta e Cerrado</td><td>1</td><td>R$ 1.500</td><td>2</td><td>1.5 · frutas</td><td>2</td><td>6</td><td>15 d</td><td>6 d</td><td>1–2</td><td>150 d</td><td>12%</td><td>Solo de floresta (1), Grama (0.6)</td><td>2%</td><td>0.25/tile<br><small>Arbusto, Árvore tropical, Palmeira, Ipê-amarelo, Bromélias, Samambaia, Capim-dourado, Pequizeiro, Buriti, Orquídeas</small></td><td>—</td><td>voa, vel. 2.2</td></tr>
+<tr><td><b>Arara-vermelha</b></td><td>Brasil — Floresta e Cerrado</td><td>1</td><td>R$ 2.200</td><td>2</td><td>1.5 · sementes e grãos</td><td>2</td><td>7</td><td>16 d</td><td>7 d</td><td>1–2</td><td>200 d</td><td>10%</td><td>Solo de floresta (1), Grama (0.6)</td><td>2%</td><td>0.25/tile<br><small>Arbusto, Árvore tropical, Palmeira, Ipê-amarelo, Bromélias, Samambaia, Capim-dourado, Pequizeiro, Buriti, Orquídeas</small></td><td>— / Estrutura de escalada</td><td>voa, vel. 2.4</td></tr>
+<tr><td><b>Tamanduá-bandeira</b></td><td>Brasil — Floresta e Cerrado</td><td>2</td><td>R$ 4.000</td><td>6</td><td>3 · insetos</td><td>1</td><td>7</td><td>25 d</td><td>14 d</td><td>1–1</td><td>180 d</td><td>7%</td><td>Cerrado (terra roxa) (1), Grama (0.7), Capim de savana (0.6)</td><td>2%</td><td>0.06/tile<br><small>Arbusto, Árvore tropical, Palmeira, Ipê-amarelo, Bromélias, Samambaia, Capim-dourado, Pequizeiro, Buriti, Orquídeas</small></td><td>— / Cupinzeiro</td><td>vel. 1</td></tr>
+<tr><td><b>Lobo-guará</b></td><td>Brasil — Floresta e Cerrado</td><td>2</td><td>R$ 5.500</td><td>8</td><td>2 · carne</td><td>1</td><td>8</td><td>22 d</td><td>12 d</td><td>1–2</td><td>170 d</td><td>8%</td><td>Cerrado (terra roxa) (1), Capim de savana (0.7), Grama (0.6)</td><td>2%</td><td>0.06/tile<br><small>Arbusto, Árvore tropical, Palmeira, Ipê-amarelo, Bromélias, Samambaia, Capim-dourado, Pequizeiro, Buriti, Orquídeas</small></td><td>Abrigo</td><td>predador, vel. 1.7</td></tr>
+<tr><td><b>Onça-pintada</b></td><td>Brasil — Floresta e Cerrado</td><td>2</td><td>R$ 14.000</td><td>10</td><td>6 · carne</td><td>1</td><td>11</td><td>30 d</td><td>13 d</td><td>1–2</td><td>240 d</td><td>7%</td><td>Solo de floresta (1), Grama (0.6), Lama / brejo (0.5)</td><td>8%</td><td>0.15/tile<br><small>Arbusto, Árvore tropical, Palmeira, Ipê-amarelo, Bromélias, Samambaia, Capim-dourado, Pequizeiro, Buriti, Orquídeas</small></td><td>Abrigo</td><td>predador, nada, vel. 1.5</td></tr>
+<tr><td><b>Anta</b></td><td>Brasil — Floresta e Cerrado</td><td>2</td><td>R$ 6.000</td><td>8</td><td>8 · frutas</td><td>1</td><td>7</td><td>30 d</td><td>18 d</td><td>1–1</td><td>260 d</td><td>6%</td><td>Solo de floresta (1), Lama / brejo (0.9), Grama (0.6)</td><td>12%</td><td>0.12/tile<br><small>Arbusto, Árvore tropical, Palmeira, Ipê-amarelo, Bromélias, Samambaia, Capim-dourado, Pequizeiro, Buriti, Orquídeas</small></td><td>—</td><td>nada, vel. 1.1</td></tr>
+<tr><td><b>Jacaré-do-pantanal</b></td><td>Manguezal e Pantanal</td><td>2</td><td>R$ 5.000</td><td>5</td><td>3 · peixe</td><td>2</td><td>8</td><td>40 d</td><td>15 d</td><td>1–3</td><td>350 d</td><td>6%</td><td>Lama / brejo (1), Grama (0.4)</td><td>35%</td><td>0.06/tile<br><small>Arbusto, Árvore tropical, Palmeira, Mangue, Aguapés, Papiro, Buriti, Vitória-régia, Taboa, Flor de lótus</small></td><td>—</td><td>predador, nada, vel. 0.7</td></tr>
+<tr><td><b>Ariranha</b></td><td>Manguezal e Pantanal</td><td>2</td><td>R$ 5.500</td><td>4</td><td>4 · peixe</td><td>3</td><td>8</td><td>20 d</td><td>10 d</td><td>1–2</td><td>160 d</td><td>9%</td><td>Lama / brejo (1), Grama (0.6), Solo de floresta (0.5)</td><td>40%</td><td>0.06/tile<br><small>Arbusto, Árvore tropical, Palmeira, Mangue, Aguapés, Papiro, Buriti, Vitória-régia, Taboa, Flor de lótus</small></td><td>Abrigo</td><td>predador, nada, vel. 1.6</td></tr>
+<tr><td><b>Tuiuiú</b></td><td>Manguezal e Pantanal</td><td>2</td><td>R$ 3.500</td><td>4</td><td>2 · peixe</td><td>2</td><td>7</td><td>20 d</td><td>9 d</td><td>1–2</td><td>220 d</td><td>8%</td><td>Lama / brejo (1), Grama (0.6)</td><td>20%</td><td>0.05/tile<br><small>Arbusto, Árvore tropical, Palmeira, Mangue, Aguapés, Papiro, Buriti, Vitória-régia, Taboa, Flor de lótus</small></td><td>—</td><td>nada, voa, vel. 1.3</td></tr>
+<tr><td><b>Raposa-do-deserto</b></td><td>Região árida e desértica</td><td>2</td><td>R$ 2.500</td><td>2</td><td>1.5 · insetos</td><td>2</td><td>7</td><td>14 d</td><td>8 d</td><td>1–2</td><td>150 d</td><td>10%</td><td>Areia (1), Rochoso (0.6)</td><td>0%</td><td>0.03/tile<br><small>Arbusto, Palmeira, Cacto, Arbusto seco, Eufórbia-candelabro, Babosa (aloe), Agave, Tamareira, Rosa-do-deserto, Capim-do-deserto</small></td><td>Abrigo</td><td>predador, vel. 1.8</td></tr>
+<tr><td><b>Camelo</b></td><td>Região árida e desértica</td><td>2</td><td>R$ 8.000</td><td>12</td><td>12 · feno e folhagens</td><td>2</td><td>7</td><td>40 d</td><td>22 d</td><td>1–1</td><td>320 d</td><td>6%</td><td>Areia (1), Rochoso (0.6), Capim de savana (0.5)</td><td>0%</td><td>0.02/tile<br><small>Arbusto, Palmeira, Cacto, Arbusto seco, Eufórbia-candelabro, Babosa (aloe), Agave, Tamareira, Rosa-do-deserto, Capim-do-deserto</small></td><td>—</td><td>vel. 1.2</td></tr>
+<tr><td><b>Jabuti</b></td><td>Região árida e desértica</td><td>2</td><td>R$ 1.500</td><td>3</td><td>1 · feno e folhagens</td><td>2</td><td>4</td><td>60 d</td><td>20 d</td><td>1–3</td><td>900 d</td><td>5%</td><td>Areia (1), Rochoso (0.8), Grama (0.6), Cerrado (terra roxa) (0.6)</td><td>0%</td><td>0.04/tile<br><small>Arbusto, Palmeira, Cacto, Arbusto seco, Eufórbia-candelabro, Babosa (aloe), Agave, Tamareira, Rosa-do-deserto, Capim-do-deserto</small></td><td>Abrigo</td><td>vel. 0.35</td></tr>
+<tr><td><b>Tigre</b></td><td>Ásia — Florestas tropicais</td><td>3</td><td>R$ 20.000</td><td>12</td><td>8 · carne</td><td>1</td><td>12</td><td>35 d</td><td>14 d</td><td>1–2</td><td>250 d</td><td>7%</td><td>Solo de floresta (1), Grama (0.7)</td><td>8%</td><td>0.15/tile<br><small>Arbusto, Árvore tropical, Bambuzal, Samambaia, Orquídeas, Flor de lótus, Cerejeira (sakura), Bordo-japonês, Pinheiro-japonês, Azaleia</small></td><td>Abrigo</td><td>predador, nada, vel. 1.5</td></tr>
+<tr><td><b>Panda-vermelho</b></td><td>Ásia — Florestas tropicais</td><td>3</td><td>R$ 9.000</td><td>3</td><td>2 · feno e folhagens</td><td>1</td><td>9</td><td>20 d</td><td>12 d</td><td>1–2</td><td>180 d</td><td>8%</td><td>Solo de floresta (1), Grama (0.6)</td><td>2%</td><td>0.3/tile<br><small>Arbusto, Árvore tropical, Bambuzal, Samambaia, Orquídeas, Flor de lótus, Cerejeira (sakura), Bordo-japonês, Pinheiro-japonês, Azaleia</small></td><td>— / Estrutura de escalada</td><td>vel. 1.1</td></tr>
+<tr><td><b>Gibão</b></td><td>Ásia — Florestas tropicais</td><td>3</td><td>R$ 7.000</td><td>4</td><td>2 · frutas</td><td>2</td><td>8</td><td>30 d</td><td>14 d</td><td>1–1</td><td>250 d</td><td>7%</td><td>Solo de floresta (1), Grama (0.5)</td><td>2%</td><td>0.3/tile<br><small>Arbusto, Árvore tropical, Bambuzal, Samambaia, Orquídeas, Flor de lótus, Cerejeira (sakura), Bordo-japonês, Pinheiro-japonês, Azaleia</small></td><td>— / Estrutura de escalada</td><td>vel. 1.9</td></tr>
+<tr><td><b>Orangotango</b></td><td>Ásia — Florestas tropicais</td><td>4</td><td>R$ 22.000</td><td>10</td><td>6 · frutas</td><td>2</td><td>11</td><td>60 d</td><td>30 d</td><td>1–1</td><td>400 d</td><td>4%</td><td>Solo de floresta (1), Grama (0.4)</td><td>2%</td><td>0.25/tile<br><small>Arbusto, Árvore tropical, Bambuzal, Samambaia, Orquídeas, Flor de lótus, Cerejeira (sakura), Bordo-japonês, Pinheiro-japonês, Azaleia</small></td><td>Abrigo / Estrutura de escalada</td><td>vel. 0.9</td></tr>
+<tr><td><b>Pinguim</b></td><td>Região polar</td><td>4</td><td>R$ 2.000</td><td>2</td><td>2 · peixe</td><td>4</td><td>9</td><td>18 d</td><td>9 d</td><td>1–2</td><td>200 d</td><td>11%</td><td>Neve (1), Gelo (1), Rochoso (0.5)</td><td>35%</td><td>0/tile<br><small>Pinheiro nevado, Bétula, Abeto, Salgueiro-ártico, Musgo e líquen, Urze, Arbusto de mirtilo, Flores da tundra, Pinheiro-anão, Rocha com líquen</small></td><td>— / Bloco de gelo</td><td>nada, vel. 0.9</td></tr>
+<tr><td><b>Urso-polar</b></td><td>Região polar</td><td>4</td><td>R$ 28.000</td><td>16</td><td>12 · peixe</td><td>1</td><td>12</td><td>45 d</td><td>20 d</td><td>1–2</td><td>300 d</td><td>5%</td><td>Neve (1), Gelo (1), Rochoso (0.6)</td><td>25%</td><td>0/tile<br><small>Pinheiro nevado, Bétula, Abeto, Salgueiro-ártico, Musgo e líquen, Urze, Arbusto de mirtilo, Flores da tundra, Pinheiro-anão, Rocha com líquen</small></td><td>Abrigo / Bloco de gelo</td><td>predador, nada, vel. 1.2</td></tr>
+<tr><td><b>Raposa-do-ártico</b></td><td>Região polar</td><td>4</td><td>R$ 4.500</td><td>3</td><td>2 · carne</td><td>2</td><td>7</td><td>16 d</td><td>9 d</td><td>1–3</td><td>150 d</td><td>10%</td><td>Neve (1), Gelo (0.8), Rochoso (0.7)</td><td>0%</td><td>0.02/tile<br><small>Pinheiro nevado, Bétula, Abeto, Salgueiro-ártico, Musgo e líquen, Urze, Arbusto de mirtilo, Flores da tundra, Pinheiro-anão, Rocha com líquen</small></td><td>Abrigo</td><td>predador, vel. 1.8</td></tr>
+<tr><td><b>Unicórnio</b></td><td>Área fantástica</td><td>5</td><td>R$ 60.000</td><td>12</td><td>2 · essência mística</td><td>2</td><td>18</td><td>50 d</td><td>25 d</td><td>1–1</td><td>900 d</td><td>4%</td><td>Solo místico (1), Grama (0.7)</td><td>5%</td><td>0.1/tile<br><small>Árvore mística, Cristal arcano, Cogumelo gigante, Flor lunar, Salgueiro de luz, Arbusto de ametista, Lírio espiritual, Árvore prateada, Videira arcana, Samambaia estelar</small></td><td>—</td><td>vel. 1.6</td></tr>
+<tr><td><b>Grifo</b></td><td>Área fantástica</td><td>5</td><td>R$ 80.000</td><td>14</td><td>10 · carne</td><td>1</td><td>20</td><td>55 d</td><td>20 d</td><td>1–1</td><td>800 d</td><td>3%</td><td>Solo místico (1), Rochoso (0.9)</td><td>3%</td><td>0.04/tile<br><small>Árvore mística, Cristal arcano, Cogumelo gigante, Flor lunar, Salgueiro de luz, Arbusto de ametista, Lírio espiritual, Árvore prateada, Videira arcana, Samambaia estelar</small></td><td>Abrigo</td><td>predador, voa, vel. 1.7</td></tr>
+<tr><td><b>Dragão</b></td><td>Área fantástica</td><td>5</td><td>R$ 150.000</td><td>24</td><td>20 · carne</td><td>1</td><td>30</td><td>80 d</td><td>35 d</td><td>1–1</td><td>2000 d</td><td>2%</td><td>Solo místico (1), Rochoso (1), Lama / brejo (0.5)</td><td>5%</td><td>0.02/tile<br><small>Árvore mística, Cristal arcano, Cogumelo gigante, Flor lunar, Salgueiro de luz, Arbusto de ametista, Lírio espiritual, Árvore prateada, Videira arcana, Samambaia estelar</small></td><td>Abrigo / Cristal arcano</td><td>predador, nada, voa, vel. 1.3</td></tr>
+<tr><td><b>Fênix</b></td><td>Área fantástica</td><td>5</td><td>R$ 90.000</td><td>6</td><td>2 · essência mística</td><td>1</td><td>22</td><td>40 d</td><td>20 d</td><td>1–1</td><td>3000 d</td><td>3%</td><td>Solo místico (1), Rochoso (0.7), Areia (0.6)</td><td>0%</td><td>0.04/tile<br><small>Árvore mística, Cristal arcano, Cogumelo gigante, Flor lunar, Salgueiro de luz, Arbusto de ametista, Lírio espiritual, Árvore prateada, Videira arcana, Samambaia estelar</small></td><td>— / Cristal arcano</td><td>voa, vel. 2.2</td></tr>
+<tr><td><b>Impala</b></td><td>África — Savana</td><td>1</td><td>R$ 2.200</td><td>4</td><td>3 · feno e folhagens</td><td>4</td><td>5</td><td>16 d</td><td>9 d</td><td>1–1</td><td>170 d</td><td>12%</td><td>Capim de savana (1), Grama (0.8)</td><td>3%</td><td>0.05/tile<br><small>Arbusto, Capim alto, Acácia, Baobá, Marula, Eufórbia-candelabro, Babosa (aloe), Capim-dourado, Flamboyant, Papiro</small></td><td>—</td><td>vel. 2.1</td></tr>
+<tr><td><b>Gnu</b></td><td>África — Savana</td><td>1</td><td>R$ 3.500</td><td>6</td><td>7 · feno e folhagens</td><td>4</td><td>6</td><td>22 d</td><td>12 d</td><td>1–1</td><td>220 d</td><td>10%</td><td>Capim de savana (1), Grama (0.8)</td><td>4%</td><td>0.04/tile<br><small>Arbusto, Capim alto, Acácia, Baobá, Marula, Eufórbia-candelabro, Babosa (aloe), Capim-dourado, Flamboyant, Papiro</small></td><td>—</td><td>vel. 1.6</td></tr>
+<tr><td><b>Facocero</b></td><td>África — Savana</td><td>1</td><td>R$ 1.800</td><td>3</td><td>2 · sementes e grãos</td><td>2</td><td>5</td><td>15 d</td><td>8 d</td><td>1–3</td><td>150 d</td><td>13%</td><td>Capim de savana (1), Lama / brejo (0.8), Grama (0.6)</td><td>5%</td><td>0.04/tile<br><small>Arbusto, Capim alto, Acácia, Baobá, Marula, Eufórbia-candelabro, Babosa (aloe), Capim-dourado, Flamboyant, Papiro</small></td><td>Abrigo</td><td>vel. 1.5</td></tr>
+<tr><td><b>Hiena-malhada</b></td><td>África — Savana</td><td>2</td><td>R$ 6.000</td><td>7</td><td>4 · carne</td><td>3</td><td>7</td><td>25 d</td><td>11 d</td><td>1–2</td><td>220 d</td><td>8%</td><td>Capim de savana (1), Rochoso (0.6), Grama (0.5)</td><td>3%</td><td>0.03/tile<br><small>Arbusto, Capim alto, Acácia, Baobá, Marula, Eufórbia-candelabro, Babosa (aloe), Capim-dourado, Flamboyant, Papiro</small></td><td>Abrigo</td><td>predador, vel. 1.6</td></tr>
+<tr><td><b>Guepardo</b></td><td>África — Savana</td><td>2</td><td>R$ 15.000</td><td>12</td><td>5 · carne</td><td>1</td><td>11</td><td>30 d</td><td>12 d</td><td>1–2</td><td>220 d</td><td>7%</td><td>Capim de savana (1), Grama (0.8)</td><td>3%</td><td>0.04/tile<br><small>Arbusto, Capim alto, Acácia, Baobá, Marula, Eufórbia-candelabro, Babosa (aloe), Capim-dourado, Flamboyant, Papiro</small></td><td>Abrigo</td><td>predador, vel. 2.4</td></tr>
+<tr><td><b>Babuíno</b></td><td>África — Savana</td><td>2</td><td>R$ 5.000</td><td>3</td><td>2 · frutas</td><td>4</td><td>7</td><td>28 d</td><td>13 d</td><td>1–1</td><td>240 d</td><td>8%</td><td>Capim de savana (1), Rochoso (0.9), Grama (0.6)</td><td>3%</td><td>0.06/tile<br><small>Arbusto, Capim alto, Acácia, Baobá, Marula, Eufórbia-candelabro, Babosa (aloe), Capim-dourado, Flamboyant, Papiro</small></td><td>— / Estrutura de escalada</td><td>vel. 1.5</td></tr>
+<tr><td><b>Hipopótamo</b></td><td>África — Savana</td><td>3</td><td>R$ 24.000</td><td>18</td><td>25 · feno e folhagens</td><td>2</td><td>12</td><td>55 d</td><td>28 d</td><td>1–1</td><td>400 d</td><td>5%</td><td>Lama / brejo (1), Capim de savana (0.6), Grama (0.6)</td><td>45%</td><td>0.03/tile<br><small>Arbusto, Capim alto, Acácia, Baobá, Marula, Eufórbia-candelabro, Babosa (aloe), Capim-dourado, Flamboyant, Papiro</small></td><td>—</td><td>nada, vel. 0.8</td></tr>
+<tr><td><b>Mico-leão-dourado</b></td><td>Brasil — Floresta e Cerrado</td><td>1</td><td>R$ 3.500</td><td>1.5</td><td>0.6 · frutas</td><td>3</td><td>8</td><td>14 d</td><td>7 d</td><td>1–2</td><td>150 d</td><td>12%</td><td>Solo de floresta (1), Grama (0.5)</td><td>2%</td><td>0.3/tile<br><small>Arbusto, Árvore tropical, Palmeira, Ipê-amarelo, Bromélias, Samambaia, Capim-dourado, Pequizeiro, Buriti, Orquídeas</small></td><td>— / Estrutura de escalada</td><td>vel. 2</td></tr>
+<tr><td><b>Quati</b></td><td>Brasil — Floresta e Cerrado</td><td>1</td><td>R$ 1.200</td><td>2</td><td>1.2 · insetos</td><td>3</td><td>5</td><td>14 d</td><td>8 d</td><td>1–3</td><td>140 d</td><td>13%</td><td>Solo de floresta (1), Grama (0.7), Cerrado (terra roxa) (0.6)</td><td>3%</td><td>0.12/tile<br><small>Arbusto, Árvore tropical, Palmeira, Ipê-amarelo, Bromélias, Samambaia, Capim-dourado, Pequizeiro, Buriti, Orquídeas</small></td><td>— / Estrutura de escalada</td><td>vel. 1.7</td></tr>
+<tr><td><b>Ema</b></td><td>Brasil — Floresta e Cerrado</td><td>1</td><td>R$ 1.500</td><td>5</td><td>3 · sementes e grãos</td><td>2</td><td>5</td><td>18 d</td><td>8 d</td><td>1–3</td><td>200 d</td><td>11%</td><td>Cerrado (terra roxa) (1), Capim de savana (0.8), Grama (0.7)</td><td>2%</td><td>0.03/tile<br><small>Arbusto, Árvore tropical, Palmeira, Ipê-amarelo, Bromélias, Samambaia, Capim-dourado, Pequizeiro, Buriti, Orquídeas</small></td><td>—</td><td>vel. 2</td></tr>
+<tr><td><b>Bicho-preguiça</b></td><td>Brasil — Floresta e Cerrado</td><td>2</td><td>R$ 6.000</td><td>3</td><td>1 · feno e folhagens</td><td>1</td><td>8</td><td>30 d</td><td>20 d</td><td>1–1</td><td>250 d</td><td>5%</td><td>Solo de floresta (1), Grama (0.4)</td><td>1%</td><td>0.35/tile<br><small>Arbusto, Árvore tropical, Palmeira, Ipê-amarelo, Bromélias, Samambaia, Capim-dourado, Pequizeiro, Buriti, Orquídeas</small></td><td>— / Estrutura de escalada</td><td>vel. 0.2</td></tr>
+<tr><td><b>Veado-campeiro</b></td><td>Brasil — Floresta e Cerrado</td><td>2</td><td>R$ 4.500</td><td>5</td><td>4 · feno e folhagens</td><td>2</td><td>6</td><td>20 d</td><td>12 d</td><td>1–1</td><td>180 d</td><td>9%</td><td>Cerrado (terra roxa) (1), Grama (0.8), Capim de savana (0.6)</td><td>3%</td><td>0.05/tile<br><small>Arbusto, Árvore tropical, Palmeira, Ipê-amarelo, Bromélias, Samambaia, Capim-dourado, Pequizeiro, Buriti, Orquídeas</small></td><td>—</td><td>vel. 1.9</td></tr>
+<tr><td><b>Gavião-real (harpia)</b></td><td>Brasil — Floresta e Cerrado</td><td>3</td><td>R$ 18.000</td><td>6</td><td>1.5 · carne</td><td>1</td><td>11</td><td>40 d</td><td>15 d</td><td>1–1</td><td>300 d</td><td>5%</td><td>Solo de floresta (1), Rochoso (0.5)</td><td>2%</td><td>0.25/tile<br><small>Arbusto, Árvore tropical, Palmeira, Ipê-amarelo, Bromélias, Samambaia, Capim-dourado, Pequizeiro, Buriti, Orquídeas</small></td><td>— / Estrutura de escalada</td><td>predador, voa, vel. 2</td></tr>
+<tr><td><b>Arara-azul</b></td><td>Manguezal e Pantanal</td><td>2</td><td>R$ 4.500</td><td>2</td><td>1.5 · sementes e grãos</td><td>2</td><td>9</td><td>18 d</td><td>8 d</td><td>1–2</td><td>250 d</td><td>9%</td><td>Grama (1), Lama / brejo (0.6), Solo de floresta (0.8)</td><td>5%</td><td>0.2/tile<br><small>Arbusto, Árvore tropical, Palmeira, Mangue, Aguapés, Papiro, Buriti, Vitória-régia, Taboa, Flor de lótus</small></td><td>— / Estrutura de escalada</td><td>voa, vel. 2.3</td></tr>
+<tr><td><b>Flamingo</b></td><td>Manguezal e Pantanal</td><td>2</td><td>R$ 3.000</td><td>2</td><td>1 · peixe</td><td>4</td><td>8</td><td>20 d</td><td>9 d</td><td>1–1</td><td>260 d</td><td>9%</td><td>Lama / brejo (1), Areia (0.6)</td><td>35%</td><td>0.02/tile<br><small>Arbusto, Árvore tropical, Palmeira, Mangue, Aguapés, Papiro, Buriti, Vitória-régia, Taboa, Flor de lótus</small></td><td>—</td><td>nada, voa, vel. 1.2</td></tr>
+<tr><td><b>Cervo-do-pantanal</b></td><td>Manguezal e Pantanal</td><td>2</td><td>R$ 7.500</td><td>8</td><td>6 · feno e folhagens</td><td>2</td><td>7</td><td>28 d</td><td>15 d</td><td>1–1</td><td>220 d</td><td>7%</td><td>Lama / brejo (1), Grama (0.8)</td><td>25%</td><td>0.06/tile<br><small>Arbusto, Árvore tropical, Palmeira, Mangue, Aguapés, Papiro, Buriti, Vitória-régia, Taboa, Flor de lótus</small></td><td>—</td><td>nada, vel. 1.5</td></tr>
+<tr><td><b>Sucuri</b></td><td>Manguezal e Pantanal</td><td>2</td><td>R$ 7.000</td><td>6</td><td>3 · peixe</td><td>1</td><td>9</td><td>45 d</td><td>20 d</td><td>1–3</td><td>400 d</td><td>5%</td><td>Lama / brejo (1), Solo de floresta (0.6)</td><td>40%</td><td>0.06/tile<br><small>Arbusto, Árvore tropical, Palmeira, Mangue, Aguapés, Papiro, Buriti, Vitória-régia, Taboa, Flor de lótus</small></td><td>Abrigo</td><td>predador, nada, vel. 0.6</td></tr>
+<tr><td><b>Órix</b></td><td>Região árida e desértica</td><td>2</td><td>R$ 7.000</td><td>7</td><td>6 · feno e folhagens</td><td>3</td><td>7</td><td>28 d</td><td>16 d</td><td>1–1</td><td>260 d</td><td>7%</td><td>Areia (1), Rochoso (0.7), Capim de savana (0.6)</td><td>0%</td><td>0.02/tile<br><small>Arbusto, Palmeira, Cacto, Arbusto seco, Eufórbia-candelabro, Babosa (aloe), Agave, Tamareira, Rosa-do-deserto, Capim-do-deserto</small></td><td>—</td><td>vel. 1.7</td></tr>
+<tr><td><b>Caracal</b></td><td>Região árida e desértica</td><td>2</td><td>R$ 6.500</td><td>6</td><td>2 · carne</td><td>1</td><td>8</td><td>22 d</td><td>10 d</td><td>1–2</td><td>180 d</td><td>8%</td><td>Areia (1), Rochoso (0.8), Capim de savana (0.6)</td><td>0%</td><td>0.02/tile<br><small>Arbusto, Palmeira, Cacto, Arbusto seco, Eufórbia-candelabro, Babosa (aloe), Agave, Tamareira, Rosa-do-deserto, Capim-do-deserto</small></td><td>Abrigo</td><td>predador, vel. 2</td></tr>
+<tr><td><b>Lagarto-monitor</b></td><td>Região árida e desértica</td><td>2</td><td>R$ 3.500</td><td>4</td><td>2 · insetos</td><td>1</td><td>6</td><td>30 d</td><td>14 d</td><td>1–3</td><td>300 d</td><td>6%</td><td>Areia (1), Rochoso (0.9)</td><td>3%</td><td>0.02/tile<br><small>Arbusto, Palmeira, Cacto, Arbusto seco, Eufórbia-candelabro, Babosa (aloe), Agave, Tamareira, Rosa-do-deserto, Capim-do-deserto</small></td><td>Abrigo</td><td>predador, vel. 0.9</td></tr>
+<tr><td><b>Pavão</b></td><td>Ásia — Florestas tropicais</td><td>3</td><td>R$ 3.000</td><td>2</td><td>1 · sementes e grãos</td><td>2</td><td>8</td><td>20 d</td><td>8 d</td><td>1–3</td><td>200 d</td><td>10%</td><td>Grama (1), Solo de floresta (0.8)</td><td>2%</td><td>0.08/tile<br><small>Arbusto, Árvore tropical, Bambuzal, Samambaia, Orquídeas, Flor de lótus, Cerejeira (sakura), Bordo-japonês, Pinheiro-japonês, Azaleia</small></td><td>—</td><td>vel. 1.3</td></tr>
+<tr><td><b>Macaco-japonês</b></td><td>Ásia — Florestas tropicais</td><td>3</td><td>R$ 6.000</td><td>3</td><td>2 · frutas</td><td>4</td><td>8</td><td>30 d</td><td>14 d</td><td>1–1</td><td>260 d</td><td>8%</td><td>Solo de floresta (1), Rochoso (0.8), Neve (0.7)</td><td>15%</td><td>0.15/tile<br><small>Arbusto, Árvore tropical, Bambuzal, Samambaia, Orquídeas, Flor de lótus, Cerejeira (sakura), Bordo-japonês, Pinheiro-japonês, Azaleia</small></td><td>— / Estrutura de escalada</td><td>nada, vel. 1.5</td></tr>
+<tr><td><b>Panda-gigante</b></td><td>Ásia — Florestas tropicais</td><td>4</td><td>R$ 45.000</td><td>14</td><td>10 · feno e folhagens</td><td>1</td><td>16</td><td>50 d</td><td>22 d</td><td>1–1</td><td>350 d</td><td>4%</td><td>Solo de floresta (1), Grama (0.6), Rochoso (0.5)</td><td>3%</td><td>0.3/tile<br><small>Arbusto, Árvore tropical, Bambuzal, Samambaia, Orquídeas, Flor de lótus, Cerejeira (sakura), Bordo-japonês, Pinheiro-japonês, Azaleia</small></td><td>Abrigo / Estrutura de escalada</td><td>vel. 0.8</td></tr>
+<tr><td><b>Elefante-asiático</b></td><td>Ásia — Florestas tropicais</td><td>4</td><td>R$ 26.000</td><td>20</td><td>28 · feno e folhagens</td><td>2</td><td>12</td><td>60 d</td><td>30 d</td><td>1–1</td><td>420 d</td><td>5%</td><td>Solo de floresta (1), Grama (0.8), Lama / brejo (0.7)</td><td>10%</td><td>0.1/tile<br><small>Arbusto, Árvore tropical, Bambuzal, Samambaia, Orquídeas, Flor de lótus, Cerejeira (sakura), Bordo-japonês, Pinheiro-japonês, Azaleia</small></td><td>—</td><td>nada, vel. 1</td></tr>
+<tr><td><b>Leopardo-das-neves</b></td><td>Ásia — Florestas tropicais</td><td>4</td><td>R$ 30.000</td><td>12</td><td>5 · carne</td><td>1</td><td>13</td><td>35 d</td><td>14 d</td><td>1–2</td><td>260 d</td><td>6%</td><td>Rochoso (1), Neve (0.9), Solo de floresta (0.5)</td><td>3%</td><td>0.03/tile<br><small>Arbusto, Árvore tropical, Bambuzal, Samambaia, Orquídeas, Flor de lótus, Cerejeira (sakura), Bordo-japonês, Pinheiro-japonês, Azaleia</small></td><td>Abrigo / Estrutura de escalada</td><td>predador, vel. 1.7</td></tr>
+<tr><td><b>Dragão-de-komodo</b></td><td>Ásia — Florestas tropicais</td><td>4</td><td>R$ 35.000</td><td>12</td><td>4 · carne</td><td>1</td><td>13</td><td>50 d</td><td>25 d</td><td>1–3</td><td>450 d</td><td>4%</td><td>Areia (1), Rochoso (0.8), Solo de floresta (0.7)</td><td>5%</td><td>0.04/tile<br><small>Arbusto, Árvore tropical, Bambuzal, Samambaia, Orquídeas, Flor de lótus, Cerejeira (sakura), Bordo-japonês, Pinheiro-japonês, Azaleia</small></td><td>Abrigo</td><td>predador, nada, vel. 0.8</td></tr>
+<tr><td><b>Foca</b></td><td>Região polar</td><td>4</td><td>R$ 6.000</td><td>4</td><td>3 · peixe</td><td>3</td><td>9</td><td>25 d</td><td>12 d</td><td>1–1</td><td>250 d</td><td>8%</td><td>Gelo (1), Neve (0.9), Rochoso (0.6)</td><td>45%</td><td>0/tile<br><small>Pinheiro nevado, Bétula, Abeto, Salgueiro-ártico, Musgo e líquen, Urze, Arbusto de mirtilo, Flores da tundra, Pinheiro-anão, Rocha com líquen</small></td><td>— / Bloco de gelo</td><td>nada, vel. 0.9</td></tr>
+<tr><td><b>Morsa</b></td><td>Região polar</td><td>4</td><td>R$ 20.000</td><td>14</td><td>10 · peixe</td><td>2</td><td>11</td><td>45 d</td><td>22 d</td><td>1–1</td><td>380 d</td><td>5%</td><td>Gelo (1), Rochoso (0.8), Neve (0.7)</td><td>40%</td><td>0/tile<br><small>Pinheiro nevado, Bétula, Abeto, Salgueiro-ártico, Musgo e líquen, Urze, Arbusto de mirtilo, Flores da tundra, Pinheiro-anão, Rocha com líquen</small></td><td>— / Bloco de gelo</td><td>nada, vel. 0.6</td></tr>
+<tr><td><b>Rena</b></td><td>Região polar</td><td>4</td><td>R$ 8.000</td><td>8</td><td>8 · feno e folhagens</td><td>3</td><td>8</td><td>28 d</td><td>16 d</td><td>1–1</td><td>240 d</td><td>8%</td><td>Neve (1), Rochoso (0.7), Grama (0.5)</td><td>3%</td><td>0.03/tile<br><small>Pinheiro nevado, Bétula, Abeto, Salgueiro-ártico, Musgo e líquen, Urze, Arbusto de mirtilo, Flores da tundra, Pinheiro-anão, Rocha com líquen</small></td><td>—</td><td>nada, vel. 1.5</td></tr>
+<tr><td><b>Lobo-ártico</b></td><td>Região polar</td><td>4</td><td>R$ 12.000</td><td>8</td><td>4 · carne</td><td>3</td><td>10</td><td>24 d</td><td>10 d</td><td>1–3</td><td>200 d</td><td>8%</td><td>Neve (1), Rochoso (0.8), Gelo (0.6)</td><td>3%</td><td>0.02/tile<br><small>Pinheiro nevado, Bétula, Abeto, Salgueiro-ártico, Musgo e líquen, Urze, Arbusto de mirtilo, Flores da tundra, Pinheiro-anão, Rocha com líquen</small></td><td>Abrigo</td><td>predador, vel. 1.9</td></tr>
+<tr><td><b>Coruja-das-neves</b></td><td>Região polar</td><td>4</td><td>R$ 5.000</td><td>3</td><td>0.8 · carne</td><td>1</td><td>8</td><td>20 d</td><td>9 d</td><td>1–3</td><td>220 d</td><td>8%</td><td>Neve (1), Rochoso (0.8)</td><td>1%</td><td>0.02/tile<br><small>Pinheiro nevado, Bétula, Abeto, Salgueiro-ártico, Musgo e líquen, Urze, Arbusto de mirtilo, Flores da tundra, Pinheiro-anão, Rocha com líquen</small></td><td>—</td><td>predador, voa, vel. 1.8</td></tr>
+<tr><td><b>Pégaso</b></td><td>Área fantástica</td><td>5</td><td>R$ 75.000</td><td>12</td><td>2 · essência mística</td><td>2</td><td>21</td><td>50 d</td><td>24 d</td><td>1–1</td><td>1000 d</td><td>4%</td><td>Solo místico (1), Grama (0.8), Rochoso (0.6)</td><td>4%</td><td>0.08/tile<br><small>Árvore mística, Cristal arcano, Cogumelo gigante, Flor lunar, Salgueiro de luz, Arbusto de ametista, Lírio espiritual, Árvore prateada, Videira arcana, Samambaia estelar</small></td><td>—</td><td>voa, vel. 1.9</td></tr>
+<tr><td><b>Kirin</b></td><td>Área fantástica</td><td>5</td><td>R$ 85.000</td><td>12</td><td>2 · essência mística</td><td>1</td><td>22</td><td>55 d</td><td>25 d</td><td>1–1</td><td>1500 d</td><td>3%</td><td>Solo místico (1), Grama (0.7)</td><td>5%</td><td>0.08/tile<br><small>Árvore mística, Cristal arcano, Cogumelo gigante, Flor lunar, Salgueiro de luz, Arbusto de ametista, Lírio espiritual, Árvore prateada, Videira arcana, Samambaia estelar</small></td><td>— / Cristal arcano</td><td>vel. 1.7</td></tr>
+<tr><td><b>Basilisco</b></td><td>Área fantástica</td><td>5</td><td>R$ 70.000</td><td>16</td><td>8 · carne</td><td>1</td><td>19</td><td>60 d</td><td>28 d</td><td>1–2</td><td>1800 d</td><td>3%</td><td>Solo místico (1), Rochoso (1), Lama / brejo (0.6)</td><td>8%</td><td>0.03/tile<br><small>Árvore mística, Cristal arcano, Cogumelo gigante, Flor lunar, Salgueiro de luz, Arbusto de ametista, Lírio espiritual, Árvore prateada, Videira arcana, Samambaia estelar</small></td><td>Abrigo / Cristal arcano</td><td>predador, nada, vel. 0.9</td></tr>
 </tbody></table>
 <!--/SPECIES--></div>
 
@@ -366,13 +593,13 @@ após 90% da vida: chance diária de morte natural = ((idade − 0,9·V) ÷ (0,3
 <p>O estoque é global, dividido por tipo de alimento. Os tratadores alimentam os animais <b>três vezes ao dia (7h, 13h e 19h)</b>; cada refeição consome 1/3 da ração diária (metade para filhotes) e soma +40 de saciedade.</p>
 <div class="tablewrap"><!--FOODS-->
 <table class="data"><thead><tr><th>Alimento</th><th>Preço/unidade</th><th>Espécies que consomem</th></tr></thead><tbody>
-<tr><td>🌾 Feno e folhagens</td><td>R$ 1,50</td><td>Zebra, Girafa, Elefante-africano, Rinoceronte, Capivara, Camelo, Jabuti, Panda-vermelho</td></tr>
-<tr><td>🍎 Frutas</td><td>R$ 3,00</td><td>Tucano, Anta, Gibão, Orangotango</td></tr>
-<tr><td>🌰 Sementes e grãos</td><td>R$ 2,00</td><td>Avestruz, Arara-vermelha</td></tr>
-<tr><td>🐛 Insetos</td><td>R$ 4,00</td><td>Suricato, Tamanduá-bandeira, Raposa-do-deserto</td></tr>
-<tr><td>🥩 Carne</td><td>R$ 6,00</td><td>Leão, Lobo-guará, Onça-pintada, Tigre, Raposa-do-ártico, Grifo, Dragão</td></tr>
-<tr><td>🐟 Peixe</td><td>R$ 5,00</td><td>Jacaré-do-pantanal, Ariranha, Tuiuiú, Pinguim, Urso-polar</td></tr>
-<tr><td>✨ Essência mística</td><td>R$ 30,00</td><td>Unicórnio, Fênix</td></tr>
+<tr><td>🌾 Feno e folhagens</td><td>R$ 1,50</td><td>Zebra, Girafa, Elefante-africano, Rinoceronte, Capivara, Camelo, Jabuti, Panda-vermelho, Impala, Gnu, Hipopótamo, Bicho-preguiça, Veado-campeiro, Cervo-do-pantanal, Órix, Panda-gigante, Elefante-asiático, Rena</td></tr>
+<tr><td>🍎 Frutas</td><td>R$ 3,00</td><td>Tucano, Anta, Gibão, Orangotango, Babuíno, Mico-leão-dourado, Macaco-japonês</td></tr>
+<tr><td>🌰 Sementes e grãos</td><td>R$ 2,00</td><td>Avestruz, Arara-vermelha, Facocero, Ema, Arara-azul, Pavão</td></tr>
+<tr><td>🐛 Insetos</td><td>R$ 4,00</td><td>Suricato, Tamanduá-bandeira, Raposa-do-deserto, Quati, Lagarto-monitor</td></tr>
+<tr><td>🥩 Carne</td><td>R$ 6,00</td><td>Leão, Lobo-guará, Onça-pintada, Tigre, Raposa-do-ártico, Grifo, Dragão, Hiena-malhada, Guepardo, Gavião-real (harpia), Caracal, Leopardo-das-neves, Dragão-de-komodo, Lobo-ártico, Coruja-das-neves, Basilisco</td></tr>
+<tr><td>🐟 Peixe</td><td>R$ 5,00</td><td>Jacaré-do-pantanal, Ariranha, Tuiuiú, Pinguim, Urso-polar, Flamingo, Sucuri, Foca, Morsa</td></tr>
+<tr><td>✨ Essência mística</td><td>R$ 30,00</td><td>Unicórnio, Fênix, Pégaso, Kirin</td></tr>
 </tbody></table>
 <!--/FOODS--></div>
 <ul>
@@ -497,10 +724,10 @@ eventos pontuais: morte por negligência −3 · nascimento +0,3 · transferênc
 <tr><td>🍦 Sorveteria</td><td>visitante</td><td>1×1</td><td>R$ 1.600</td><td>R$ 14</td><td>sede</td><td>R$ 9</td><td>R$ 3</td><td>2</td><td><small>Bebidas geladas e sorvetes.</small></td></tr>
 <tr><td>🍽️ Restaurante</td><td>visitante</td><td>3×3</td><td>R$ 12.000</td><td>R$ 90</td><td>fome</td><td>R$ 32</td><td>R$ 12</td><td>2</td><td><small>Refeições completas, alta satisfação.</small></td></tr>
 <tr><td>🚻 Banheiros</td><td>visitante</td><td>2×2</td><td>R$ 2.500</td><td>R$ 25</td><td>banheiro</td><td>—</td><td>—</td><td>1</td><td><small>Indispensável para o conforto dos visitantes.</small></td></tr>
-<tr><td>🪑 Banco</td><td>visitante</td><td>1×1</td><td>R$ 150</td><td>R$ 1</td><td>energia</td><td>—</td><td>—</td><td>1</td><td><small>Descanso. Coloque ao lado do caminho.</small></td></tr>
-<tr><td>🗑️ Lixeira</td><td>visitante</td><td>1×1</td><td>R$ 100</td><td>R$ 2</td><td>—</td><td>—</td><td>—</td><td>1</td><td><small>Reduz o lixo jogado no chão num raio de 6 tiles.</small></td></tr>
+<tr><td>🪑 Banco</td><td>visitante</td><td>1×1</td><td>R$ 150</td><td>R$ 1</td><td>energia</td><td>—</td><td>—</td><td>1</td><td><small>Descanso. Pode ficar na borda do próprio caminho.</small></td></tr>
+<tr><td>🗑️ Lixeira</td><td>visitante</td><td>1×1</td><td>R$ 100</td><td>R$ 2</td><td>—</td><td>—</td><td>—</td><td>1</td><td><small>Reduz o lixo jogado no chão num raio de 6 tiles. Pode ficar no próprio caminho.</small></td></tr>
 <tr><td>🎁 Loja de lembranças</td><td>visitante</td><td>2×2</td><td>R$ 6.000</td><td>R$ 45</td><td>compras</td><td>R$ 28</td><td>R$ 11</td><td>1</td><td><small>Pelúcias, camisetas e lembranças.</small></td></tr>
-<tr><td>ℹ️ Ponto de informação</td><td>visitante</td><td>1×1</td><td>R$ 900</td><td>R$ 10</td><td>—</td><td>—</td><td>—</td><td>1</td><td><small>Mapas e orientação: +satisfação ao circular.</small></td></tr>
+<tr><td>ℹ️ Ponto de informação</td><td>visitante</td><td>1×1</td><td>R$ 900</td><td>R$ 10</td><td>—</td><td>—</td><td>—</td><td>1</td><td><small>Mapas e orientação: +satisfação ao circular. Pode ficar no próprio caminho.</small></td></tr>
 <tr><td>🅿️ Estacionamento</td><td>visitante</td><td>4×3</td><td>R$ 8.000</td><td>R$ 30</td><td>—</td><td>R$ 10</td><td>—</td><td>2</td><td><small>R$ 10 por carro. 35% dos visitantes vêm de carro. 80 vagas/dia.</small></td></tr>
 <tr><td>📦 Depósito de alimentos</td><td>operacional</td><td>2×2</td><td>R$ 4.000</td><td>R$ 20</td><td>—</td><td>—</td><td>—</td><td>1</td><td><small>+800 unidades de capacidade de estoque.</small></td></tr>
 <tr><td>🏥 Clínica veterinária</td><td>operacional</td><td>3×2</td><td>R$ 15.000</td><td>R$ 80</td><td>—</td><td>—</td><td>—</td><td>3</td><td><small>Permite diagnóstico, tratamento e quarentena (6 vagas).</small></td></tr>
@@ -509,38 +736,141 @@ eventos pontuais: morte por negligência −3 · nascimento +0,3 · transferênc
 </tbody></table>
 <!--/BUILDINGS--></div>
 <p>Instalações desconectadas mostram o selo <b>⛔ sem acesso</b> no mapa. Lanchonete e restaurante também matam a sede. Clínica e centro de conservação precisam de conexão para funcionar.</p>
-<h3>Vegetação e decoração</h3>
+<h3>Grupos de animais e itens por grupo (2.6)</h3>
+<p>Cada grupo tem a mesma quantidade de brinquedos (6) e de itens de enriquecimento (2), e cada bioma tem 10 plantas.</p>
+<div class="tablewrap"><!--TOYGROUPS-->
+<table class="data"><thead><tr><th>Grupo</th><th>Espécies</th><th>Brinquedos (próprios + para todos)</th><th>Enriquecimento</th></tr></thead><tbody>
+<tr><td>🐒 <b>Primatas</b></td><td><small>Gibão, Orangotango, Babuíno, Mico-leão-dourado, Bicho-preguiça, Macaco-japonês</small></td><td>6: <small>Bola de enriquecimento, Caixa de petiscos, Pneu suspenso, Comedouro quebra-cabeça, Rede de cordas, Picolé de frutas</small></td><td>2: <small>Estrutura de escalada, Poleiro alto de galhos</small></td></tr>
+<tr><td>🦜 <b>Aves</b></td><td><small>Avestruz, Tucano, Arara-vermelha, Tuiuiú, Ema, Gavião-real (harpia), Arara-azul, Flamingo, Pavão, Coruja-das-neves</small></td><td>6: <small>Bola de enriquecimento, Caixa de petiscos, Poleiro com balanço, Espelho para aves, Banheira para aves, Argolas com sininhos</small></td><td>2: <small>Poleiro alto de galhos, Banho de areia</small></td></tr>
+<tr><td>🐆 <b>Felinos</b></td><td><small>Leão, Onça-pintada, Tigre, Guepardo, Caracal, Leopardo-das-neves</small></td><td>6: <small>Bola de enriquecimento, Caixa de petiscos, Tronco arranhador, Saco de aromas, Caixa-esconderijo, Plataforma de vigia</small></td><td>2: <small>Estrutura de escalada, Bloco de gelo</small></td></tr>
+<tr><td>🐺 <b>Outros predadores</b></td><td><small>Lobo-guará, Raposa-do-deserto, Urso-polar, Raposa-do-ártico, Hiena-malhada, Lobo-ártico</small></td><td>6: <small>Bola de enriquecimento, Caixa de petiscos, Osso de couro, Trilha de cheiros, Cabo de guerra, Toca para escavar</small></td><td>2: <small>Cupinzeiro, Bloco de gelo</small></td></tr>
+<tr><td>🦓 <b>Herbívoros</b></td><td><small>Zebra, Girafa, Anta, Camelo, Impala, Gnu, Facocero, Veado-campeiro, Cervo-do-pantanal, Órix, Rena</small></td><td>6: <small>Bola de enriquecimento, Caixa de petiscos, Escova de coçar, Monte de folhas e sementes, Bloco de sal mineral, Rede de feno suspensa</small></td><td>2: <small>Banho de areia, Pequena cascata</small></td></tr>
+<tr><td>🐘 <b>Gigantes</b></td><td><small>Elefante-africano, Rinoceronte, Hipopótamo, Panda-gigante, Elefante-asiático</small></td><td>6: <small>Bola de enriquecimento, Caixa de petiscos, Bola gigante, Tronco para empurrar, Chuveiro de água, Poça de lama</small></td><td>2: <small>Bloco de gelo, Banho de areia</small></td></tr>
+<tr><td>🦦 <b>Mamíferos pequenos</b></td><td><small>Suricato, Tamanduá-bandeira, Panda-vermelho, Quati</small></td><td>6: <small>Bola de enriquecimento, Caixa de petiscos, Túnel de troncos, Caixa de areia, Labirinto de tubos, Ninho de feno</small></td><td>2: <small>Estrutura de escalada, Cupinzeiro</small></td></tr>
+<tr><td>🐊 <b>Répteis</b></td><td><small>Jacaré-do-pantanal, Jabuti, Sucuri, Lagarto-monitor, Dragão-de-komodo</small></td><td>6: <small>Bola de enriquecimento, Caixa de petiscos, Pedra aquecida, Tronco oco, Lâmpada de aquecimento, Pilha de galhos</small></td><td>2: <small>Cupinzeiro, Rochas para tomar sol</small></td></tr>
+<tr><td>🐧 <b>Nadadores</b></td><td><small>Capivara, Ariranha, Pinguim, Foca, Morsa</small></td><td>6: <small>Bola de enriquecimento, Caixa de petiscos, Boia flutuante, Escorregador aquático, Picolé de peixe, Gerador de bolhas</small></td><td>2: <small>Bloco de gelo, Pequena cascata</small></td></tr>
+<tr><td>🦄 <b>Criaturas fantásticas</b></td><td><small>Unicórnio, Grifo, Dragão, Fênix, Pégaso, Kirin, Basilisco</small></td><td>6: <small>Bola de enriquecimento, Caixa de petiscos, Orbe mágico, Pedra rúnica, Fonte estelar, Ninho dourado</small></td><td>2: <small>Cristal arcano, Rochas para tomar sol</small></td></tr>
+</tbody></table>
+<!--/TOYGROUPS--></div>
+<h3>Vegetação, decoração, brinquedos e enriquecimento</h3>
 <div class="tablewrap"><!--DECOS-->
-<table class="data"><thead><tr><th>Item</th><th>Custo</th><th>Tipo</th><th>Biomas</th><th>Função</th><th>Beleza</th><th>Física</th><th>Etapa</th></tr></thead><tbody>
-<tr><td>Arbusto</td><td>R$ 40</td><td>Vegetação</td><td>África — Savana, Brasil — Floresta e Cerrado, Manguezal e Pantanal, Ásia — Florestas tropicais, Região árida e desértica</td><td>—</td><td>+2</td><td>atravessável</td><td>1</td></tr>
-<tr><td>Capim alto</td><td>R$ 20</td><td>Vegetação</td><td>África — Savana</td><td>—</td><td>+1</td><td>atravessável</td><td>1</td></tr>
-<tr><td>Acácia</td><td>R$ 120</td><td>Vegetação</td><td>África — Savana</td><td>—</td><td>+4</td><td>copa (desenhada acima dos animais)</td><td>1</td></tr>
-<tr><td>Baobá</td><td>R$ 260</td><td>Vegetação</td><td>África — Savana</td><td>—</td><td>+6</td><td>copa (desenhada acima dos animais)</td><td>1</td></tr>
-<tr><td>Árvore tropical</td><td>R$ 140</td><td>Vegetação</td><td>Brasil — Floresta e Cerrado, Ásia — Florestas tropicais, Manguezal e Pantanal</td><td>—</td><td>+4</td><td>copa (desenhada acima dos animais)</td><td>1</td></tr>
-<tr><td>Palmeira</td><td>R$ 110</td><td>Vegetação</td><td>Brasil — Floresta e Cerrado, Manguezal e Pantanal, Região árida e desértica</td><td>—</td><td>+4</td><td>copa (desenhada acima dos animais)</td><td>1</td></tr>
-<tr><td>Ipê-amarelo</td><td>R$ 160</td><td>Vegetação</td><td>Brasil — Floresta e Cerrado</td><td>—</td><td>+6</td><td>copa (desenhada acima dos animais)</td><td>1</td></tr>
-<tr><td>Bromélias</td><td>R$ 50</td><td>Vegetação</td><td>Brasil — Floresta e Cerrado</td><td>—</td><td>+3</td><td>atravessável</td><td>1</td></tr>
-<tr><td>Mangue</td><td>R$ 120</td><td>Vegetação</td><td>Manguezal e Pantanal</td><td>—</td><td>+4</td><td>copa (desenhada acima dos animais)</td><td>2</td></tr>
-<tr><td>Aguapés</td><td>R$ 40</td><td>Vegetação</td><td>Manguezal e Pantanal</td><td>sobre a água</td><td>+3</td><td>atravessável</td><td>2</td></tr>
-<tr><td>Cacto</td><td>R$ 60</td><td>Vegetação</td><td>Região árida e desértica</td><td>—</td><td>+3</td><td>obstáculo sólido</td><td>2</td></tr>
-<tr><td>Arbusto seco</td><td>R$ 30</td><td>Vegetação</td><td>Região árida e desértica</td><td>—</td><td>+1</td><td>atravessável</td><td>2</td></tr>
-<tr><td>Bambuzal</td><td>R$ 90</td><td>Vegetação</td><td>Ásia — Florestas tropicais</td><td>—</td><td>+4</td><td>copa (desenhada acima dos animais)</td><td>3</td></tr>
-<tr><td>Samambaia</td><td>R$ 45</td><td>Vegetação</td><td>Ásia — Florestas tropicais, Brasil — Floresta e Cerrado</td><td>—</td><td>+3</td><td>atravessável</td><td>3</td></tr>
-<tr><td>Pinheiro nevado</td><td>R$ 130</td><td>Vegetação</td><td>Região polar</td><td>—</td><td>+4</td><td>copa (desenhada acima dos animais)</td><td>4</td></tr>
-<tr><td>Árvore mística</td><td>R$ 600</td><td>Vegetação</td><td>Área fantástica</td><td>—</td><td>+10</td><td>copa (desenhada acima dos animais)</td><td>5</td></tr>
-<tr><td>Cristal arcano</td><td>R$ 500</td><td>Vegetação</td><td>Área fantástica</td><td>enriquecimento</td><td>+8</td><td>obstáculo sólido</td><td>5</td></tr>
-<tr><td>Canteiro de flores</td><td>R$ 35</td><td>Decoração</td><td>—</td><td>—</td><td>+4</td><td>atravessável</td><td>1</td></tr>
-<tr><td>Pedra</td><td>R$ 50</td><td>Decoração</td><td>—</td><td>—</td><td>+2</td><td>obstáculo sólido</td><td>1</td></tr>
-<tr><td>Tronco caído</td><td>R$ 45</td><td>Decoração</td><td>—</td><td>—</td><td>+2</td><td>obstáculo sólido</td><td>1</td></tr>
-<tr><td>Abrigo para animais</td><td>R$ 600</td><td>Decoração</td><td>—</td><td>abrigo</td><td>+1</td><td>obstáculo sólido</td><td>1</td></tr>
-<tr><td>Bebedouro animal</td><td>R$ 250</td><td>Decoração</td><td>—</td><td>fonte de água</td><td>+0</td><td>obstáculo sólido</td><td>1</td></tr>
-<tr><td>Estrutura de escalada</td><td>R$ 450</td><td>Decoração</td><td>—</td><td>enriquecimento</td><td>+1</td><td>obstáculo sólido</td><td>1</td></tr>
-<tr><td>Cupinzeiro</td><td>R$ 120</td><td>Decoração</td><td>—</td><td>enriquecimento</td><td>+1</td><td>obstáculo sólido</td><td>1</td></tr>
-<tr><td>Bloco de gelo</td><td>R$ 200</td><td>Decoração</td><td>—</td><td>enriquecimento</td><td>+2</td><td>obstáculo sólido</td><td>4</td></tr>
-<tr><td>Estátua de animal</td><td>R$ 900</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>+12</td><td>obstáculo sólido</td><td>1</td></tr>
-<tr><td>Chafariz</td><td>R$ 1.500</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>+16</td><td>obstáculo sólido</td><td>2</td></tr>
-<tr><td>Poste de luz</td><td>R$ 120</td><td>Decoração</td><td>—</td><td>iluminação, só fora de recintos</td><td>+2</td><td>obstáculo sólido</td><td>1</td></tr>
-<tr><td>Placa educativa</td><td>R$ 150</td><td>Decoração</td><td>—</td><td>educativo, só fora de recintos</td><td>+2</td><td>obstáculo sólido</td><td>1</td></tr>
+<table class="data"><thead><tr><th>Item</th><th>Custo</th><th>Tipo</th><th>Biomas</th><th>Função</th><th>Grupos que gostam</th><th>Beleza</th><th>Física</th><th>Etapa</th></tr></thead><tbody>
+<tr><td>Arbusto</td><td>R$ 40</td><td>Vegetação</td><td>África — Savana, Brasil — Floresta e Cerrado, Manguezal e Pantanal, Ásia — Florestas tropicais, Região árida e desértica</td><td>—</td><td>—</td><td>+2</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Capim alto</td><td>R$ 20</td><td>Vegetação</td><td>África — Savana</td><td>—</td><td>—</td><td>+1</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Acácia</td><td>R$ 120</td><td>Vegetação</td><td>África — Savana</td><td>—</td><td>—</td><td>+4</td><td>copa (desenhada acima dos animais)</td><td>1</td></tr>
+<tr><td>Baobá</td><td>R$ 260</td><td>Vegetação</td><td>África — Savana</td><td>—</td><td>—</td><td>+6</td><td>copa (desenhada acima dos animais)</td><td>1</td></tr>
+<tr><td>Árvore tropical</td><td>R$ 140</td><td>Vegetação</td><td>Brasil — Floresta e Cerrado, Ásia — Florestas tropicais, Manguezal e Pantanal</td><td>—</td><td>—</td><td>+4</td><td>copa (desenhada acima dos animais)</td><td>1</td></tr>
+<tr><td>Palmeira</td><td>R$ 110</td><td>Vegetação</td><td>Brasil — Floresta e Cerrado, Manguezal e Pantanal, Região árida e desértica</td><td>—</td><td>—</td><td>+4</td><td>copa (desenhada acima dos animais)</td><td>1</td></tr>
+<tr><td>Ipê-amarelo</td><td>R$ 160</td><td>Vegetação</td><td>Brasil — Floresta e Cerrado</td><td>—</td><td>—</td><td>+6</td><td>copa (desenhada acima dos animais)</td><td>1</td></tr>
+<tr><td>Bromélias</td><td>R$ 50</td><td>Vegetação</td><td>Brasil — Floresta e Cerrado</td><td>—</td><td>—</td><td>+3</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Mangue</td><td>R$ 120</td><td>Vegetação</td><td>Manguezal e Pantanal</td><td>—</td><td>—</td><td>+4</td><td>copa (desenhada acima dos animais)</td><td>2</td></tr>
+<tr><td>Aguapés</td><td>R$ 40</td><td>Vegetação</td><td>Manguezal e Pantanal</td><td>sobre a água</td><td>—</td><td>+3</td><td>atravessável</td><td>2</td></tr>
+<tr><td>Cacto</td><td>R$ 60</td><td>Vegetação</td><td>Região árida e desértica</td><td>—</td><td>—</td><td>+3</td><td>obstáculo sólido</td><td>2</td></tr>
+<tr><td>Arbusto seco</td><td>R$ 30</td><td>Vegetação</td><td>Região árida e desértica</td><td>—</td><td>—</td><td>+1</td><td>atravessável</td><td>2</td></tr>
+<tr><td>Bambuzal</td><td>R$ 90</td><td>Vegetação</td><td>Ásia — Florestas tropicais</td><td>—</td><td>—</td><td>+4</td><td>copa (desenhada acima dos animais)</td><td>3</td></tr>
+<tr><td>Samambaia</td><td>R$ 45</td><td>Vegetação</td><td>Ásia — Florestas tropicais, Brasil — Floresta e Cerrado</td><td>—</td><td>—</td><td>+3</td><td>atravessável</td><td>3</td></tr>
+<tr><td>Pinheiro nevado</td><td>R$ 130</td><td>Vegetação</td><td>Região polar</td><td>—</td><td>—</td><td>+4</td><td>copa (desenhada acima dos animais)</td><td>4</td></tr>
+<tr><td>Árvore mística</td><td>R$ 600</td><td>Vegetação</td><td>Área fantástica</td><td>—</td><td>—</td><td>+10</td><td>copa (desenhada acima dos animais)</td><td>5</td></tr>
+<tr><td>Cristal arcano</td><td>R$ 500</td><td>Vegetação</td><td>Área fantástica</td><td>enriquecimento</td><td>🦄 Criaturas fantásticas</td><td>+8</td><td>obstáculo sólido</td><td>5</td></tr>
+<tr><td>Canteiro de flores</td><td>R$ 35</td><td>Decoração</td><td>—</td><td>—</td><td>—</td><td>+4</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Pedra</td><td>R$ 50</td><td>Decoração</td><td>—</td><td>—</td><td>—</td><td>+2</td><td>obstáculo sólido</td><td>1</td></tr>
+<tr><td>Tronco caído</td><td>R$ 45</td><td>Decoração</td><td>—</td><td>—</td><td>—</td><td>+2</td><td>obstáculo sólido</td><td>1</td></tr>
+<tr><td>Abrigo para animais</td><td>R$ 600</td><td>Decoração</td><td>—</td><td>abrigo</td><td>—</td><td>+1</td><td>obstáculo sólido</td><td>1</td></tr>
+<tr><td>Bebedouro animal</td><td>R$ 250</td><td>Decoração</td><td>—</td><td>fonte de água</td><td>—</td><td>+0</td><td>obstáculo sólido</td><td>1</td></tr>
+<tr><td>Comedouro</td><td>R$ 220</td><td>Decoração</td><td>—</td><td>—</td><td>—</td><td>+0</td><td>obstáculo sólido</td><td>1</td></tr>
+<tr><td>Estrutura de escalada</td><td>R$ 450</td><td>Enriquecimento</td><td>—</td><td>enriquecimento</td><td>🐒 Primatas, 🐆 Felinos, 🦦 Mamíferos pequenos</td><td>+1</td><td>obstáculo sólido</td><td>1</td></tr>
+<tr><td>Cupinzeiro</td><td>R$ 120</td><td>Enriquecimento</td><td>—</td><td>enriquecimento</td><td>🦦 Mamíferos pequenos, 🐺 Outros predadores, 🐊 Répteis</td><td>+1</td><td>obstáculo sólido</td><td>1</td></tr>
+<tr><td>Bloco de gelo</td><td>R$ 200</td><td>Enriquecimento</td><td>—</td><td>enriquecimento</td><td>🐧 Nadadores, 🐆 Felinos, 🐘 Gigantes, 🐺 Outros predadores</td><td>+2</td><td>obstáculo sólido</td><td>4</td></tr>
+<tr><td>Estátua de animal</td><td>R$ 900</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+12</td><td>obstáculo sólido</td><td>1</td></tr>
+<tr><td>Chafariz</td><td>R$ 1.500</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+16</td><td>obstáculo sólido</td><td>2</td></tr>
+<tr><td>Poste de luz</td><td>R$ 120</td><td>Decoração</td><td>—</td><td>iluminação, só fora de recintos, alcance 4 tiles</td><td>—</td><td>+2</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Poste duplo (praça)</td><td>R$ 260</td><td>Decoração</td><td>—</td><td>iluminação, só fora de recintos, alcance 6 tiles</td><td>—</td><td>+4</td><td>atravessável</td><td>2</td></tr>
+<tr><td>Luminária de jardim</td><td>R$ 60</td><td>Decoração</td><td>—</td><td>iluminação, alcance 2 tiles</td><td>—</td><td>+1</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Holofote do recinto</td><td>R$ 220</td><td>Decoração</td><td>—</td><td>iluminação, alcance 5 tiles</td><td>—</td><td>+1</td><td>atravessável</td><td>2</td></tr>
+<tr><td>Placa educativa</td><td>R$ 150</td><td>Decoração</td><td>—</td><td>educativo, só fora de recintos</td><td>—</td><td>+2</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Bola de enriquecimento</td><td>R$ 80</td><td>Brinquedo</td><td>—</td><td>—</td><td>Todos</td><td>+1</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Caixa de petiscos</td><td>R$ 90</td><td>Brinquedo</td><td>—</td><td>—</td><td>Todos</td><td>+0</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Pneu suspenso</td><td>R$ 150</td><td>Brinquedo</td><td>—</td><td>—</td><td>🐒 Primatas</td><td>+1</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Tronco arranhador</td><td>R$ 140</td><td>Brinquedo</td><td>—</td><td>—</td><td>🐆 Felinos</td><td>+1</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Escova de coçar</td><td>R$ 180</td><td>Brinquedo</td><td>—</td><td>—</td><td>🦓 Herbívoros</td><td>+0</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Comedouro quebra-cabeça</td><td>R$ 220</td><td>Brinquedo</td><td>—</td><td>—</td><td>🐒 Primatas</td><td>+1</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Rede de cordas</td><td>R$ 280</td><td>Brinquedo</td><td>—</td><td>—</td><td>🐒 Primatas</td><td>+2</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Poleiro com balanço</td><td>R$ 120</td><td>Brinquedo</td><td>—</td><td>—</td><td>🦜 Aves</td><td>+1</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Boia flutuante</td><td>R$ 110</td><td>Brinquedo</td><td>—</td><td>sobre a água</td><td>🐧 Nadadores</td><td>+1</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Túnel de troncos</td><td>R$ 130</td><td>Brinquedo</td><td>—</td><td>—</td><td>🦦 Mamíferos pequenos</td><td>+1</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Bola gigante</td><td>R$ 160</td><td>Brinquedo</td><td>—</td><td>—</td><td>🐘 Gigantes</td><td>+1</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Picolé de frutas</td><td>R$ 100</td><td>Brinquedo</td><td>—</td><td>—</td><td>🐒 Primatas</td><td>+1</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Saco de aromas</td><td>R$ 120</td><td>Brinquedo</td><td>—</td><td>—</td><td>🐆 Felinos</td><td>+0</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Escorregador aquático</td><td>R$ 300</td><td>Brinquedo</td><td>—</td><td>—</td><td>🐧 Nadadores</td><td>+2</td><td>atravessável</td><td>2</td></tr>
+<tr><td>Espelho para aves</td><td>R$ 90</td><td>Brinquedo</td><td>—</td><td>—</td><td>🦜 Aves</td><td>+1</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Monte de folhas e sementes</td><td>R$ 60</td><td>Brinquedo</td><td>—</td><td>—</td><td>🦓 Herbívoros</td><td>+0</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Orbe mágico</td><td>R$ 800</td><td>Brinquedo</td><td>—</td><td>—</td><td>🦄 Criaturas fantásticas</td><td>+4</td><td>atravessável</td><td>5</td></tr>
+<tr><td>Banheira para aves</td><td>R$ 110</td><td>Brinquedo</td><td>—</td><td>—</td><td>🦜 Aves</td><td>+2</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Argolas com sininhos</td><td>R$ 95</td><td>Brinquedo</td><td>—</td><td>—</td><td>🦜 Aves</td><td>+1</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Caixa-esconderijo</td><td>R$ 120</td><td>Brinquedo</td><td>—</td><td>—</td><td>🐆 Felinos</td><td>+0</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Plataforma de vigia</td><td>R$ 240</td><td>Brinquedo</td><td>—</td><td>—</td><td>🐆 Felinos</td><td>+1</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Osso de couro</td><td>R$ 70</td><td>Brinquedo</td><td>—</td><td>—</td><td>🐺 Outros predadores</td><td>+0</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Trilha de cheiros</td><td>R$ 90</td><td>Brinquedo</td><td>—</td><td>—</td><td>🐺 Outros predadores</td><td>+0</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Cabo de guerra</td><td>R$ 130</td><td>Brinquedo</td><td>—</td><td>—</td><td>🐺 Outros predadores</td><td>+1</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Toca para escavar</td><td>R$ 150</td><td>Brinquedo</td><td>—</td><td>—</td><td>🐺 Outros predadores</td><td>+0</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Bloco de sal mineral</td><td>R$ 80</td><td>Brinquedo</td><td>—</td><td>—</td><td>🦓 Herbívoros</td><td>+0</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Rede de feno suspensa</td><td>R$ 140</td><td>Brinquedo</td><td>—</td><td>—</td><td>🦓 Herbívoros</td><td>+1</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Tronco para empurrar</td><td>R$ 170</td><td>Brinquedo</td><td>—</td><td>—</td><td>🐘 Gigantes</td><td>+1</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Chuveiro de água</td><td>R$ 260</td><td>Brinquedo</td><td>—</td><td>—</td><td>🐘 Gigantes</td><td>+1</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Poça de lama</td><td>R$ 120</td><td>Brinquedo</td><td>—</td><td>—</td><td>🐘 Gigantes</td><td>+0</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Caixa de areia</td><td>R$ 80</td><td>Brinquedo</td><td>—</td><td>—</td><td>🦦 Mamíferos pequenos</td><td>+0</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Labirinto de tubos</td><td>R$ 150</td><td>Brinquedo</td><td>—</td><td>—</td><td>🦦 Mamíferos pequenos</td><td>+1</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Ninho de feno</td><td>R$ 60</td><td>Brinquedo</td><td>—</td><td>—</td><td>🦦 Mamíferos pequenos</td><td>+0</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Pedra aquecida</td><td>R$ 160</td><td>Brinquedo</td><td>—</td><td>—</td><td>🐊 Répteis</td><td>+1</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Tronco oco</td><td>R$ 110</td><td>Brinquedo</td><td>—</td><td>—</td><td>🐊 Répteis</td><td>+1</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Lâmpada de aquecimento</td><td>R$ 190</td><td>Brinquedo</td><td>—</td><td>—</td><td>🐊 Répteis</td><td>+0</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Pilha de galhos</td><td>R$ 60</td><td>Brinquedo</td><td>—</td><td>—</td><td>🐊 Répteis</td><td>+1</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Picolé de peixe</td><td>R$ 100</td><td>Brinquedo</td><td>—</td><td>—</td><td>🐧 Nadadores</td><td>+0</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Gerador de bolhas</td><td>R$ 220</td><td>Brinquedo</td><td>—</td><td>sobre a água</td><td>🐧 Nadadores</td><td>+1</td><td>atravessável</td><td>2</td></tr>
+<tr><td>Pedra rúnica</td><td>R$ 700</td><td>Brinquedo</td><td>—</td><td>—</td><td>🦄 Criaturas fantásticas</td><td>+4</td><td>atravessável</td><td>5</td></tr>
+<tr><td>Fonte estelar</td><td>R$ 900</td><td>Brinquedo</td><td>—</td><td>—</td><td>🦄 Criaturas fantásticas</td><td>+5</td><td>atravessável</td><td>5</td></tr>
+<tr><td>Ninho dourado</td><td>R$ 750</td><td>Brinquedo</td><td>—</td><td>—</td><td>🦄 Criaturas fantásticas</td><td>+4</td><td>atravessável</td><td>5</td></tr>
+<tr><td>Poleiro alto de galhos</td><td>R$ 320</td><td>Enriquecimento</td><td>—</td><td>enriquecimento</td><td>🦜 Aves, 🐒 Primatas</td><td>+2</td><td>obstáculo sólido</td><td>1</td></tr>
+<tr><td>Banho de areia</td><td>R$ 180</td><td>Enriquecimento</td><td>—</td><td>enriquecimento</td><td>🦜 Aves, 🦓 Herbívoros, 🐘 Gigantes</td><td>+0</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Rochas para tomar sol</td><td>R$ 260</td><td>Enriquecimento</td><td>—</td><td>enriquecimento</td><td>🐊 Répteis, 🦄 Criaturas fantásticas</td><td>+2</td><td>obstáculo sólido</td><td>1</td></tr>
+<tr><td>Pequena cascata</td><td>R$ 650</td><td>Enriquecimento</td><td>—</td><td>enriquecimento</td><td>🐧 Nadadores, 🦓 Herbívoros</td><td>+6</td><td>obstáculo sólido</td><td>2</td></tr>
+<tr><td>Marula</td><td>R$ 150</td><td>Vegetação</td><td>África — Savana</td><td>—</td><td>—</td><td>+5</td><td>copa (desenhada acima dos animais)</td><td>1</td></tr>
+<tr><td>Eufórbia-candelabro</td><td>R$ 90</td><td>Vegetação</td><td>África — Savana, Região árida e desértica</td><td>—</td><td>—</td><td>+3</td><td>obstáculo sólido</td><td>1</td></tr>
+<tr><td>Babosa (aloe)</td><td>R$ 45</td><td>Vegetação</td><td>África — Savana, Região árida e desértica</td><td>—</td><td>—</td><td>+2</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Capim-dourado</td><td>R$ 25</td><td>Vegetação</td><td>África — Savana, Brasil — Floresta e Cerrado</td><td>—</td><td>—</td><td>+2</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Flamboyant</td><td>R$ 180</td><td>Vegetação</td><td>África — Savana</td><td>—</td><td>—</td><td>+7</td><td>copa (desenhada acima dos animais)</td><td>1</td></tr>
+<tr><td>Papiro</td><td>R$ 40</td><td>Vegetação</td><td>África — Savana, Manguezal e Pantanal</td><td>—</td><td>—</td><td>+2</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Pequizeiro</td><td>R$ 150</td><td>Vegetação</td><td>Brasil — Floresta e Cerrado</td><td>—</td><td>—</td><td>+5</td><td>copa (desenhada acima dos animais)</td><td>1</td></tr>
+<tr><td>Buriti</td><td>R$ 150</td><td>Vegetação</td><td>Brasil — Floresta e Cerrado, Manguezal e Pantanal</td><td>—</td><td>—</td><td>+5</td><td>copa (desenhada acima dos animais)</td><td>1</td></tr>
+<tr><td>Orquídeas</td><td>R$ 70</td><td>Vegetação</td><td>Brasil — Floresta e Cerrado, Ásia — Florestas tropicais</td><td>—</td><td>—</td><td>+4</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Vitória-régia</td><td>R$ 70</td><td>Vegetação</td><td>Manguezal e Pantanal</td><td>sobre a água</td><td>—</td><td>+5</td><td>atravessável</td><td>2</td></tr>
+<tr><td>Taboa</td><td>R$ 35</td><td>Vegetação</td><td>Manguezal e Pantanal</td><td>—</td><td>—</td><td>+2</td><td>atravessável</td><td>2</td></tr>
+<tr><td>Flor de lótus</td><td>R$ 80</td><td>Vegetação</td><td>Manguezal e Pantanal, Ásia — Florestas tropicais</td><td>sobre a água</td><td>—</td><td>+5</td><td>atravessável</td><td>2</td></tr>
+<tr><td>Agave</td><td>R$ 60</td><td>Vegetação</td><td>Região árida e desértica</td><td>—</td><td>—</td><td>+3</td><td>obstáculo sólido</td><td>2</td></tr>
+<tr><td>Tamareira</td><td>R$ 140</td><td>Vegetação</td><td>Região árida e desértica</td><td>—</td><td>—</td><td>+4</td><td>copa (desenhada acima dos animais)</td><td>2</td></tr>
+<tr><td>Rosa-do-deserto</td><td>R$ 70</td><td>Vegetação</td><td>Região árida e desértica</td><td>—</td><td>—</td><td>+4</td><td>atravessável</td><td>2</td></tr>
+<tr><td>Capim-do-deserto</td><td>R$ 20</td><td>Vegetação</td><td>Região árida e desértica</td><td>—</td><td>—</td><td>+1</td><td>atravessável</td><td>2</td></tr>
+<tr><td>Cerejeira (sakura)</td><td>R$ 180</td><td>Vegetação</td><td>Ásia — Florestas tropicais</td><td>—</td><td>—</td><td>+7</td><td>copa (desenhada acima dos animais)</td><td>3</td></tr>
+<tr><td>Bordo-japonês</td><td>R$ 160</td><td>Vegetação</td><td>Ásia — Florestas tropicais</td><td>—</td><td>—</td><td>+6</td><td>copa (desenhada acima dos animais)</td><td>3</td></tr>
+<tr><td>Pinheiro-japonês</td><td>R$ 130</td><td>Vegetação</td><td>Ásia — Florestas tropicais</td><td>—</td><td>—</td><td>+5</td><td>copa (desenhada acima dos animais)</td><td>3</td></tr>
+<tr><td>Azaleia</td><td>R$ 55</td><td>Vegetação</td><td>Ásia — Florestas tropicais</td><td>—</td><td>—</td><td>+4</td><td>atravessável</td><td>3</td></tr>
+<tr><td>Bétula</td><td>R$ 130</td><td>Vegetação</td><td>Região polar</td><td>—</td><td>—</td><td>+4</td><td>copa (desenhada acima dos animais)</td><td>4</td></tr>
+<tr><td>Abeto</td><td>R$ 120</td><td>Vegetação</td><td>Região polar</td><td>—</td><td>—</td><td>+4</td><td>copa (desenhada acima dos animais)</td><td>4</td></tr>
+<tr><td>Salgueiro-ártico</td><td>R$ 40</td><td>Vegetação</td><td>Região polar</td><td>—</td><td>—</td><td>+2</td><td>atravessável</td><td>4</td></tr>
+<tr><td>Musgo e líquen</td><td>R$ 20</td><td>Vegetação</td><td>Região polar</td><td>—</td><td>—</td><td>+1</td><td>atravessável</td><td>4</td></tr>
+<tr><td>Urze</td><td>R$ 35</td><td>Vegetação</td><td>Região polar</td><td>—</td><td>—</td><td>+3</td><td>atravessável</td><td>4</td></tr>
+<tr><td>Arbusto de mirtilo</td><td>R$ 45</td><td>Vegetação</td><td>Região polar</td><td>—</td><td>—</td><td>+2</td><td>atravessável</td><td>4</td></tr>
+<tr><td>Flores da tundra</td><td>R$ 35</td><td>Vegetação</td><td>Região polar</td><td>—</td><td>—</td><td>+3</td><td>atravessável</td><td>4</td></tr>
+<tr><td>Pinheiro-anão</td><td>R$ 70</td><td>Vegetação</td><td>Região polar</td><td>—</td><td>—</td><td>+2</td><td>obstáculo sólido</td><td>4</td></tr>
+<tr><td>Rocha com líquen</td><td>R$ 50</td><td>Vegetação</td><td>Região polar</td><td>—</td><td>—</td><td>+2</td><td>obstáculo sólido</td><td>4</td></tr>
+<tr><td>Cogumelo gigante</td><td>R$ 300</td><td>Vegetação</td><td>Área fantástica</td><td>—</td><td>—</td><td>+7</td><td>obstáculo sólido</td><td>5</td></tr>
+<tr><td>Flor lunar</td><td>R$ 200</td><td>Vegetação</td><td>Área fantástica</td><td>—</td><td>—</td><td>+6</td><td>atravessável</td><td>5</td></tr>
+<tr><td>Salgueiro de luz</td><td>R$ 550</td><td>Vegetação</td><td>Área fantástica</td><td>—</td><td>—</td><td>+9</td><td>copa (desenhada acima dos animais)</td><td>5</td></tr>
+<tr><td>Arbusto de ametista</td><td>R$ 250</td><td>Vegetação</td><td>Área fantástica</td><td>—</td><td>—</td><td>+6</td><td>atravessável</td><td>5</td></tr>
+<tr><td>Lírio espiritual</td><td>R$ 220</td><td>Vegetação</td><td>Área fantástica</td><td>—</td><td>—</td><td>+6</td><td>atravessável</td><td>5</td></tr>
+<tr><td>Árvore prateada</td><td>R$ 500</td><td>Vegetação</td><td>Área fantástica</td><td>—</td><td>—</td><td>+9</td><td>copa (desenhada acima dos animais)</td><td>5</td></tr>
+<tr><td>Videira arcana</td><td>R$ 180</td><td>Vegetação</td><td>Área fantástica</td><td>—</td><td>—</td><td>+5</td><td>atravessável</td><td>5</td></tr>
+<tr><td>Samambaia estelar</td><td>R$ 160</td><td>Vegetação</td><td>Área fantástica</td><td>—</td><td>—</td><td>+5</td><td>atravessável</td><td>5</td></tr>
 </tbody></table>
 <!--/DECOS--></div>
 <p><b>Beleza</b>: para cada tile de caminho, soma-se a beleza dos objetos num raio de 2 tiles (instalações +1, água +0,6), limitada a 30; a média normalizada vira o indicador “Beleza do parque”.</p>
@@ -560,8 +890,8 @@ eventos pontuais: morte por negligência −3 · nascimento +0,3 · transferênc
 <div class="tablewrap"><!--EVENTS-->
 <table class="data"><thead><tr><th>Evento</th><th>Custo</th><th>Duração</th><th>Procura extra</th><th>Requisito</th></tr></thead><tbody>
 <tr><td>🌙 Noite no Zoológico</td><td>R$ 6.000</td><td>3 dias</td><td>+45%</td><td>Etapa 4</td></tr>
-<tr><td>🐆 Semana dos Felinos</td><td>R$ 5.000</td><td>5 dias</td><td>+30%</td><td>Etapa 4 + uma destas espécies: Leão, Onça-pintada, Tigre</td></tr>
-<tr><td>🦜 Festival de Aves</td><td>R$ 4.000</td><td>4 dias</td><td>+30%</td><td>Etapa 4 + uma destas espécies: Tucano, Arara-vermelha, Tuiuiú, Avestruz, Pinguim</td></tr>
+<tr><td>🐆 Semana dos Felinos</td><td>R$ 5.000</td><td>5 dias</td><td>+30%</td><td>Etapa 4 + uma destas espécies: Leão, Onça-pintada, Tigre, Guepardo, Caracal, Leopardo-das-neves</td></tr>
+<tr><td>🦜 Festival de Aves</td><td>R$ 4.000</td><td>4 dias</td><td>+30%</td><td>Etapa 4 + uma destas espécies: Tucano, Arara-vermelha, Tuiuiú, Avestruz, Pinguim, Arara-azul, Flamingo, Pavão, Ema, Gavião-real (harpia), Coruja-das-neves</td></tr>
 <tr><td>🎒 Semana Escolar</td><td>R$ 3.000</td><td>5 dias</td><td>+25%</td><td>Etapa 4</td></tr>
 </tbody></table>
 <!--/EVENTS--></div>
@@ -659,6 +989,40 @@ eventos pontuais: morte por negligência −3 · nascimento +0,3 · transferênc
 <tr><td>Grifo</td><td>grifo</td><td>32</td><td>13</td><td><span class="sw" style="background:#c9a25c"></span> #c9a25c</td><td><span class="sw" style="background:#f3efe6"></span> #f3efe6</td><td><small>cab=5, cauda=11, asas <span class="sw" style="background:#8a6a3a"></span>, bico <span class="sw" style="background:#f2c14e"></span></small></td></tr>
 <tr><td>Dragão</td><td>dragao</td><td>52</td><td>16</td><td><span class="sw" style="background:#2f8f5b"></span> #2f8f5b</td><td><span class="sw" style="background:#e6c45a"></span> #e6c45a</td><td><small>cab=7, focinho=6, cauda=28, asas <span class="sw" style="background:#1e6a42"></span></small></td></tr>
 <tr><td>Fênix</td><td>ave</td><td>18</td><td>10</td><td><span class="sw" style="background:#ff6a1a"></span> #ff6a1a</td><td><span class="sw" style="background:#ffd23f"></span> #ffd23f</td><td><small>bico <span class="sw" style="background:#ffe08a"></span>, bicoL=3, cab=4, asas <span class="sw" style="background:#e8361c"></span>, cauda <span class="sw" style="background:#ffb627"></span>, fogo=true</small></td></tr>
+<tr><td>Impala</td><td>quad</td><td>22</td><td>9</td><td><span class="sw" style="background:#c98a4a"></span> #c98a4a</td><td><span class="sw" style="background:#f3e6d0"></span> #f3e6d0</td><td><small>padrao=peito, cab=4.5, cauda=5, chifresLongos <span class="sw" style="background:#3a2a1a"></span></small></td></tr>
+<tr><td>Gnu</td><td>quad</td><td>30</td><td>13</td><td><span class="sw" style="background:#5d5650"></span> #5d5650</td><td><span class="sw" style="background:#3a3530"></span> #3a3530</td><td><small>padrao=nenhum, cab=6, cauda=9, crina <span class="sw" style="background:#1e1a18"></span>, chifresLongos <span class="sw" style="background:#2a2420"></span>, chifresAbertos=true</small></td></tr>
+<tr><td>Facocero</td><td>quad</td><td>20</td><td>11</td><td><span class="sw" style="background:#6b5a4a"></span> #6b5a4a</td><td><span class="sw" style="background:#3a2a1a"></span> #3a2a1a</td><td><small>padrao=nenhum, cab=6, focinho=4, cauda=6, crina <span class="sw" style="background:#3a2a1a"></span>, chifres=true</small></td></tr>
+<tr><td>Hiena-malhada</td><td>quad</td><td>24</td><td>11</td><td><span class="sw" style="background:#a8916a"></span> #a8916a</td><td><span class="sw" style="background:#4a3a2a"></span> #4a3a2a</td><td><small>padrao=manchas, cab=6, cauda=6, orelhas=3, crina <span class="sw" style="background:#4a3a2a"></span></small></td></tr>
+<tr><td>Guepardo</td><td>quad</td><td>28</td><td>10</td><td><span class="sw" style="background:#e3b25a"></span> #e3b25a</td><td><span class="sw" style="background:#2a1c10"></span> #2a1c10</td><td><small>padrao=rosetas, cab=5, cauda=13</small></td></tr>
+<tr><td>Babuíno</td><td>primata</td><td>14</td><td>10</td><td><span class="sw" style="background:#8a7a5a"></span> #8a7a5a</td><td><span class="sw" style="background:#d98a8a"></span> #d98a8a</td><td><small>cab=4.2, bracos=10</small></td></tr>
+<tr><td>Hipopótamo</td><td>quad</td><td>36</td><td>22</td><td><span class="sw" style="background:#7d6a6e"></span> #7d6a6e</td><td><span class="sw" style="background:#c99aa0"></span> #c99aa0</td><td><small>padrao=nenhum, cab=9, focinho=5, cauda=3, orelhas=2</small></td></tr>
+<tr><td>Mico-leão-dourado</td><td>primata</td><td>8</td><td>6</td><td><span class="sw" style="background:#f08a1c"></span> #f08a1c</td><td><span class="sw" style="background:#f7c06a"></span> #f7c06a</td><td><small>cab=3.2, bracos=7</small></td></tr>
+<tr><td>Quati</td><td>quad</td><td>15</td><td>7</td><td><span class="sw" style="background:#a0703a"></span> #a0703a</td><td><span class="sw" style="background:#5a3a1a"></span> #5a3a1a</td><td><small>padrao=nenhum, cab=3.5, focinho=4, cauda=12, caudaPeluda=true, caudaAneis <span class="sw" style="background:#4a2a10"></span></small></td></tr>
+<tr><td>Ema</td><td>ave</td><td>16</td><td>13</td><td><span class="sw" style="background:#8a8478"></span> #8a8478</td><td><span class="sw" style="background:#5a564e"></span> #5a564e</td><td><small>bico <span class="sw" style="background:#c9b48a"></span>, pescoco=11, cab=3.5, asas <span class="sw" style="background:#7a746a"></span>, cauda <span class="sw" style="background:#9a9488"></span></small></td></tr>
+<tr><td>Bicho-preguiça</td><td>primata</td><td>13</td><td>10</td><td><span class="sw" style="background:#8f7f68"></span> #8f7f68</td><td><span class="sw" style="background:#e6d8b8"></span> #e6d8b8</td><td><small>cab=3.6, bracos=12</small></td></tr>
+<tr><td>Veado-campeiro</td><td>quad</td><td>22</td><td>9</td><td><span class="sw" style="background:#b9834a"></span> #b9834a</td><td><span class="sw" style="background:#f1e6d0"></span> #f1e6d0</td><td><small>padrao=peito, cab=4.5, cauda=3, galhada <span class="sw" style="background:#7a5a3a"></span></small></td></tr>
+<tr><td>Gavião-real (harpia)</td><td>ave</td><td>18</td><td>12</td><td><span class="sw" style="background:#7a7a7a"></span> #7a7a7a</td><td><span class="sw" style="background:#f2f2f2"></span> #f2f2f2</td><td><small>bico <span class="sw" style="background:#2a2a2a"></span>, bicoL=3, cab=4.5, asas <span class="sw" style="background:#3a3a3a"></span>, cauda <span class="sw" style="background:#4a4a4a"></span></small></td></tr>
+<tr><td>Arara-azul</td><td>ave</td><td>14</td><td>7</td><td><span class="sw" style="background:#1f3fa8"></span> #1f3fa8</td><td><span class="sw" style="background:#f7d13a"></span> #f7d13a</td><td><small>bico <span class="sw" style="background:#222"></span>, bicoL=3, cab=3.4, asas <span class="sw" style="background:#2a4fc0"></span>, cauda <span class="sw" style="background:#1f3fa8"></span></small></td></tr>
+<tr><td>Flamingo</td><td>ave</td><td>14</td><td>8</td><td><span class="sw" style="background:#f49ac1"></span> #f49ac1</td><td><span class="sw" style="background:#ffffff"></span> #ffffff</td><td><small>bico <span class="sw" style="background:#222"></span>, bicoL=5, pescoco=8, cab=3, asas <span class="sw" style="background:#e8749a"></span>, cauda <span class="sw" style="background:#f07aa8"></span></small></td></tr>
+<tr><td>Cervo-do-pantanal</td><td>quad</td><td>28</td><td>12</td><td><span class="sw" style="background:#a65a2a"></span> #a65a2a</td><td><span class="sw" style="background:#2a1a10"></span> #2a1a10</td><td><small>padrao=nenhum, cab=5, focinho=3, cauda=4, galhada <span class="sw" style="background:#c9a46a"></span></small></td></tr>
+<tr><td>Sucuri</td><td>cobra</td><td>40</td><td>6</td><td><span class="sw" style="background:#4b5a2a"></span> #4b5a2a</td><td><span class="sw" style="background:#1e2410"></span> #1e2410</td><td><small>cab=3.5, cauda=0</small></td></tr>
+<tr><td>Órix</td><td>quad</td><td>28</td><td>11</td><td><span class="sw" style="background:#e9e0cc"></span> #e9e0cc</td><td><span class="sw" style="background:#2a2420"></span> #2a2420</td><td><small>padrao=faixa, cab=5, cauda=7, chifresLongos <span class="sw" style="background:#2a2420"></span></small></td></tr>
+<tr><td>Caracal</td><td>quad</td><td>20</td><td>8</td><td><span class="sw" style="background:#c48a4e"></span> #c48a4e</td><td><span class="sw" style="background:#8a5a2a"></span> #8a5a2a</td><td><small>padrao=nenhum, cab=4, cauda=6, orelhas=4.5</small></td></tr>
+<tr><td>Lagarto-monitor</td><td>reptil</td><td>26</td><td>7</td><td><span class="sw" style="background:#7a6a3a"></span> #7a6a3a</td><td><span class="sw" style="background:#c9a84a"></span> #c9a84a</td><td><small>cab=3, focinho=5, cauda=14</small></td></tr>
+<tr><td>Pavão</td><td>ave</td><td>14</td><td>8</td><td><span class="sw" style="background:#1f5fb8"></span> #1f5fb8</td><td><span class="sw" style="background:#2aa0a0"></span> #2aa0a0</td><td><small>bico <span class="sw" style="background:#555"></span>, bicoL=2, cab=3, asas <span class="sw" style="background:#7a5a2a"></span>, cauda <span class="sw" style="background:#2e8a4a"></span>, leque <span class="sw" style="background:#3fbf9f"></span></small></td></tr>
+<tr><td>Macaco-japonês</td><td>primata</td><td>13</td><td>10</td><td><span class="sw" style="background:#a89a88"></span> #a89a88</td><td><span class="sw" style="background:#e07a7a"></span> #e07a7a</td><td><small>cab=4, bracos=10</small></td></tr>
+<tr><td>Panda-gigante</td><td>quad</td><td>26</td><td>16</td><td><span class="sw" style="background:#f5f3ee"></span> #f5f3ee</td><td><span class="sw" style="background:#1a1a1a"></span> #1a1a1a</td><td><small>padrao=panda, cab=7, cauda=2, orelhas=2.6, orelhasCor <span class="sw" style="background:#1a1a1a"></span>, mascara <span class="sw" style="background:#1a1a1a"></span></small></td></tr>
+<tr><td>Elefante-asiático</td><td>elefante</td><td>38</td><td>23</td><td><span class="sw" style="background:#7a7470"></span> #7a7470</td><td><span class="sw" style="background:#5e5854"></span> #5e5854</td><td><small>cab=9.5, cauda=6</small></td></tr>
+<tr><td>Leopardo-das-neves</td><td>quad</td><td>26</td><td>10</td><td><span class="sw" style="background:#dcdad2"></span> #dcdad2</td><td><span class="sw" style="background:#5a5a5a"></span> #5a5a5a</td><td><small>padrao=rosetas, cab=5, cauda=15, caudaPeluda=true</small></td></tr>
+<tr><td>Dragão-de-komodo</td><td>reptil</td><td>40</td><td>10</td><td><span class="sw" style="background:#6a6a50"></span> #6a6a50</td><td><span class="sw" style="background:#4a4a38"></span> #4a4a38</td><td><small>cab=4.5, focinho=7, cauda=18</small></td></tr>
+<tr><td>Foca</td><td>foca</td><td>22</td><td>10</td><td><span class="sw" style="background:#7d8a92"></span> #7d8a92</td><td><span class="sw" style="background:#5a666e"></span> #5a666e</td><td><small>cab=4</small></td></tr>
+<tr><td>Morsa</td><td>foca</td><td>36</td><td>18</td><td><span class="sw" style="background:#a8765a"></span> #a8765a</td><td><span class="sw" style="background:undefined"></span> undefined</td><td><small>cab=6, presas <span class="sw" style="background:#f4efe0"></span></small></td></tr>
+<tr><td>Rena</td><td>quad</td><td>28</td><td>12</td><td><span class="sw" style="background:#8a7660"></span> #8a7660</td><td><span class="sw" style="background:#e8e0d0"></span> #e8e0d0</td><td><small>padrao=peito, cab=5, cauda=3, galhada <span class="sw" style="background:#d8c8a8"></span>, galhadaAmbos=true</small></td></tr>
+<tr><td>Lobo-ártico</td><td>quad</td><td>24</td><td>9</td><td><span class="sw" style="background:#eeeeea"></span> #eeeeea</td><td><span class="sw" style="background:#cfd2d4"></span> #cfd2d4</td><td><small>padrao=nenhum, cab=5, focinho=3, cauda=10, caudaPeluda=true, orelhas=2.5</small></td></tr>
+<tr><td>Coruja-das-neves</td><td>ave</td><td>11</td><td>9</td><td><span class="sw" style="background:#f6f6f2"></span> #f6f6f2</td><td><span class="sw" style="background:#3a3a3a"></span> #3a3a3a</td><td><small>bico <span class="sw" style="background:#2a2a2a"></span>, bicoL=2, cab=4, asas <span class="sw" style="background:#ecece6"></span>, cauda <span class="sw" style="background:#ecece6"></span></small></td></tr>
+<tr><td>Pégaso</td><td>quad</td><td>30</td><td>12</td><td><span class="sw" style="background:#ffffff"></span> #ffffff</td><td><span class="sw" style="background:#e8eef8"></span> #e8eef8</td><td><small>padrao=nenhum, cab=6, cauda=11, caudaPeluda=true, crina <span class="sw" style="background:#9fd4ff"></span>, asas <span class="sw" style="background:#eaf2ff"></span></small></td></tr>
+<tr><td>Kirin</td><td>quad</td><td>30</td><td>12</td><td><span class="sw" style="background:#e8c86a"></span> #e8c86a</td><td><span class="sw" style="background:#4a9a9a"></span> #4a9a9a</td><td><small>padrao=manchas, cab=6, cauda=10, caudaPeluda=true, crina <span class="sw" style="background:#ff7a3a"></span>, galhada <span class="sw" style="background:#f7d774"></span>, galhadaAmbos=true</small></td></tr>
+<tr><td>Basilisco</td><td>cobra</td><td>52</td><td>8</td><td><span class="sw" style="background:#2e6b3a"></span> #2e6b3a</td><td><span class="sw" style="background:#e8c84a"></span> #e8c84a</td><td><small>cab=5, cauda=0</small></td></tr>
 </tbody></table>
 <!--/SPRITES--></div>
 <h3>Outros sprites</h3>

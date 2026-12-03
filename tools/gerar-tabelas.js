@@ -32,9 +32,25 @@ o = '<table class="data"><thead><tr><th>ID</th><th>Terreno</th><th>Custo/tile</t
 FP.TERRAINS.forEach(t => o += `<tr><td>${t.id}</td><td>${t.nome}</td><td>${m(t.custo)}</td><td>${sw(t.cor)} ${t.cor}</td><td>${sw(t.cor2)} ${t.cor2}</td><td>${t.stage || 1}</td></tr>\n`);
 out.TERRAINS = o + '</tbody></table>';
 
-o = '<table class="data"><thead><tr><th>Item</th><th>Custo</th><th>Tipo</th><th>Biomas</th><th>Função</th><th>Beleza</th><th>Física</th><th>Etapa</th></tr></thead><tbody>\n';
-Object.values(FP.DECOS).forEach(d => o += `<tr><td>${d.nome}</td><td>${m(d.custo)}</td><td>${d.planta ? 'Vegetação' : 'Decoração'}</td><td>${d.biomas.map(b => FP.BIOMES[b].nome).join(', ') || '—'}</td><td>${[d.abrigo ? 'abrigo' : '', d.agua ? 'fonte de água' : '', d.enriq ? 'enriquecimento' : '', d.luz ? 'iluminação' : '', d.educa ? 'educativo' : '', d.foraRecinto ? 'só fora de recintos' : '', d.naAgua ? 'sobre a água' : ''].filter(Boolean).join(', ') || '—'}</td><td>+${d.beleza}</td><td>${d.copa ? 'copa (desenhada acima dos animais)' : d.bloqueia ? 'obstáculo sólido' : 'atravessável'}</td><td>${d.stage || 1}</td></tr>\n`);
+const grp = g => g === 'todos' ? 'Todos' : (FP.TOY_GROUPS[g] ? FP.TOY_GROUPS[g].icone + ' ' + FP.TOY_GROUPS[g].nome : g);
+o = '<table class="data"><thead><tr><th>Item</th><th>Custo</th><th>Tipo</th><th>Biomas</th><th>Função</th><th>Grupos que gostam</th><th>Beleza</th><th>Física</th><th>Etapa</th></tr></thead><tbody>\n';
+Object.values(FP.DECOS).forEach(d => o += `<tr><td>${d.nome}</td><td>${m(d.custo)}</td><td>${d.planta ? 'Vegetação' : d.brinquedo ? 'Brinquedo' : d.enriq ? 'Enriquecimento' : 'Decoração'}</td><td>${d.biomas.map(b => FP.BIOMES[b].nome).join(', ') || '—'}</td><td>${[d.abrigo ? 'abrigo' : '', d.agua ? 'fonte de água' : '', d.enriq ? 'enriquecimento' : '', d.luz ? 'iluminação' : '', d.educa ? 'educativo' : '', d.foraRecinto ? 'só fora de recintos' : '', d.naAgua ? 'sobre a água' : '', d.alcance ? 'alcance ' + d.alcance + ' tiles' : ''].filter(Boolean).join(', ') || '—'}</td><td>${d.gosto ? d.gosto.map(grp).join(', ') : '—'}</td><td>+${d.beleza}</td><td>${d.copa ? 'copa (desenhada acima dos animais)' : d.bloqueia ? 'obstáculo sólido' : 'atravessável'}</td><td>${d.stage || 1}</td></tr>\n`);
 out.DECOS = o + '</tbody></table>';
+
+// v2.6: materiais de caminho
+o = '<table class="data"><thead><tr><th>Material</th><th>Preço/tile</th><th>Beleza</th><th>Cores</th></tr></thead><tbody>\n';
+Object.values(FP.PATHS).forEach(pm => o += `<tr><td><b>${pm.nome}</b></td><td>${m(pm.custo)}</td><td>${pm.beleza ? '+' + pm.beleza : '—'}</td><td>${sw(pm.cor)} ${pm.cor} · ${sw(pm.cor2)} ${pm.cor2} · borda ${sw(pm.borda)}</td></tr>\n`);
+out.PATHS = o + '</tbody></table>';
+
+// v2.6: grupos de animais e equilíbrio de itens
+o = '<table class="data"><thead><tr><th>Grupo</th><th>Espécies</th><th>Brinquedos (próprios + para todos)</th><th>Enriquecimento</th></tr></thead><tbody>\n';
+Object.entries(FP.TOY_GROUPS).forEach(([g, info]) => {
+  const sps = Object.keys(FP.SPECIES).filter(k => FP.speciesGroup(k) === g).map(k => FP.SPECIES[k].nome);
+  const toys = Object.values(FP.DECOS).filter(d => d.brinquedo && d.gosto && (d.gosto.includes(g) || d.gosto.includes('todos'))).map(d => d.nome);
+  const enr = Object.values(FP.DECOS).filter(d => !d.brinquedo && d.enriq && d.gosto && d.gosto.includes(g)).map(d => d.nome);
+  o += `<tr><td>${info.icone} <b>${info.nome}</b></td><td><small>${sps.join(', ')}</small></td><td>${toys.length}: <small>${toys.join(', ')}</small></td><td>${enr.length}: <small>${enr.join(', ')}</small></td></tr>\n`;
+});
+out.TOYGROUPS = o + '</tbody></table>';
 
 o = '<table class="data"><thead><tr><th>Instalação</th><th>Tipo</th><th>Tamanho</th><th>Custo</th><th>Manut./dia</th><th>Atende</th><th>Venda</th><th>Custo merc.</th><th>Etapa</th><th>Descrição</th></tr></thead><tbody>\n';
 Object.values(FP.BUILDINGS).forEach(b => o += `<tr><td>${b.icone} ${b.nome}</td><td>${b.tipo}</td><td>${b.w}×${b.h}</td><td>${m(b.custo)}</td><td>${m(b.manut)}</td><td>${b.atende || '—'}</td><td>${b.venda ? m(b.venda) : '—'}</td><td>${b.custoVenda ? m(b.custoVenda) : '—'}</td><td>${b.stage || 1}</td><td><small>${b.desc || ''}</small></td></tr>\n`);
@@ -65,7 +81,7 @@ if (process.argv.includes('--stdout')){ Object.entries(out).forEach(([k, v]) => 
 const file = path.join(__dirname, '..', 'docs', 'MANUAL_DO_JOGO.html');
 let html = fs.readFileSync(file, 'utf8');
 Object.entries(out).forEach(([k, v]) => {
-  const re = new RegExp(`<!--${k}-->[\\s\\S]*?<!--/${k}-->`);
+  const re = new RegExp(`<!--${k}-->[\\s\\S]*?<!--/${k}-->`, 'g'); // a mesma tabela pode aparecer mais de uma vez
   html = html.replace(re, `<!--${k}-->\n${v}\n<!--/${k}-->`);
 });
 fs.writeFileSync(file, html);

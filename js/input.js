@@ -207,7 +207,7 @@ function onKey(e){
   else if (k === '2') FP.UI.setSpeed(2);
   else if (k === '3') FP.UI.setSpeed(4);
   else if (k === '4') FP.UI.setSpeed(8);
-  else if (k === 'c') I.setTool('path');
+  else if (k === 'c') I.setTool('path', I.lastPath || 1);
   else if (k === 'r') I.setTool('enclosure');
   else if (k === 'b') I.setTool('demolish');
   else if (k === 'l') FP.UI.cycleLens();
@@ -251,7 +251,7 @@ function toolDown(){
     case 'building': placeBuilding(t); break;
     case 'land': {
       const [cx, cy] = FP.World.chunkOf(t.x, t.y);
-      const price = FP.World.chunkPrice(G);
+      const price = FP.World.chunkPrice(G, cx, cy);
       if (!FP.World.chunkBuyable(G, cx, cy)){ FP.UI.toast('Escolha um lote destacado, vizinho ao seu terreno.', 'error'); FP.Audio.play('error'); break; }
       FP.UI.confirm('Comprar lote de terreno', `Comprar este lote de 8×8 tiles por <b>${U.money(price)}</b>?`, () => {
         const snap = FP.Undo.snap('compra de lote');
@@ -292,10 +292,10 @@ function toolUp(){
     if (!p.build.length){ if (p.tiles.length > 1 || !G.path[p.tiles[0]]) { FP.UI.toast('Nenhum tile pode receber caminho neste traçado.', 'error'); FP.Audio.play('error'); } return; }
     let n = 0;
     for (const i of p.build){
-      if (G.money < FP.World.PATH_COST){ FP.UI.toast('Dinheiro insuficiente: o caminho foi construído só em parte.', 'error'); break; }
-      FP.Economy.spend(FP.World.PATH_COST, 'construção'); G.path[i] = 1; G.litter[i] = 0; n++;
+      if (G.money < p.unit){ FP.UI.toast('Dinheiro insuficiente: o caminho foi construído só em parte.', 'error'); break; }
+      FP.Economy.spend(p.unit, 'construção'); G.path[i] = p.mat; G.litter[i] = 0; n++;
     }
-    if (n){ FP.Audio.play('build'); FP.UI.floatMoney(-n * FP.World.PATH_COST); FP.Undo.commit(snap); }
+    if (n){ FP.Audio.play('build'); FP.UI.floatMoney(-n * p.unit); FP.Undo.commit(snap); if (p.repave) FP.UI.toast(`🛤️ Piso trocado para ${FP.PATHS[p.mat].nome.toLowerCase()} em ${p.repave} tile(s).`, 'good'); }
     FP.World.refreshNetwork(G);
     Object.values(G.enclosures).forEach(e => e.dirty = true);
     return;
@@ -393,6 +393,7 @@ function toolUp(){
     if (demolish(tiles)) FP.Undo.commit(snap);
   }
 }
+I.pathMat = () => (I.tool === 'path' && FP.PATHS[I.toolArg]) ? +I.toolArg : (I.lastPath || 1);
 /* v7.1: traçado do caminho em "L" (eixo mais longo primeiro), como no Urbis */
 I.pathPlan = function(d){
   const G = FP.G, tiles = [], seen = new Set();
@@ -401,8 +402,11 @@ I.pathPlan = function(d){
   const horizFirst = Math.abs(d.x1 - d.x0) >= Math.abs(d.y1 - d.y0);
   if (horizFirst){ for (let x = d.x0; x !== d.x1 + sx; x += sx) add(x, d.y0); for (let y = d.y0; y !== d.y1 + sy; y += sy) add(d.x1, y); }
   else { for (let y = d.y0; y !== d.y1 + sy; y += sy) add(d.x0, y); for (let x = d.x0; x !== d.x1 + sx; x += sx) add(x, d.y1); }
-  const build = tiles.filter(i => FP.World.canPath(G, i));
-  return {tiles, build, cost: build.length * FP.World.PATH_COST, blocked: tiles.filter(i => !G.path[i] && !FP.World.canPath(G, i))};
+  // v2.6: material escolhido; caminhos de outro material no traçado têm o piso trocado
+  const mat = I.pathMat(), unit = FP.World.pathCost(mat);
+  const build = tiles.filter(i => FP.World.canPath(G, i) || FP.World.canRepave(G, i, mat));
+  const repave = build.filter(i => G.path[i]).length;
+  return {tiles, build, mat, unit, repave, cost: build.length * unit, blocked: tiles.filter(i => !G.path[i] && !FP.World.canPath(G, i))};
 };
 
 function paintAt(x, y){
@@ -427,10 +431,11 @@ function paintAt(x, y){
   const i = U.idx(x, y);
   if (d.painted.has(i)) return; d.painted.add(i);
   if (I.tool === 'path'){
-    if (!FP.World.canPath(G, i)) return;
-    if (G.money < FP.World.PATH_COST){ FP.UI.toast('Dinheiro insuficiente.', 'error'); return; }
-    FP.Economy.spend(FP.World.PATH_COST, 'construção'); d.spent += FP.World.PATH_COST;
-    G.path[i] = 1; G.litter[i] = 0;
+    const mat = I.pathMat(), c = FP.World.pathCost(mat);
+    if (!FP.World.canPath(G, i) && !FP.World.canRepave(G, i, mat)) return;
+    if (G.money < c){ FP.UI.toast('Dinheiro insuficiente.', 'error'); return; }
+    FP.Economy.spend(c, 'construção'); d.spent += c;
+    G.path[i] = mat; G.litter[i] = 0;
     FP.Audio.play('path');
   } else if (I.tool === 'deco'){
     const v = FP.World.canPlaceObject(G, 'deco', I.toolArg, x, y);
@@ -519,13 +524,13 @@ I.drawPreview = function(g, T){
     const p = I.pathPlan(I.drag), B = new Set(p.build), X = new Set(p.blocked);
     p.tiles.forEach(i => {
       const x = U.ix(i), y = U.iy(i);
-      g.fillStyle = B.has(i) ? 'rgba(232,214,170,.85)' : X.has(i) ? 'rgba(232,87,75,.5)' : 'rgba(123,200,108,.35)';
+      g.fillStyle = B.has(i) ? FP.PATHS[p.mat].cor + 'd9' : X.has(i) ? 'rgba(232,87,75,.5)' : 'rgba(123,200,108,.35)';
       g.fillRect(x * T, y * T, T, T);
       g.strokeStyle = B.has(i) ? 'rgba(140,110,60,.9)' : 'rgba(255,255,255,.4)'; g.lineWidth = 1; g.strokeRect(x * T + .5, y * T + .5, T - 1, T - 1);
     });
     const last = p.tiles[p.tiles.length - 1];
     const afford = G.money >= p.cost;
-    FP.Render.label((U.ix(last) + .5) * T, U.iy(last) * T - 12, `🛤️ ${p.build.length} tiles · ${U.money(p.cost)}${p.blocked.length ? ' · ' + p.blocked.length + ' bloqueados' : ''}${afford ? '' : ' · saldo insuficiente'}`, '#FFF4DE', afford ? 'rgba(30,42,47,.9)' : 'rgba(150,40,30,.92)', 12);
+    FP.Render.label((U.ix(last) + .5) * T, U.iy(last) * T - 12, `🛤️ ${FP.PATHS[p.mat].nome} · ${p.build.length} tiles${p.repave ? ' (' + p.repave + ' com troca de piso)' : ''} · ${U.money(p.cost)}${p.blocked.length ? ' · ' + p.blocked.length + ' bloqueados' : ''}${afford ? '' : ' · saldo insuficiente'}`, '#FFF4DE', afford ? 'rgba(30,42,47,.9)' : 'rgba(150,40,30,.92)', 12);
     return;
   }
   if (I.drag && (I.tool === 'landfill' || (I.tool === 'terrain' && I.terrainMode === 'area'))){
@@ -590,11 +595,17 @@ I.drawPreview = function(g, T){
     const [ox, oy] = FP.DECOS[I.toolArg].naBorda ? FP.World.borderOffset(G, t.x, t.y) : [0, 0];
     g.globalAlpha = .75; g.drawImage(s.c, (t.x + .5 + ox) * T - s.half, (t.y + .5 + oy) * T - s.half, s.half * 2, s.half * 2); g.globalAlpha = 1;
     g.strokeStyle = v.ok ? '#7BC86C' : '#E8574B'; g.lineWidth = 2; g.strokeRect(t.x * T, t.y * T, T, T);
-    FP.Render.label((t.x + .5) * T, t.y * T - 10, v.ok ? `${FP.DECOS[I.toolArg].nome} · ${U.money(FP.DECOS[I.toolArg].custo)}` : '⛔ ' + v.msg, '#FFF4DE', 'rgba(30,42,47,.9)', 11);
+    // v2.6: iluminação — mostra o raio de alcance desta luz e o das luzes já colocadas por perto
+    if (FP.DECOS[I.toolArg].luz){
+      Object.values(G.objects).forEach(o => { if (o.kind === 'deco' && FP.DECOS[o.type].luz && Math.abs(o.x - t.x) < 16 && Math.abs(o.y - t.y) < 16) FP.Render.lightRadius(g, G, o, false); });
+      FP.Render.lightRadius(g, G, {type: I.toolArg, x: t.x, y: t.y, w: 1, h: 1, kind: 'deco'}, true);
+    }
+    FP.Render.label((t.x + .5) * T, t.y * T - 10, v.ok ? `${FP.DECOS[I.toolArg].nome} · ${U.money(FP.DECOS[I.toolArg].custo)}${FP.DECOS[I.toolArg].luz ? ' · alcance ' + FP.DECOS[I.toolArg].alcance + ' tiles' : ''}` : '⛔ ' + v.msg, '#FFF4DE', 'rgba(30,42,47,.9)', 11);
   } else if (I.tool === 'path'){
     const ok = FP.World.canPath(G, U.idx(t.x, t.y)) || G.path[U.idx(t.x, t.y)];
-    g.fillStyle = ok ? 'rgba(216,203,169,.7)' : 'rgba(232,87,75,.35)'; g.fillRect(t.x * T, t.y * T, T, T);
-    FP.Render.label((t.x + .5) * T, t.y * T - 10, `Caminho · ${U.money(FP.World.PATH_COST)}/tile · clique e arraste uma reta, solte para construir`, '#FFF4DE', 'rgba(30,42,47,.9)', 11);
+    const m = FP.PATHS[I.pathMat()];
+    g.fillStyle = ok ? m.cor + 'b3' : 'rgba(232,87,75,.35)'; g.fillRect(t.x * T, t.y * T, T, T);
+    FP.Render.label((t.x + .5) * T, t.y * T - 10, `${m.nome} · ${U.money(m.custo)}/tile · clique e arraste uma reta, solte para construir`, '#FFF4DE', 'rgba(30,42,47,.9)', 11);
   } else if (I.tool === 'landfill' || (I.tool === 'terrain' && I.terrainMode === 'area')){
     const tid = I.tool === 'landfill' ? (I.toolArg === null ? FP.T.grama : I.toolArg) : I.toolArg;
     g.strokeStyle = '#FFF4DE'; g.lineWidth = 1.5; g.strokeRect(t.x * T, t.y * T, T, T);

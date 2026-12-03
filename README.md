@@ -1,6 +1,6 @@
 # 🐾 Faunópolis
 
-Construa, cuide e faça crescer o seu zoológico: 64 espécies, 7 biomas, no computador, no celular e no tablet, brinquedos, lagos nos recintos, visitantes, equipe e finanças. Você pode jogar em 2D ou em 3D.
+Construa, cuide e faça crescer o seu zoológico: 65 espécies, 7 biomas, no computador, no celular e no tablet, 42 brinquedos, 54 plantas, 6 tipos de piso, viveiros telados, modo criativo, lagos nos recintos, visitantes, equipe e finanças. Você pode jogar em 2D ou em 3D.
 
 ## Como jogar
 
@@ -24,4 +24,4 @@ npm run deploy:web   # monta dist-web/ e publica o site no Cloudflare
 - **Nova versão do instalador:** atualize `version` no `package.json` e depois rode `git tag v7.2.0 && git push --tags`. O GitHub Actions monta o `.exe` e cria a Release sozinho.
 - **Site automático a cada push:** cadastre os segredos `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` no repositório. Sem eles, publique o site manualmente com `npm run deploy:web`.
 
-Veja também [`LEIA-ME.md`](LEIA-ME.md), [`NOVIDADES_v2.4.md`](NOVIDADES_v2.4.md), [`NOVIDADES_v2.3.md`](NOVIDADES_v2.3.md), [`NOVIDADES_v7.2.md`](NOVIDADES_v7.2.md), [`NOVIDADES_v7.1.md`](NOVIDADES_v7.1.md) e [`PUBLICACAO.md`](PUBLICACAO.md).
+Veja também [`LEIA-ME.md`](LEIA-ME.md), [`NOVIDADES_v2.6.md`](NOVIDADES_v2.6.md), [`NOVIDADES_v2.5.md`](NOVIDADES_v2.5.md), [`NOVIDADES_v2.4.md`](NOVIDADES_v2.4.md), [`NOVIDADES_v2.3.md`](NOVIDADES_v2.3.md), [`NOVIDADES_v7.2.md`](NOVIDADES_v7.2.md), [`NOVIDADES_v7.1.md`](NOVIDADES_v7.1.md) e [`PUBLICACAO.md`](PUBLICACAO.md).

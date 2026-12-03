@@ -73,8 +73,8 @@ Sim.daily = function(){
   if (G.money < 0){
     G.debtDays = (G.debtDays || 0) + 1;
     const left = 20 - G.debtDays;
-    if (left <= 0 && G.mode !== 'livre'){ G.gameOver = true; FP.UI.gameOver(); return; }
-    FP.UI.notify('danger', 'Saldo negativo', `O caixa está negativo há ${G.debtDays} dia(s). ${G.mode !== 'livre' ? 'Faltam ' + left + ' dias para a falência.' : ''} Reduza custos, ajuste o ingresso ou pegue um empréstimo.`, {panel: 'finance'}, 'debt');
+    if (left <= 0 && !FP.isFreeMode(G)){ G.gameOver = true; FP.UI.gameOver(); return; }
+    FP.UI.notify('danger', 'Saldo negativo', `O caixa está negativo há ${G.debtDays} dia(s). ${!FP.isFreeMode(G) ? 'Faltam ' + left + ' dias para a falência.' : ''} Reduza custos, ajuste o ingresso ou pegue um empréstimo.`, {panel: 'finance'}, 'debt');
   } else G.debtDays = 0;
   const last = G.finance.history[G.finance.history.length - 1];
   if (last && last.net < 0 && G.money < 15000 && G.money >= 0) FP.UI.notify('warn', 'Despesas maiores que receitas', `Ontem o zoológico teve prejuízo de ${U.money(-last.net)}. Saldo atual: ${U.money(G.money)}.`, {panel: 'finance'}, 'loss');

@@ -42,6 +42,20 @@ FP.TERRAINS = [
 ];
 FP.T = {}; FP.TERRAINS.forEach(t => FP.T[t.key] = t.id);
 
+/* ---------------- v2.6: materiais de caminho ----------------
+ O valor guardado em G.path[i] é o número do material (0 = sem caminho). */
+FP.PATHS = {
+  1: {key:'intertravado', nome:'Piso intertravado',   custo:12, cor:'#d8cba9', cor2:'#cfc09c', borda:'#a7966f', mini:'#e8dcc0', beleza:0},
+  2: {key:'terra',        nome:'Terra batida',        custo:6,  cor:'#b48c5c', cor2:'#a07a4c', borda:'#7a5a36', mini:'#b8946a', beleza:0},
+  3: {key:'pedra',        nome:'Pedra rústica',       custo:18, cor:'#a9a496', cor2:'#8f8a7c', borda:'#6f6a5e', mini:'#aaa598', beleza:1},
+  4: {key:'deck',         nome:'Deck de madeira',     custo:22, cor:'#b9875a', cor2:'#9c6c42', borda:'#5e3e22', mini:'#b98a5e', beleza:1},
+  5: {key:'paralelepipedo', nome:'Paralelepípedo',    custo:16, cor:'#9b9b97', cor2:'#86867f', borda:'#5f5f5a', mini:'#a2a29c', beleza:1},
+  6: {key:'concreto',     nome:'Concreto moderno',    custo:14, cor:'#cfd0cc', cor2:'#bfc0bb', borda:'#8f908b', mini:'#d6d7d2', beleza:0}
+};
+/* v2.6: modo criativo — mapa aberto, tudo liberado e muito dinheiro (não infinito) */
+FP.CREATIVE_MONEY = 10000000;
+FP.isFreeMode = G => !!G && (G.mode === 'livre' || G.mode === 'criativo');
+
 /* ---------------- Biomas ---------------- */
 FP.BIOMES = {
   savana:     {nome:'África — Savana',             cor:'#F2B33D', icone:'🦁', stage:1, terreno:'savana'},
@@ -242,16 +256,16 @@ FP.DECOS = {
   samambaia:   {nome:'Samambaia',          custo:45,  planta:true, biomas:['asia','brasil'], beleza:3, copa:false, bloqueia:false, stage:3},
   pinheiro:    {nome:'Pinheiro nevado',    custo:130, planta:true, biomas:['polar'], beleza:4, copa:true, bloqueia:true, stage:4},
   arvore_mistica:{nome:'Árvore mística',   custo:600, planta:true, biomas:['fantastico'], beleza:10, copa:true, bloqueia:true, stage:5},
-  cristal:     {nome:'Cristal arcano',     custo:500, planta:true, biomas:['fantastico'], beleza:8, copa:false, bloqueia:true, stage:5, enriq:true},
+  cristal:     {nome:'Cristal arcano',     custo:500, planta:true, biomas:['fantastico'], beleza:8, copa:false, bloqueia:true, stage:5, enriq:true, gosto:['fantastico']},
   flores:      {nome:'Canteiro de flores', custo:35,  planta:false, biomas:[], beleza:4, copa:false, bloqueia:false},
   pedra:       {nome:'Pedra',              custo:50,  planta:false, biomas:[], beleza:2, copa:false, bloqueia:true},
   tronco:      {nome:'Tronco caído',       custo:45,  planta:false, biomas:[], beleza:2, copa:false, bloqueia:true},
   abrigo:      {nome:'Abrigo para animais',custo:600, planta:false, biomas:[], beleza:1, copa:false, bloqueia:true, abrigo:true},
   bebedouro:   {nome:'Bebedouro animal',   custo:250, planta:false, biomas:[], beleza:0, copa:false, bloqueia:true, agua:true, soRecinto:true, desc:'Água limpa para beber. Basta para animais que não precisam nadar; quem precisa de piscina (hipopótamo, jacaré, pinguim…) ainda precisa de lago.'},
   comedouro:   {nome:'Comedouro',          custo:220, planta:false, biomas:[], beleza:0, copa:false, bloqueia:true, comedouro:true, soRecinto:true, desc:'A comida fica protegida: os animais ficam saciados por mais tempo (-25% de fome) e cada refeição rende mais (-15% de ração).'},
-  escalada:    {nome:'Estrutura de escalada', custo:450, planta:false, biomas:[], beleza:1, copa:false, bloqueia:true, enriq:true},
-  cupinzeiro:  {nome:'Cupinzeiro',         custo:120, planta:false, biomas:[], beleza:1, copa:false, bloqueia:true, enriq:true},
-  gelo_bloco:  {nome:'Bloco de gelo',      custo:200, planta:false, biomas:[], beleza:2, copa:false, bloqueia:true, enriq:true, stage:4},
+  escalada:    {nome:'Estrutura de escalada', custo:450, planta:false, biomas:[], beleza:1, copa:false, bloqueia:true, enriq:true, gosto:['primata','felino','pequeno']},
+  cupinzeiro:  {nome:'Cupinzeiro',         custo:120, planta:false, biomas:[], beleza:1, copa:false, bloqueia:true, enriq:true, gosto:['pequeno','predador','reptil']},
+  gelo_bloco:  {nome:'Bloco de gelo',      custo:200, planta:false, biomas:[], beleza:2, copa:false, bloqueia:true, enriq:true, gosto:['nadador','felino','gigante','predador'], stage:4},
   estatua:     {nome:'Estátua de animal',  custo:900, planta:false, biomas:[], beleza:12, copa:false, bloqueia:true, foraRecinto:true},
   fonte:       {nome:'Chafariz',           custo:1500,planta:false, biomas:[], beleza:16, copa:false, bloqueia:true, foraRecinto:true, stage:2},
   /* v2.0: postes e placas ficam na BORDA do caminho (naBorda) e não bloqueiam a passagem */
@@ -261,42 +275,130 @@ FP.DECOS = {
   holofote:    {nome:'Holofote do recinto',custo:220, planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, luz:true, alcance:5, soRecinto:true, stage:2},
   placa:       {nome:'Placa educativa',    custo:150, planta:false, biomas:[], beleza:2, copa:false, bloqueia:false, foraRecinto:true, educa:true, naBorda:true},
   /* v7.1: BRINQUEDOS para os animais (dentro dos recintos). gosto: grupos de espécies que adoram o brinquedo */
-  bola:          {nome:'Bola de enriquecimento', custo:80,  planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['quad','elefante','primata','foca']},
+  bola:          {nome:'Bola de enriquecimento', custo:80,  planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['todos']},
   caixa_petiscos:{nome:'Caixa de petiscos',      custo:90,  planta:false, biomas:[], beleza:0, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['todos']},
-  pneu:          {nome:'Pneu suspenso',          custo:150, planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['primata','predador']},
-  arranhador:    {nome:'Tronco arranhador',      custo:140, planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['predador']},
-  escova:        {nome:'Escova de coçar',        custo:180, planta:false, biomas:[], beleza:0, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['herbivoro','elefante']},
-  quebra_cabeca: {nome:'Comedouro quebra-cabeça',custo:220, planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['primata','predador','elefante','grande']},
-  rede_cordas:   {nome:'Rede de cordas',         custo:280, planta:false, biomas:[], beleza:2, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['primata','escalador']},
+  pneu:          {nome:'Pneu suspenso',          custo:150, planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['primata']},
+  arranhador:    {nome:'Tronco arranhador',      custo:140, planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['felino']},
+  escova:        {nome:'Escova de coçar',        custo:180, planta:false, biomas:[], beleza:0, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['herbivoro']},
+  quebra_cabeca: {nome:'Comedouro quebra-cabeça',custo:220, planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['primata']},
+  rede_cordas:   {nome:'Rede de cordas',         custo:280, planta:false, biomas:[], beleza:2, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['primata']},
   poleiro:       {nome:'Poleiro com balanço',    custo:120, planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['ave']},
   boia:          {nome:'Boia flutuante',         custo:110, planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, naAgua:true, gosto:['nadador']},
   /* v2.3: novos brinquedos */
   tunel:         {nome:'Túnel de troncos',       custo:130, planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['pequeno']},
-  bola_gigante:  {nome:'Bola gigante',           custo:160, planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['elefante','grande']},
-  picole_frutas: {nome:'Picolé de frutas',       custo:100, planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['primata','polar']},
+  bola_gigante:  {nome:'Bola gigante',           custo:160, planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['gigante']},
+  picole_frutas: {nome:'Picolé de frutas',       custo:100, planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['primata']},
   saco_aroma:    {nome:'Saco de aromas',         custo:120, planta:false, biomas:[], beleza:0, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['felino']},
   escorregador:  {nome:'Escorregador aquático',  custo:300, planta:false, biomas:[], beleza:2, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['nadador'], stage:2},
   espelho:       {nome:'Espelho para aves',      custo:90,  planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['ave']},
-  monte_folhas:  {nome:'Monte de folhas e sementes', custo:60, planta:false, biomas:[], beleza:0, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['herbivoro','pequeno']},
-  orbe_magico:   {nome:'Orbe mágico',            custo:800, planta:false, biomas:[], beleza:4, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['fantastico'], stage:5}
+  monte_folhas:  {nome:'Monte de folhas e sementes', custo:60, planta:false, biomas:[], beleza:0, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['herbivoro']},
+  orbe_magico:   {nome:'Orbe mágico',            custo:800, planta:false, biomas:[], beleza:4, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['fantastico'], stage:5},
+  /* v2.6: BRINQUEDOS equilibrados — cada grupo de animais tem 4 brinquedos próprios (+2 para todos) */
+  banho_aves:    {nome:'Banheira para aves',      custo:110, planta:false, biomas:[], beleza:2, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['ave']},
+  argolas_aves:  {nome:'Argolas com sininhos',    custo:95,  planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['ave']},
+  caixa_esconde: {nome:'Caixa-esconderijo',       custo:120, planta:false, biomas:[], beleza:0, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['felino']},
+  plataforma:    {nome:'Plataforma de vigia',     custo:240, planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['felino']},
+  osso_couro:    {nome:'Osso de couro',           custo:70,  planta:false, biomas:[], beleza:0, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['predador']},
+  trilha_cheiro: {nome:'Trilha de cheiros',       custo:90,  planta:false, biomas:[], beleza:0, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['predador']},
+  cabo_guerra:   {nome:'Cabo de guerra',          custo:130, planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['predador']},
+  toca_cavar:    {nome:'Toca para escavar',       custo:150, planta:false, biomas:[], beleza:0, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['predador']},
+  bloco_sal:     {nome:'Bloco de sal mineral',    custo:80,  planta:false, biomas:[], beleza:0, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['herbivoro']},
+  feno_suspenso: {nome:'Rede de feno suspensa',   custo:140, planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['herbivoro']},
+  tronco_empurrar:{nome:'Tronco para empurrar',   custo:170, planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['gigante']},
+  chuveiro:      {nome:'Chuveiro de água',        custo:260, planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['gigante']},
+  poca_lama:     {nome:'Poça de lama',            custo:120, planta:false, biomas:[], beleza:0, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['gigante']},
+  caixa_areia:   {nome:'Caixa de areia',          custo:80,  planta:false, biomas:[], beleza:0, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['pequeno']},
+  labirinto:     {nome:'Labirinto de tubos',      custo:150, planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['pequeno']},
+  ninho_feno:    {nome:'Ninho de feno',           custo:60,  planta:false, biomas:[], beleza:0, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['pequeno']},
+  pedra_quente:  {nome:'Pedra aquecida',          custo:160, planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['reptil']},
+  tronco_oco:    {nome:'Tronco oco',              custo:110, planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['reptil']},
+  lampada_calor: {nome:'Lâmpada de aquecimento',  custo:190, planta:false, biomas:[], beleza:0, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['reptil']},
+  pilha_galhos:  {nome:'Pilha de galhos',         custo:60,  planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['reptil']},
+  peixe_gelo:    {nome:'Picolé de peixe',         custo:100, planta:false, biomas:[], beleza:0, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['nadador']},
+  bolhas:        {nome:'Gerador de bolhas',       custo:220, planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, naAgua:true, gosto:['nadador'], stage:2},
+  pedra_runica:  {nome:'Pedra rúnica',            custo:700, planta:false, biomas:[], beleza:4, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['fantastico'], stage:5},
+  fonte_estelar: {nome:'Fonte estelar',           custo:900, planta:false, biomas:[], beleza:5, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['fantastico'], stage:5},
+  ninho_dourado: {nome:'Ninho dourado',           custo:750, planta:false, biomas:[], beleza:4, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['fantastico'], stage:5},
+  /* v2.6: ENRIQUECIMENTO — cada grupo de animais aproveita 2 itens (gosto) */
+  poleiro_alto:  {nome:'Poleiro alto de galhos',  custo:320, planta:false, biomas:[], beleza:2, copa:false, bloqueia:true, enriq:true, gosto:['ave','primata'], desc:'Galhos altos para empoleirar e escalar.'},
+  banho_poeira:  {nome:'Banho de areia',          custo:180, planta:false, biomas:[], beleza:0, copa:false, bloqueia:false, enriq:true, gosto:['ave','herbivoro','gigante'], desc:'Rolar na areia limpa os pelos e as penas e espanta parasitas.'},
+  pedras_sol:    {nome:'Rochas para tomar sol',   custo:260, planta:false, biomas:[], beleza:2, copa:false, bloqueia:true, enriq:true, gosto:['reptil','fantastico'], desc:'Pedras lisas que guardam o calor do sol.'},
+  cachoeira:     {nome:'Pequena cascata',         custo:650, planta:false, biomas:[], beleza:6, copa:false, bloqueia:true, enriq:true, gosto:['nadador','herbivoro'], stage:2, desc:'Água corrente para brincar e se refrescar.'},
+  /* v2.6: VEGETAÇÃO — 10 plantas por bioma */
+  marula:        {nome:'Marula',                  custo:150, planta:true, biomas:['savana'], beleza:5, copa:true, bloqueia:true, forma:{t:'arvore', c1:'#4f7a2a', c2:'#9bbf52', tr:'#6a5038', h:1.15, fl:'#e8d44a'}},
+  euforbia:      {nome:'Eufórbia-candelabro',     custo:90,  planta:true, biomas:['savana','deserto'], beleza:3, copa:false, bloqueia:true, forma:{t:'candelabro', c1:'#3f7a3a', c2:'#7ab85a'}},
+  aloe:          {nome:'Babosa (aloe)',           custo:45,  planta:true, biomas:['savana','deserto'], beleza:2, copa:false, bloqueia:false, forma:{t:'suculenta', c1:'#4f8a5a', c2:'#9cc89a', fl:'#e8774b', h:.7}},
+  capim_dourado: {nome:'Capim-dourado',           custo:25,  planta:true, biomas:['savana','brasil'], beleza:2, copa:false, bloqueia:false, forma:{t:'capim', c1:'#a88a2a', c2:'#f2c84a', fl:'#ffd75a'}},
+  flamboyant:    {nome:'Flamboyant',              custo:180, planta:true, biomas:['savana'], beleza:7, copa:true, bloqueia:true, forma:{t:'arvore', c1:'#b8341a', c2:'#ff7a3a', tr:'#5a4030', h:1.05, flat:true}},
+  papiro:        {nome:'Papiro',                  custo:40,  planta:true, biomas:['savana','pantanal'], beleza:2, copa:false, bloqueia:false, forma:{t:'junco', c1:'#3f7a2a', c2:'#a6d260', fl:'#c8e070'}},
+  pequi:         {nome:'Pequizeiro',              custo:150, planta:true, biomas:['brasil'], beleza:5, copa:true, bloqueia:true, desc:'Árvore típica do cerrado.', forma:{t:'arvore', c1:'#3f6a2a', c2:'#7aa44a', tr:'#6a4a2c', h:1.0, fl:'#e8d44a'}},
+  buriti:        {nome:'Buriti',                  custo:150, planta:true, biomas:['brasil','pantanal'], beleza:5, copa:true, bloqueia:true, forma:{t:'palma', c1:'#2f6a2a', c2:'#7ab84a', tr:'#6a5032', fl:'#8a3a1a'}},
+  orquidea:      {nome:'Orquídeas',               custo:70,  planta:true, biomas:['brasil','asia'], beleza:4, copa:false, bloqueia:false, forma:{t:'flor', c1:'#3d8a3f', c2:'#6ab85a', fl:'#d86ad8', fl2:'#ffffff'}},
+  vitoria_regia: {nome:'Vitória-régia',           custo:70,  planta:true, biomas:['pantanal'], beleza:5, copa:false, bloqueia:false, naAgua:true, stage:2, forma:{t:'aquatica', c1:'#3f8a3a', c2:'#6ab85a', fl:'#f4c8e0', big:true}},
+  taboa:         {nome:'Taboa',                   custo:35,  planta:true, biomas:['pantanal'], beleza:2, copa:false, bloqueia:false, stage:2, forma:{t:'junco', c1:'#4a7a2a', c2:'#9cc05a', fl:'#6a4020', taboa:true}},
+  lotus:         {nome:'Flor de lótus',           custo:80,  planta:true, biomas:['pantanal','asia'], beleza:5, copa:false, bloqueia:false, naAgua:true, stage:2, forma:{t:'aquatica', c1:'#4a9a4a', c2:'#7ac86a', fl:'#ff9ac8'}},
+  agave:         {nome:'Agave',                   custo:60,  planta:true, biomas:['deserto'], beleza:3, copa:false, bloqueia:true, stage:2, forma:{t:'suculenta', c1:'#5a8a7a', c2:'#a8c8b8', h:1.1}},
+  tamareira:     {nome:'Tamareira',               custo:140, planta:true, biomas:['deserto'], beleza:4, copa:true, bloqueia:true, stage:2, forma:{t:'palma', c1:'#4a7a3a', c2:'#9ab85a', tr:'#8a6a42', fl:'#a0522d'}},
+  rosa_deserto:  {nome:'Rosa-do-deserto',         custo:70,  planta:true, biomas:['deserto'], beleza:4, copa:false, bloqueia:false, stage:2, forma:{t:'flor', c1:'#6a8a4a', c2:'#9ab86a', fl:'#f06a9a', fl2:'#ffd0e0'}},
+  capim_deserto: {nome:'Capim-do-deserto',        custo:20,  planta:true, biomas:['deserto'], beleza:1, copa:false, bloqueia:false, stage:2, forma:{t:'capim', c1:'#a8905a', c2:'#e8d498'}},
+  cerejeira:     {nome:'Cerejeira (sakura)',      custo:180, planta:true, biomas:['asia'], beleza:7, copa:true, bloqueia:true, stage:3, forma:{t:'arvore', c1:'#e07ab0', c2:'#ffd6ea', tr:'#5a3a2a', h:1.05}},
+  bordo:         {nome:'Bordo-japonês',           custo:160, planta:true, biomas:['asia'], beleza:6, copa:true, bloqueia:true, stage:3, desc:'Árvore de clima temperado, folhas vermelhas.', forma:{t:'arvore', c1:'#9a2418', c2:'#ff6a3a', tr:'#4a3020', h:.95}},
+  bonsai:        {nome:'Pinheiro-japonês',        custo:130, planta:true, biomas:['asia'], beleza:5, copa:true, bloqueia:true, stage:3, forma:{t:'pinhojp', c1:'#1f4a2a', c2:'#4a8050', tr:'#5a4030'}},
+  azaleia:       {nome:'Azaleia',                 custo:55,  planta:true, biomas:['asia'], beleza:4, copa:false, bloqueia:false, stage:3, forma:{t:'arbusto', c1:'#2f6a2a', c2:'#4f8a3a', fl:'#ff5a8a'}},
+  betula:        {nome:'Bétula',                  custo:130, planta:true, biomas:['polar'], beleza:4, copa:true, bloqueia:true, stage:4, desc:'Árvore de clima frio e temperado, tronco branco.', forma:{t:'arvore', c1:'#5a8a3a', c2:'#b8d060', tr:'#e8e4dc', h:1.25, slim:true}},
+  abeto:         {nome:'Abeto',                   custo:120, planta:true, biomas:['polar'], beleza:4, copa:true, bloqueia:true, stage:4, forma:{t:'conifera', c1:'#163a2c', c2:'#2f6a4a', h:1.2, neve:true}},
+  salgueiro_artico:{nome:'Salgueiro-ártico',      custo:40,  planta:true, biomas:['polar'], beleza:2, copa:false, bloqueia:false, stage:4, forma:{t:'arbusto', c1:'#6a7a4a', c2:'#b0b87a', fl:'#f4f0e0'}},
+  musgo:         {nome:'Musgo e líquen',          custo:20,  planta:true, biomas:['polar'], beleza:1, copa:false, bloqueia:false, stage:4, forma:{t:'musgo', c1:'#6a7a4a', c2:'#c8d0a0'}},
+  urze:          {nome:'Urze',                    custo:35,  planta:true, biomas:['polar'], beleza:3, copa:false, bloqueia:false, stage:4, forma:{t:'flor', c1:'#4a5a3a', c2:'#6a7a4a', fl:'#b06ac8', fl2:'#d8a0e8'}},
+  mirtilo:       {nome:'Arbusto de mirtilo',      custo:45,  planta:true, biomas:['polar'], beleza:2, copa:false, bloqueia:false, stage:4, forma:{t:'arbusto', c1:'#2f4a32', c2:'#4a6a48', fl:'#3a4aa8'}},
+  flores_tundra: {nome:'Flores da tundra',        custo:35,  planta:true, biomas:['polar'], beleza:3, copa:false, bloqueia:false, stage:4, forma:{t:'flor', c1:'#5a7a3a', c2:'#7a9a4a', fl:'#f4e04a', fl2:'#ffffff'}},
+  pinheiro_anao: {nome:'Pinheiro-anão',           custo:70,  planta:true, biomas:['polar'], beleza:2, copa:false, bloqueia:true, stage:4, forma:{t:'conifera', c1:'#1e4a33', c2:'#3a7a52', h:.6, neve:true}},
+  rocha_liquen:  {nome:'Rocha com líquen',        custo:50,  planta:true, biomas:['polar'], beleza:2, copa:false, bloqueia:true, stage:4, forma:{t:'rocha', c1:'#8a8a86', c2:'#c8c44a'}},
+  cogumelo_gigante:{nome:'Cogumelo gigante',      custo:300, planta:true, biomas:['fantastico'], beleza:7, copa:false, bloqueia:true, stage:5, forma:{t:'cogumelo', c1:'#c83a6a', c2:'#ff9ac0', tr:'#f4ead8', fl:'#ffffff'}},
+  flor_lunar:    {nome:'Flor lunar',              custo:200, planta:true, biomas:['fantastico'], beleza:6, copa:false, bloqueia:false, stage:5, forma:{t:'flor', c1:'#2a3a7a', c2:'#4a5aa8', fl:'#c8e8ff', fl2:'#ffffff', glow:true}},
+  salgueiro_luz: {nome:'Salgueiro de luz',        custo:550, planta:true, biomas:['fantastico'], beleza:9, copa:true, bloqueia:true, stage:5, forma:{t:'arvore', c1:'#1f6a8a', c2:'#8af0ff', tr:'#3a3a5a', h:1.2, glow:true, chorao:true}},
+  arbusto_ametista:{nome:'Arbusto de ametista',   custo:250, planta:true, biomas:['fantastico'], beleza:6, copa:false, bloqueia:false, stage:5, forma:{t:'arbusto', c1:'#5a2aa8', c2:'#c8a0ff', fl:'#ffffff', glow:true}},
+  lirio_espiritual:{nome:'Lírio espiritual',      custo:220, planta:true, biomas:['fantastico'], beleza:6, copa:false, bloqueia:false, stage:5, forma:{t:'flor', c1:'#1f5a5a', c2:'#3a8a8a', fl:'#a0fff0', fl2:'#ffffff', glow:true}},
+  arvore_prata:  {nome:'Árvore prateada',         custo:500, planta:true, biomas:['fantastico'], beleza:9, copa:true, bloqueia:true, stage:5, forma:{t:'arvore', c1:'#9aa2be', c2:'#f0f4ff', tr:'#6a6a7a', h:1.15}},
+  videira_arcana:{nome:'Videira arcana',          custo:180, planta:true, biomas:['fantastico'], beleza:5, copa:false, bloqueia:false, stage:5, forma:{t:'arbusto', c1:'#3a2a6a', c2:'#8a5ad8', fl:'#ffe08a', glow:true}},
+  samambaia_estelar:{nome:'Samambaia estelar',    custo:160, planta:true, biomas:['fantastico'], beleza:5, copa:false, bloqueia:false, stage:5, forma:{t:'samambaia', c1:'#2a3a7a', c2:'#7a9aff', fl:'#ffffff', glow:true}}
 };
 const FELINOS = ['leao','onca','tigre','guepardo','caracal','leopardo_neves'];
-/* Grupos de gosto de uma espécie (para os brinquedos) */
-FP.toyTags = function(spId){
-  const sp = FP.SPECIES[spId], v = sp.vis, t = new Set(['todos', v.tipo]);
-  if (sp.pred) t.add('predador'); else t.add('herbivoro');
-  if (sp.nada) t.add('nadador');
-  if (sp.voa || v.tipo === 'ave') t.add('ave');
-  if (v.L >= 30) t.add('grande');
-  if (sp.enriq === 'escalada') t.add('escalador');
-  if (v.tipo === 'pinguim') t.add('nadador');
-  if (v.L < 16 && v.tipo !== 'ave' && !sp.voa) t.add('pequeno');
-  if (FELINOS.includes(spId)) t.add('felino');
-  if (sp.bioma === 'polar') t.add('polar');
-  if (sp.bioma === 'fantastico') t.add('fantastico');
-  return t;
+/* v2.6: GRUPOS de animais. Cada espécie pertence a um grupo e cada grupo tem a mesma quantidade
+   de brinquedos (4 próprios + 2 para todos) e de itens de enriquecimento (2). */
+FP.TOY_GROUPS = {
+  primata:   {nome:'Primatas',               icone:'🐒'},
+  ave:       {nome:'Aves',                   icone:'🦜'},
+  felino:    {nome:'Felinos',                icone:'🐆'},
+  predador:  {nome:'Outros predadores',      icone:'🐺'},
+  herbivoro: {nome:'Herbívoros',             icone:'🦓'},
+  gigante:   {nome:'Gigantes',               icone:'🐘'},
+  pequeno:   {nome:'Mamíferos pequenos',     icone:'🦦'},
+  reptil:    {nome:'Répteis',                icone:'🐊'},
+  nadador:   {nome:'Nadadores',              icone:'🐧'},
+  fantastico:{nome:'Criaturas fantásticas',  icone:'🦄'}
 };
-FP.toyLiked = (toyType, spId) => { const d = FP.DECOS[toyType]; if (!d || !d.brinquedo) return false; const t = FP.toyTags(spId); return d.gosto.some(g => t.has(g)); };
+FP.SPECIES_GROUP = {
+  zebra:'herbivoro', girafa:'herbivoro', impala:'herbivoro', gnu:'herbivoro', facocero:'herbivoro', anta:'herbivoro', veado_campeiro:'herbivoro', cervo_pantanal:'herbivoro', camelo:'herbivoro', orix:'herbivoro', rena:'herbivoro',
+  avestruz:'ave', tucano:'ave', arara:'ave', ema:'ave', harpia:'ave', tuiuiu:'ave', arara_azul:'ave', flamingo:'ave', pavao:'ave', coruja_neves:'ave',
+  leao:'felino', onca:'felino', tigre:'felino', guepardo:'felino', caracal:'felino', leopardo_neves:'felino',
+  hiena:'predador', lobo_guara:'predador', feneco:'predador', urso_polar:'predador', raposa_artica:'predador', lobo_artico:'predador',
+  elefante:'gigante', elefante_asiatico:'gigante', rinoceronte:'gigante', hipopotamo:'gigante', panda:'gigante',
+  suricato:'pequeno', tamandua:'pequeno', quati:'pequeno', panda_vermelho:'pequeno',
+  babuino:'primata', mico_leao:'primata', preguica:'primata', gibao:'primata', orangotango:'primata', macaco_japones:'primata',
+  jacare:'reptil', sucuri:'reptil', tartaruga:'reptil', monitor:'reptil', komodo:'reptil',
+  capivara:'nadador', ariranha:'nadador', pinguim:'nadador', foca:'nadador', morsa:'nadador',
+  unicornio:'fantastico', grifo:'fantastico', dragao:'fantastico', fenix:'fantastico', pegaso:'fantastico', kirin:'fantastico', basilisco:'fantastico'
+};
+FP.speciesGroup = spId => FP.SPECIES_GROUP[spId] || (FP.SPECIES[spId] && FP.SPECIES[spId].pred ? 'predador' : 'herbivoro');
+FP.toyTags = spId => new Set(['todos', FP.speciesGroup(spId)]);
+/* brinquedos e itens de enriquecimento com "gosto" contam como diversão para o grupo */
+FP.toyLiked = (toyType, spId) => { const d = FP.DECOS[toyType]; if (!d || !d.gosto || !(d.brinquedo || d.enriq)) return false; const t = FP.toyTags(spId); return d.gosto.some(g => t.has(g)); };
+/* v2.6: vegetação equilibrada — cada espécie aprecia todas as plantas do seu bioma (10 por bioma) */
+Object.keys(FP.SPECIES).forEach(k => { const sp = FP.SPECIES[k]; sp.id = sp.id || k; sp.plantas = Object.keys(FP.DECOS).filter(p => FP.DECOS[p].planta && FP.DECOS[p].biomas.includes(sp.bioma)); });
+/* v2.6: recintos fechados (viveiros telados) para aves que voam e primatas */
+FP.CAGE_SPECIES = new Set(Object.keys(FP.SPECIES).filter(k => { const v = FP.SPECIES[k].vis; return v.tipo === 'primata' || (v.tipo === 'ave' && !['avestruz', 'ema'].includes(k)); }));
+FP.needsCage = spId => FP.CAGE_SPECIES.has(spId);
 
 /* ---------------- Instalações ----------------
  tipo: 'visitante' | 'operacional'   w,h: tamanho   manut: custo diário
