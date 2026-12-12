@@ -1,6 +1,6 @@
 /* =========================================================
    FAUNÓPOLIS — models3d.js  (v7.1)
-   Gerador procedural de modelos 3D SUAVES (não low-poly):
+   Gerador procedural de modelos 3D (v2.7: ultra low-poly, flat shading):
    - Animais esculpidos por campos de distância (SDF) com
      união suave, malha extraída por "Surface Nets", normais
      pelo gradiente do campo e pelagem procedural (listras,
@@ -122,11 +122,12 @@ function weld(geo){
 }
 /* v7.2: nas qualidades baixas (celular), as formas básicas usam menos segmentos */
 const LOW = () => FP.R3 && FP.R3.modelDetail && FP.R3.modelDetail() <= .6;
-const segs = (n, min) => LOW() ? Math.max(min || 5, Math.round(n * .6)) : n;
+/* v2.7: ULTRA LOW-POLY — todas as primitivas com no máximo 8 segmentos (6 nas qualidades baixas) */
+const segs = (n, min) => LOW() ? Math.max(Math.min(min || 4, 5), Math.min(6, Math.round(n * .5))) : Math.max(Math.min(min || 5, 6), Math.min(8, Math.round(n * .6)));
 const S = M3.S = {
-  sphere: (ws, hs) => { ws = segs(ws || 16, 6); hs = segs(hs || 12, 4); return cached('sph' + ws + '_' + hs, () => new THREE.SphereGeometry(1, ws, hs)); },
+  sphere: (ws, hs) => { ws = segs(ws || 16, 6); hs = Math.min(6, segs(hs || 12, 4)); return cached('sph' + ws + '_' + hs, () => new THREE.SphereGeometry(1, ws, hs)); },
   /* bolha orgânica (copas, pedras, arbustos) */
-  blob: (detail, amp, seed, freq, flat) => (detail = LOW() ? Math.max(1, detail - 1) : detail, cached(`blob${detail}_${amp}_${seed}_${freq}_${flat}`, () => {
+  blob: (detail, amp, seed, freq, flat) => (detail = Math.min(1, detail), /* v2.7: icosaedro nível 1 (80 faces) */ cached(`blob${detail}_${amp}_${seed}_${freq}_${flat}`, () => {
     const g = weld(new THREE.IcosahedronGeometry(1, detail));
     const P = g.attributes.position;
     for (let k = 0; k < P.count; k++){
@@ -141,11 +142,11 @@ const S = M3.S = {
   })),
   cyl: (rt, rb, h, seg, open) => (seg = segs(seg || 10, 5), cached(`cyl${rt}_${rb}_${h}_${seg}_${open}`, () => { const g = new THREE.CylinderGeometry(rt, rb, h, seg || 10, 1, !!open); g.translate(0, h / 2, 0); return g; })),
   cone: (r, h, seg) => (seg = segs(seg || 10, 4), cached(`cone${r}_${h}_${seg}`, () => { const g = new THREE.ConeGeometry(r, h, seg); g.translate(0, h / 2, 0); return g; })),
-  torus: (R, r, rs, ts) => cached(`tor${R}_${r}_${rs}_${ts}`, () => new THREE.TorusGeometry(R, r, rs || 10, ts || 24)),
+  torus: (R, r, rs, ts) => (rs = Math.min(6, rs || 10), ts = Math.min(12, ts || 24), cached(`tor${R}_${r}_${rs}_${ts}`, () => new THREE.TorusGeometry(R, r, rs, ts))),
   lathe: (key, prof, seg) => cached('lathe' + key, () => { const g = new THREE.LatheGeometry(prof.map(([r, y]) => new THREE.Vector2(Math.max(0, r), y)), segs(seg || 16, 6)); g.computeVertexNormals(); return g; }),
   /* caixa com cantos arredondados */
   rbox: (w, h, d, r, seg) => cached(`rbox${w}_${h}_${d}_${r}_${seg}`, () => {
-    seg = seg || 3;
+    seg = 1; // v2.7: cantos chanfrados com 1 segmento (antes até 3 → ~9× mais triângulos)
     const g = new THREE.BoxGeometry(w, h, d, seg * 2, seg * 2, seg * 2);
     const P = g.attributes.position, hw = w / 2 - r, hh = h / 2 - r, hd = d / 2 - r;
     const v = new THREE.Vector3(), c = new THREE.Vector3();
@@ -695,6 +696,153 @@ M3.decoGeo = function(type, variant){
       rock(mb, 0, 0, -.25, .55, 3, '#8a877d'); rock(mb, -.3, 0, -.1, .3, 8, '#8a877d');
       mb.add(S.rbox(.24, .55, .04, .02, 1), {y: .05, z: .05}, '#d8f0ff', true);
       mb.add(S.cyl(.4, .42, .02, 14), {y: .01, z: .25}, '#3a8fc6');
+      break;
+    /* ---------------- v2.7: DECORAÇÃO DO PARQUE (low-poly) ---------------- */
+    case 'topiaria': mb.add(S.cyl(.12, .14, .16, 6), {}, '#8a4a26'); mb.add(S.cyl(.03, .04, .3, 5), {y: .14}, '#5a3a1f'); mb.add(S.blob(1, .06, 2, 2), {y: .62, s: .3}, (x, y, z, nx, ny) => lerpC('#1f5a24', '#4fa04a', ny * .5 + .5)); break;
+    case 'topiaria_animal': {
+      const gr = (x, y, z, nx, ny) => lerpC('#1f5a24', '#4fa04a', ny * .5 + .5);
+      mb.add(S.blob(1, .05, 3, 2), {y: .55, sx: .36, sy: .3, sz: .26}, gr);
+      mb.add(S.blob(1, .05, 4, 2), {x: .34, y: .72, s: .19}, gr);
+      [[-.18, -.12], [-.18, .12], [.16, -.12], [.16, .12]].forEach(([x, z]) => mb.add(S.cyl(.06, .07, .35, 6), {x, z}, gr));
+      mb.add(S.tube('trompa', [[.45, .72, 0], [.55, .55, 0], [.55, .3, 0]], .045, 5), {}, gr);
+      [-1, 1].forEach(s => mb.add(S.blob(1, .04, 6, 2), {x: .3, y: .74, z: s * .17, sx: .03, sy: .15, sz: .12}, gr));
+      break; }
+    case 'palmeira_imperial': {
+      mb.add(S.cyl(.07, .1, 2.3, 6), {}, (x, y) => lerpC('#9a8a6a', '#d2c4a2', (Math.sin(y * 28) * .5 + .5) * .5));
+      mb.add(S.cyl(.09, .08, .35, 6), {y: 2.1}, '#5a8a3a');
+      for (let i = 0; i < 8; i++){ const a = i / 8 * Math.PI * 2; mb.add(S.cone(.08, 1.0, 4), {x: Math.cos(a) * .42, y: 2.35, z: Math.sin(a) * .42, rz: -Math.cos(a) * 1.9, rx: Math.sin(a) * 1.9, sx: 1, sz: .25}, i % 2 ? '#3c9a44' : '#2c7c34'); }
+      break; }
+    case 'jacaranda': case 'arvore_outono': {
+      const c = type === 'jacaranda' ? ['#5a3e98', '#a98ae8'] : ['#a8421e', '#f2a33d'];
+      trunk(mb, 'orn' + type, [[0, 0, 0], [.05, .7, .02], [.02, 1.1, -.03]], [.1, .07, .05], '#5a3a22', '#7a5636');
+      foliage(mb, 0, 1.45, 0, .62, c[0], c[1], sd, {detail: 1});
+      foliage(mb, .32, 1.2, .1, .34, c[0], c[1], sd + 1, {detail: 1});
+      foliage(mb, -.28, 1.25, -.12, .32, c[0], c[1], sd + 2, {detail: 1});
+      break; }
+    case 'cerca_viva': mb.add(S.rbox(1, .55, .32, .06, 1), {}, (x, y, z, nx, ny) => lerpC('#245a28', '#4c9a48', ny * .4 + .4 + fbm(x * 9, y * 9, z * 9) * .3)); break;
+    case 'sebe_florida': {
+      mb.add(S.rbox(1, .5, .36, .07, 1), {}, (x, y, z, nx, ny) => lerpC('#2a6030', '#4c9048', ny * .4 + .4));
+      for (let i = 0; i < 9; i++) mb.add(S.sphere(5, 4), {x: (R() - .5) * .85, y: .44 + R() * .1, z: (R() - .5) * .28, s: .07}, ['#7fa8e8', '#b48bdc', '#f49ac1'][i % 3]);
+      break; }
+    case 'cerca_madeira':
+      [-.45, -.15, .15, .45].forEach(x => mb.add(S.rbox(.07, .55, .07, .01, 1), {x}, '#6a4a2c'));
+      [.18, .4].forEach(y => mb.add(S.rbox(1, .07, .04, .01, 1), {y}, '#9a6c42'));
+      break;
+    case 'gradil':
+      mb.add(S.rbox(1, .04, .04, .01, 1), {y: .62}, '#2b3238'); mb.add(S.rbox(1, .04, .04, .01, 1), {y: .1}, '#2b3238');
+      for (let x = -.45; x <= .46; x += .1) mb.add(S.cyl(.012, .012, .68, 4), {x}, '#2b3238');
+      [-.5, .5].forEach(x => { mb.add(S.rbox(.09, .78, .09, .01, 1), {x}, '#1e2428'); mb.add(S.sphere(5, 4), {x, y: .82, s: .05}, '#c9a24a'); });
+      break;
+    case 'cerca_bambu':
+      for (let x = -.46; x <= .47; x += .085) mb.add(S.cyl(.035, .035, .55 + (Math.round(x * 100) % 3) * .03, 5), {x}, (wx, wy) => lerpC('#9aa340', '#c9cf6a', (Math.sin(wy * 30) * .5 + .5) * .6));
+      [.15, .38].forEach(y => mb.add(S.rbox(1, .03, .03, .01, 1), {y, z: .05}, '#6a5a2a'));
+      break;
+    case 'banco_jardim':
+      [-.4, .4].forEach(x => { mb.add(S.rbox(.06, .42, .4, .01, 1), {x}, '#2b3238'); });
+      for (let k = 0; k < 4; k++) mb.add(S.rbox(.86, .035, .08, .01, 1), {y: .24, z: -.15 + k * .1}, '#a7744a');
+      for (let k = 0; k < 3; k++) mb.add(S.rbox(.86, .07, .03, .01, 1), {y: .34 + k * .1, z: -.2, rx: -.15}, '#a7744a');
+      break;
+    case 'lixeira_reciclagem':
+      [['#2E8FB8', -.28], ['#F2B33D', 0], ['#E8574B', .28]].forEach(([c, x]) => { mb.add(S.cyl(.11, .1, .45, 6), {x}, c); mb.add(S.cyl(.12, .12, .04, 6), {x, y: .45}, '#1E2A2F'); });
+      break;
+    case 'vaso_flores':
+      mb.add(S.cyl(.2, .14, .3, 6), {}, '#c06a3a'); mb.add(S.cyl(.18, .18, .02, 6), {y: .29}, '#4a3220');
+      for (let i = 0; i < 7; i++) mb.add(S.sphere(5, 4), {x: (R() - .5) * .25, y: .36 + R() * .1, z: (R() - .5) * .25, s: .06}, ['#e8574b', '#f2b33d', '#f49ac1', '#ffffff'][i % 4]);
+      mb.add(S.blob(1, .1, 3, 2), {y: .32, sx: .17, sy: .06, sz: .17}, '#4a7a34');
+      break;
+    case 'canteiro_tulipas': case 'canteiro_girassol': case 'canteiro_lavanda': {
+      mb.add(S.rbox(.86, .12, .7, .03, 1), {}, '#8a6a4a'); mb.add(S.rbox(.78, .02, .62, .01, 1), {y: .11}, '#4a3220');
+      const cfg = {canteiro_tulipas: [['#e8374b', '#f2b33d', '#f49ac1', '#ffffff'], .22, .05], canteiro_girassol: [['#f2c41a'], .42, .08], canteiro_lavanda: [['#8a6ad0', '#a98ae8'], .26, .035]}[type];
+      for (let z = -.24; z <= .25; z += .12) for (let x = -.32; x <= .33; x += .11){ mb.add(S.cyl(.008, .01, cfg[1], 3), {x, y: .12, z}, '#3a7a2a'); mb.add(S.sphere(5, 3), {x, y: .12 + cfg[1], z, s: cfg[2]}, cfg[0][Math.abs(Math.round(x * 50 + z * 30)) % cfg[0].length]); }
+      break; }
+    case 'roseiral':
+      foliage(mb, 0, .3, 0, .38, '#1f5a24', '#3f8a3a', sd, {detail: 1});
+      for (let i = 0; i < 12; i++){ const a = R() * 6.28, h = .2 + R() * .35; mb.add(S.sphere(5, 4), {x: Math.cos(a) * .34, y: h, z: Math.sin(a) * .34, s: .055}, ['#d62840', '#e8574b', '#f49ac1', '#ffffff'][i % 4]); }
+      break;
+    case 'jardim_suculentas':
+      mb.add(S.rbox(.92, .1, .92, .03, 1), {}, '#a08a5a'); mb.add(S.rbox(.84, .02, .84, .01, 1), {y: .09}, '#d8c08a');
+      [[-.25, -.25, '#6aa86a'], [.22, -.2, '#8ac0a0'], [-.2, .22, '#7ab07a'], [.25, .25, '#b0c88a'], [0, 0, '#5a9a6a']].forEach(([x, z, c]) => { for (let k = 0; k < 5; k++) mb.add(S.cone(.035, .16, 4), {x: x + Math.cos(k * 1.26) * .05, y: .1, z: z + Math.sin(k * 1.26) * .05, rx: Math.sin(k * 1.26) * .5, rz: -Math.cos(k * 1.26) * .5}, c); });
+      rock(mb, .3, .1, -.02, .08, 3);
+      break;
+    case 'jardim_tropical':
+      mb.add(S.cyl(.46, .46, .08, 8), {}, '#3a2a1a');
+      for (let i = 0; i < 7; i++){ const a = i / 7 * 6.28; mb.add(S.cone(.09, .7, 4), {x: Math.cos(a) * .12, y: .08, z: Math.sin(a) * .12, rz: -Math.cos(a) * .8, rx: Math.sin(a) * .8, sz: .3}, i % 2 ? '#2f8a3a' : '#3fa04a'); }
+      for (let i = 0; i < 5; i++) mb.add(S.sphere(5, 4), {x: (R() - .5) * .7, y: .2 + R() * .2, z: (R() - .5) * .7, s: .06}, ['#e8374b', '#ff7a2a', '#f2b33d'][i % 3]);
+      break;
+    case 'jardim_zen':
+      mb.add(S.rbox(.96, .05, .96, .01, 1), {}, '#e8dfc8');
+      [[-.48, 0, .04, 1], [.48, 0, .04, 1], [0, -.48, 1, .04], [0, .48, 1, .04]].forEach(([x, z, w, d]) => mb.add(S.rbox(w, .08, d, .01, 1), {x, z}, '#8a1e1e'));
+      rock(mb, .15, .04, .1, .16, 4, '#8f8a80'); rock(mb, -.25, .04, -.2, .1, 7, '#9b988e');
+      break;
+    case 'laguinho':
+      for (let i = 0; i < 10; i++){ const a = i / 10 * 6.28; rock(mb, Math.cos(a) * .4, 0, Math.sin(a) * .38, .09, i, i % 2 ? '#9b988e' : '#b5b2a8'); }
+      mb.add(S.cyl(.38, .38, .04, 10), {y: .02}, '#2f7fb8');
+      [[-.12, .05, '#ff7a2a'], [.1, -.1, '#ffffff']].forEach(([x, z, c]) => mb.add(S.sphere(5, 3), {x, y: .05, z, sx: .07, sy: .02, sz: .03}, c));
+      mb.add(S.cyl(.08, .08, .01, 6), {x: .12, y: .065, z: .15}, '#3f9b45');
+      break;
+    case 'espelho_agua':
+      mb.add(S.rbox(.96, .14, .96, .02, 1), {}, '#cfc8b8'); mb.add(S.rbox(.8, .02, .8, .01, 1), {y: .13}, '#5ab0e0');
+      break;
+    case 'fonte_pedra':
+      mb.add(S.cyl(.42, .45, .22, 8), {}, '#a8a396'); mb.add(S.cyl(.36, .36, .02, 8), {y: .19}, '#4aa3d8');
+      mb.add(S.cyl(.06, .08, .5, 6), {y: .2}, '#cdc8bb'); mb.add(S.cyl(.16, .1, .06, 6), {y: .66}, '#cdc8bb'); mb.add(S.cone(.07, .15, 6), {y: .7}, '#bfe8ff');
+      break;
+    case 'arco_flores': {
+      [-.48, .48].forEach(x => mb.add(S.cyl(.03, .03, 1.2, 5), {x}, '#ffffff'));
+      const arc = []; for (let i = 0; i <= 8; i++){ const a = Math.PI * i / 8; arc.push([-Math.cos(a) * .48, 1.2 + Math.sin(a) * .3, 0]); }
+      mb.add(S.tube('arcoFl', arc, .03, 5), {}, '#ffffff');
+      arc.forEach((p, i) => { mb.add(S.sphere(5, 3), {x: p[0], y: p[1], z: .03, s: .07}, ['#f49ac1', '#e8574b', '#f2b33d', '#ffffff'][i % 4]); mb.add(S.sphere(5, 3), {x: p[0] * .98, y: p[1] - .02, z: -.03, s: .06}, '#3a7a34'); });
+      for (let k = 0; k < 6; k++) [-.48, .48].forEach(x => mb.add(S.sphere(5, 3), {x: x + (R() - .5) * .06, y: .2 + k * .18, z: (R() - .5) * .06, s: .06}, k % 2 ? '#3a7a34' : '#f49ac1'));
+      break; }
+    case 'portico':
+      [-.46, .46].forEach(x => mb.add(S.rbox(.12, 1.45, .12, .02, 1), {x}, '#6a4220'));
+      mb.add(S.rbox(1.12, .12, .16, .02, 1), {y: 1.45}, '#7a5230');
+      mb.add(S.rbox(.6, .24, .04, .02, 1), {y: 1.2, z: .07}, '#F2B33D');
+      mb.add(S.rbox(.4, .06, .01, .005, 1), {y: 1.22, z: .095}, '#1F6B4A');
+      break;
+    case 'pergolado':
+      [[-.45, -.45], [.45, -.45], [-.45, .45], [.45, .45]].forEach(([x, z]) => mb.add(S.rbox(.08, 1.3, .08, .01, 1), {x, z}, '#6a4220'));
+      for (let z = -.45; z <= .46; z += .15) mb.add(S.rbox(1.05, .05, .05, .01, 1), {y: 1.32, z}, '#8a5a2b');
+      [-.45, .45].forEach(x => mb.add(S.rbox(.06, .06, 1.05, .01, 1), {x, y: 1.28}, '#8a5a2b'));
+      for (let i = 0; i < 10; i++) mb.add(S.blob(1, .1, i, 2), {x: (R() - .5) * .9, y: 1.38, z: (R() - .5) * .9, sx: .16, sy: .06, sz: .16}, i % 3 ? '#3f8a3a' : '#b48bdc');
+      [-.45, .45].forEach(x => mb.add(S.blob(1, .15, 3, 2), {x, y: .6, z: .45, sx: .08, sy: .55, sz: .08}, '#3f8a3a'));
+      break;
+    case 'mastro_bandeira':
+      mb.add(S.cyl(.12, .14, .12, 6), {}, '#a8a396'); mb.add(S.cyl(.025, .03, 2.4, 5), {y: .1}, '#e8e8e8'); mb.add(S.sphere(5, 4), {y: 2.52, s: .05}, '#c9a24a');
+      mb.add(S.rbox(.7, .42, .02, .01, 1), {x: .37, y: 2.05}, (x, y) => Math.hypot(x - .37, y - 2.26) < .11 ? col('#F2B33D') : col('#1F6B4A'));
+      break;
+    case 'bandeirolas': {
+      [-.48, .48].forEach(x => mb.add(S.cyl(.025, .025, 1.6, 5), {x}, '#6a4a2c'));
+      const cs = ['#E8574B', '#F2B33D', '#2E8FB8', '#7BC86C', '#8A5CD1', '#f49ac1'];
+      for (let i = 0; i < 7; i++){ const x = -.39 + i * .13, y = 1.5 - Math.sin((i + .5) / 7 * Math.PI) * .18; mb.add(S.cone(.06, .14, 3), {x, y: y - .14, rz: Math.PI, sz: .2}, cs[i % cs.length]); }
+      mb.add(S.tube('band', [[-.48, 1.52, 0], [0, 1.34, 0], [.48, 1.52, 0]], .006, 3), {}, '#5a5a5a');
+      break; }
+    case 'relogio_praca':
+      mb.add(S.cyl(.14, .18, .15, 6), {}, '#2b3238'); mb.add(S.cyl(.05, .06, 1.9, 6), {y: .14}, '#2b3238');
+      mb.add(S.rbox(.36, .36, .36, .04, 1), {y: 1.95}, '#2b3238');
+      [[0, .185, 0], [0, -.185, Math.PI], [.185, 0, Math.PI / 2], [-.185, 0, -Math.PI / 2]].forEach(([x, z, ry]) => mb.add(S.cyl(.13, .13, .02, 8), {x, y: 2.13, z, rx: Math.PI / 2, ry}, '#fff4de'));
+      mb.add(S.cone(.24, .18, 4), {y: 2.31, ry: Math.PI / 4}, '#1F6B4A');
+      break;
+    case 'totem': {
+      const cs = ['#c8553d', '#2E8FB8', '#F2B33D', '#1F6B4A'];
+      for (let k = 0; k < 4; k++) mb.add(S.cyl(.17, .18, .4, 6), {y: k * .4}, cs[k]);
+      [-1, 1].forEach(s => mb.add(S.rbox(.45, .06, .14, .01, 1), {x: s * .3, y: 1.3, rz: s * .25}, '#2E8FB8'));
+      [[.1, .5], [-.1, .5], [.1, 1.3], [-.1, 1.3]].forEach(([x, y]) => mb.add(S.sphere(5, 3), {x, y: y + .1, z: .16, s: .04}, '#1e2a2f'));
+      break; }
+    case 'escultura_folha':
+      mb.add(S.rbox(.5, .2, .5, .03, 1), {}, '#a8a396');
+      mb.add(S.blob(1, .05, 5, 2), {y: .85, sx: .14, sy: .6, sz: .3, rz: .35}, (x, y, z, nx, ny) => lerpC('#3f8a3a', '#7BC86C', ny * .5 + .5));
+      break;
+    case 'coreto':
+      mb.add(S.cyl(.5, .52, .22, 8), {}, '#d8d3c7');
+      for (let i = 0; i < 8; i++){ const a = i / 8 * Math.PI * 2 + Math.PI / 8; mb.add(S.cyl(.025, .025, .9, 4), {x: Math.cos(a) * .44, y: .22, z: Math.sin(a) * .44}, '#ffffff'); }
+      mb.add(S.cyl(.47, .47, .04, 8), {y: .55}, '#ffffff');
+      mb.add(S.cone(.62, .45, 8), {y: 1.1}, '#E8574B'); mb.add(S.sphere(5, 4), {y: 1.58, s: .06}, '#F2B33D');
+      break;
+    case 'casa_passaros':
+      mb.add(S.cyl(.03, .03, 1.1, 5), {}, '#6a4a2c');
+      mb.add(S.rbox(.24, .22, .22, .02, 1), {y: 1.1}, '#c8553d'); mb.add(S.cone(.2, .14, 4), {y: 1.32, ry: Math.PI / 4}, '#7a2e22');
+      mb.add(S.cyl(.04, .04, .01, 6), {y: 1.21, z: .112, rx: Math.PI / 2}, '#1e2a2f');
       break;
     default: { const dd = FP.DECOS[type]; if (dd && dd.forma) plant3D(mb, type, dd.forma, variant, R); else rock(mb, 0, 0, 0, .3, 3); }
   }
@@ -1315,10 +1463,10 @@ M3.animalModel = function(spId, sexKey){
   const r = (B[v.tipo] || buildQuad)(v, sexKey === 'X' ? 'M' : sexKey, spId);
   // v7.2: no celular, a malha é extraída numa grade menor (o custo cresce com o cubo da resolução)
   const det = FP.R3 && FP.R3.modelDetail ? FP.R3.modelDetail() : 1;
-  const res = Math.max(26, Math.round(U.clamp(40 + v.L * .4, 46, 64) * det));
+  const res = Math.max(22, Math.round(U.clamp(28 + v.L * .25, 30, 40) * det)); // v2.7: malha ~2,5× mais leve
   const out = {body: r.sdf.mesh(res), limbs: [], wings: null, legLen: r.legLen / T * 1.12, waddle: r.waddle, slide: r.slide, low: r.low};
-  r.limbs.forEach(l => out.limbs.push({geo: l.sdf.mesh(Math.max(14, Math.round(26 * det))), x: l.px / T * 1.12, y: l.py / T * 1.12, z: l.pz / T * 1.12, phase: l.phase, amp: l.amp, axis: l.axis || 'z', arm: l.arm}));
-  if (r.wingsAt){ const w = r.wingsAt; const wr = Math.max(16, Math.round(30 * det)); out.wings = {L: wingSDF(w, 1).mesh(wr), R: wingSDF(w, -1).mesh(wr), x: w.x / T * 1.12, y: w.y / T * 1.12, z: w.z / T * 1.12 * .6}; }
+  r.limbs.forEach(l => out.limbs.push({geo: l.sdf.mesh(Math.max(10, Math.round(16 * det))), x: l.px / T * 1.12, y: l.py / T * 1.12, z: l.pz / T * 1.12, phase: l.phase, amp: l.amp, axis: l.axis || 'z', arm: l.arm}));
+  if (r.wingsAt){ const w = r.wingsAt; const wr = Math.max(12, Math.round(18 * det)); out.wings = {L: wingSDF(w, 1).mesh(wr), R: wingSDF(w, -1).mesh(wr), x: w.x / T * 1.12, y: w.y / T * 1.12, z: w.z / T * 1.12 * .6}; }
   modelCache.set(key, out);
   return out;
 };

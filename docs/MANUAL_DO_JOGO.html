@@ -12,12 +12,14 @@
   <img src="../assets/brand/logo-negativo.svg" alt="Faunópolis">
   <h1>Manual Completo do Jogo</h1>
   <p>Jogabilidade, sistemas, fórmulas, física, sprites, assets, interface, balanceamento e arquitetura técnica de Faunópolis — o simulador de construção e gestão de zoológico em 2D e 3D, para computador, celular e tablet.</p>
-  <div class="meta">Versão do jogo 2.6.0 · Documento 2.6.0 · 3 de dezembro de 2026 · Baseado no GDD “visão, conceito e design do jogo” (v1.0)</div>
+  <div class="meta">Versão do jogo 2.7.0 · Documento 2.7.0 · 12 de dezembro de 2026 · Baseado no GDD “visão, conceito e design do jogo” (v1.0)</div>
 </header>
 <div class="layout">
 <nav class="toc">
   <b>Sumário</b>
   <ol>
+    <li><a href="#novidades27"><b>Novidades da versão 2.7</b></a>
+      <ul style="list-style:none;padding-left:10px;margin:2px 0"><li><a href="#v27-3d">↳ 2.7: desempenho 3D</a></li><li><a href="#v27-lotes">↳ 2.7: preço fixo dos lotes</a></li><li><a href="#v27-financas">↳ 2.7: finanças discriminadas</a></li><li><a href="#v27-decoracao">↳ 2.7: decoração do parque</a></li><li><a href="#v27-visitantes">↳ 2.7: visitantes por todo o zoo</a></li></ul></li>
     <li><a href="#novidades"><b>Novidades das versões 2.3 a 2.6</b></a>
       <ul style="list-style:none;padding-left:10px;margin:2px 0"><li><a href="#v26-criativo">↳ 2.6: modo criativo</a></li><li><a href="#v26-pisos">↳ 2.6: caminhos e pisos</a></li><li><a href="#v26-brinquedos">↳ 2.6: brinquedos e grupos</a></li><li><a href="#v26-veg">↳ 2.6: vegetação</a></li><li><a href="#v26-viveiros">↳ 2.6: viveiros telados</a></li><li><a href="#v26-luz">↳ 2.6: iluminação</a></li><li><a href="#v26-terreno">↳ 2.6: preço dos terrenos</a></li><li><a href="#v25">↳ 2.5 – 2.5.2</a></li></ul></li>
     <li><a href="#visao">Visão geral</a></li>
@@ -55,6 +57,85 @@
   </ol>
 </nav>
 <main>
+
+<h2 id="novidades27">Novidades da versão 2.7</h2>
+<div class="box gold"><b>Versão 2.7.0 (12 de dezembro de 2026): correções e otimização.</b> Esta versão atende à especificação técnica de correções do playtest: 3D muito mais leve (sem engasgos ao girar a câmera), preço fixo dos lotes, receitas de lojinhas e restaurantes discriminadas nas Finanças, ícone de “Decoração e enriquecimento” corrigido com 33 novos itens decorativos e visitantes que circulam pelo zoológico inteiro. Saves das versões anteriores continuam funcionando.</div>
+<table><tr><th>Item</th><th>Sistema</th><th>Critério de aceite</th><th>Situação</th></tr>
+<tr><td>3D</td><td>Renderização e câmera</td><td>Malhas ultra low-poly, InstancedMesh, recorte e nenhum recálculo ao girar a câmera</td><td>✅ Feito</td></tr>
+<tr><td>2.1</td><td>Expansão de terreno</td><td>O preço dos lotes não muda depois da compra de qualquer lote</td><td>✅ Feito</td></tr>
+<tr><td>2.2</td><td>Painel de Finanças</td><td>Receitas de lojinhas e restaurantes em “Receitas de hoje” e somadas no saldo</td><td>✅ Feito</td></tr>
+<tr><td>2.3</td><td>Interface e decoração</td><td>Ícone de “Decoração e enriquecimento” corrigido e novos itens decorativos que contam para a beleza</td><td>✅ Feito</td></tr>
+<tr><td>2.4</td><td>IA e trajetos</td><td>Visitantes atravessam cruzamentos e circulam livremente por todo o zoológico</td><td>✅ Feito</td></tr></table>
+
+<h3 id="v27-3d">2.7: ⚡ Desempenho do modo 3D</h3>
+<figure class="shot"><img src="img/v27/3d-lowpoly-decoracao.jpg" alt="Modo 3D low-poly com faces planas e a decoração nova do parque"><figcaption>3D na 2.7: modelos low-poly com faces planas (flat shading). Na cena estão os novos itens de decoração.</figcaption></figure>
+<p>Antes, girar a câmera refazia o recorte de dezenas de milhares de instâncias (grama, cercas, árvores) quase a cada quadro, e o mapa de sombras de 4096 px era redesenhado sempre. Isso causava os engasgos. O que mudou:</p>
+<ul>
+<li><b>Recorte que não depende da rotação:</b> a área preparada é um quadrado em volta do ponto que a câmera olha, com raio igual à distância do canto visível mais distante. Girar não altera esse raio, então nada é recalculado durante a rotação. No teste com 120 quadros girando, o recorte foi refeito 0 vezes; antes era refeito quase a cada quadro.</li>
+<li><b>Índice espacial:</b> as instâncias de cada malha ficam agrupadas em células de 8×8 tiles. Quando o recorte é necessário (ao andar com a câmera), só as células visíveis são copiadas, em blocos contínuos.</li>
+<li><b>Ultra low-poly:</b> esferas, cilindros, cones, tornos e tornos de perfil têm no máximo 8 segmentos (6 nas qualidades baixas). As copas usam icosaedro de nível 1 (80 faces). As caixas arredondadas usam 1 segmento de chanfro. Os animais esculpidos usam uma grade de 30 a 40 (antes de 46 a 64), cerca de 2,5× menos triângulos. As pernas e as asas também ficaram mais leves.</li>
+<li><b>Flat shading</b> em todos os materiais de cor por vértice (cenário, animais e pessoas), no estilo low-poly.</li>
+<li><b>Grama:</b> cada tufo tem 5 lâminas de 1 triângulo (antes 9 lâminas de 3), e a densidade na qualidade alta caiu para 60%.</li>
+<li><b>Sombras:</b> mapa de no máximo 2048 px (1024 na qualidade média), filtro PCF simples. O mapa é refeito a cada 3 quadros, ou na hora quando a câmera se desloca ou aproxima. Meio-fios e trilhos de cerca não projetam mais sombra; os postes continuam projetando.</li>
+<li><b>Pixel ratio</b> limitado a 1,5 em qualquer aparelho. A matriz da câmera só é recalculada quando muda. As cores das pessoas vêm de um cache, sem converter cor a cada quadro. A detecção de mudanças no parque roda 2×/s, numa única passada pelos animais.</li>
+<li><b>Nível de detalhe (LOD)</b> mais cedo: na qualidade alta, os animais viram malha simplificada a 55 tiles (antes 80) e a decoração a 80 (antes 110).</li>
+</ul>
+<table><tr><th>Mesma cena de teste (22 recintos, 70 animais, 1.100 objetos, qualidade alta)</th><th>2.6.0</th><th>2.7.0</th><th>Diferença</th></tr>
+<tr><td>Triângulos por quadro</td><td>1.947.810</td><td>893.877</td><td>−54%</td></tr>
+<tr><td>Chamadas de desenho (draw calls)</td><td>243</td><td>163</td><td>−33%</td></tr>
+<tr><td>Tempo médio por quadro girando a câmera</td><td>58,8 ms</td><td>29,0 ms</td><td>−51%</td></tr>
+<tr><td>Pior quadro durante a rotação</td><td>388 ms</td><td>185 ms</td><td>−52%</td></tr>
+<tr><td>Recortes refeitos em 120 quadros de rotação</td><td>quase todos</td><td>0</td><td>—</td></tr></table>
+<p class="note">Medições feitas no navegador interno, com a mesma cena montada por script nas duas versões. Os tempos variam conforme a placa de vídeo; o que importa é a proporção.</p>
+
+<h3 id="v27-lotes">2.7: 🗺️ Preço fixo dos lotes</h3>
+<figure class="shot"><img src="img/v27/2d-precos-fixos-lotes.jpg" alt="Lotes à venda com o preço de cada um"><figcaption>Cada lote tem o seu preço, que não muda durante a partida, nem depois de comprar outros lotes.</figcaption></figure>
+<p>A 2.6 ainda somava +1,5% por lote comprado (até +60%), então os lotes à venda ficavam mais caros a cada compra. Agora <b>cada lote tem um valor fixo</b>, calculado uma única vez a partir do terreno e da localização, e guardado no jogo salvo:</p>
+<div class="formula">fator = 0,85 + 0,50 × fração de água + 0,25 × fração de mata nativa
+        + 0,20 se o lote está a menos de 4 lotes da entrada (ou + 0,08 se a menos de 7)
+PREÇO = 5.000 × fator   (arredondado a R$ 100; fixo durante toda a partida)</div>
+<p>Em saves antigos, os preços são congelados ao carregar o jogo.</p>
+
+<h3 id="v27-financas">2.7: 💰 Finanças com lojinhas e restaurantes</h3>
+<p>A seção <b>Receitas de hoje</b> mostra sempre, mesmo com valor zero:</p>
+<table><tr><th>Linha</th><th>De onde vem</th></tr>
+<tr><td>🎟️ Ingressos</td><td>Bilheteria</td></tr>
+<tr><td>🎁 Lojinhas (souvenirs)</td><td>Lojas de lembranças</td></tr>
+<tr><td>🍔 Restaurantes e lanchonetes</td><td>Lanchonete e restaurante</td></tr>
+<tr><td>🥤 Bebidas e sorvetes</td><td>Quiosque de bebidas e sorveteria</td></tr>
+<tr><td><b>Lojinhas e restaurantes</b></td><td>Subtotal do comércio (as três linhas acima)</td></tr>
+<tr><td>Outras</td><td>Estacionamento, passeios guiados, venda de animais, prêmios, reembolsos e empréstimos</td></tr>
+<tr><td><b>Total</b></td><td>Soma de todas as receitas do dia, que é a que entra no saldo</td></tr></table>
+<p>O bloco <b>Últimos 30 dias</b> também mostra as receitas por grupo (ingressos, lojinhas, restaurantes, bebidas e outras). Com a correção dos trajetos (2.4), os visitantes passam pelas lojas e lanchonetes. Eles também fazem <b>compras por impulso</b>: ao passar em frente a uma lanchonete, restaurante ou quiosque, com fome ou sede abaixo de 72, há 40% de chance de comprarem (no máximo uma vez a cada 1,2 h). Assim o faturamento do comércio aparece desde o primeiro dia.</p>
+
+<h3 id="v27-decoracao">2.7: ⛲ Ícone corrigido e 33 itens de decoração</h3>
+<figure class="shot"><img src="img/v27/catalogo-decoracao-v27.jpg" alt="Catálogo dos 33 novos itens de decoração"><figcaption>Os 33 itens novos de decoração do parque, com preço e beleza.</figcaption></figure>
+<ul>
+<li><b>Ícone:</b> o botão “Decoração e enriquecimento” usava o emoji 🪨 (Unicode 13), que não existe na fonte de emojis de muitos sistemas e aparecia como um retângulo vazio. Agora usa ⛲, que funciona em qualquer Windows, Android ou iOS. A placa dos recintos no mapa trocou 🪧 por 🏷️ pelo mesmo motivo.</li>
+<li><b>Miniaturas maiores:</b> as figuras do menu de decoração agora são recortadas e ampliadas para preencher o quadro.</li>
+<li><b>33 itens novos</b> para as áreas de visitantes, fora dos recintos. Todos somam beleza ao zoológico, e cada um tem desenho 2D e modelo 3D low-poly próprios:
+  <ul>
+  <li><b>Árvores ornamentais:</b> topiaria redonda, topiaria de elefante, palmeira imperial, jacarandá florido e bordo ornamental.</li>
+  <li><b>Arbustos e cercas:</b> cerca viva podada, sebe de hortênsias, cerca decorativa de madeira, gradil de ferro e cerca de bambu.</li>
+  <li><b>Mobiliário:</b> banco de jardim (enfeite), lixeiras de reciclagem (funcionam como lixeira, num raio de 6 tiles) e casinha de passarinho.</li>
+  <li><b>Canteiros:</b> vaso de flores, tulipas, girassóis, lavanda e roseiral.</li>
+  <li><b>Jardins temáticos:</b> jardim de suculentas, jardim tropical e jardim zen.</li>
+  <li><b>Água:</b> laguinho de carpas, espelho d’água e fonte de pedra.</li>
+  <li><b>Arcos:</b> arco de flores, pórtico temático e pergolado com trepadeiras. Podem ficar sobre o caminho, e os visitantes passam por baixo.</li>
+  <li><b>Bandeiras e monumentos:</b> mastro com bandeira, varal de bandeirolas (também sobre o caminho), relógio de praça, totem de animais, escultura de folha e coreto (beleza +15).</li>
+  </ul></li>
+</ul>
+<p>A beleza é calculada como antes: para cada tile de caminho, soma-se a beleza dos objetos num raio de 2 tiles. Por isso, decorar perto dos caminhos rende mais. A tabela completa está na seção <a href="#instalacoes">Instalações e decoração</a>.</p>
+
+<h3 id="v27-visitantes">2.7: 🚶 Visitantes circulam pelo zoológico inteiro</h3>
+<figure class="shot"><img src="img/v27/2d-visitantes-espalhados.jpg" alt="Visitantes espalhados por todos os corredores do zoológico"><figcaption>Depois da correção, os visitantes chegam aos corredores de cima e das laterais, não só à primeira calçada.</figcaption></figure>
+<p>O problema não estava na detecção de cruzamentos. A busca em largura (BFS) já percorria toda a rede de caminhos ligada à entrada, sem limite de área. Eram três causas somadas:</p>
+<ol>
+<li><b>Passo limitado a 1 tile por quadro:</b> o visitante parava no centro de cada tile. Em 4× ou 8×, ou com poucos quadros por segundo, ele andava bem mais devagar do que deveria. <i>Correção:</i> o passo do quadro é consumido por inteiro, atravessando vários tiles se preciso. O mesmo vale para os funcionários.</li>
+<li><b>Sempre o recinto mais próximo:</b> todos iam ao recinto não visto mais perto, que é sempre o da primeira fileira. <i>Correção:</i> o visitante calcula a distância pela rede até <b>todos</b> os recintos ainda não vistos e escolhe com peso: distância × sorteio (0,55 a 1,45), mais 2,5 por visitante que já está indo para lá, e preferência por recintos com animais. Assim o público se espalha.</li>
+<li><b>Visita curta e lenta para o tamanho do mapa:</b> 1,5 tile/s (cerca de 9 tiles por hora de jogo) e permanência de 3 a 6,5 h. <i>Correção:</i> 3,0 tiles/s, permanência de 6 a 11 h (todos saem no fechamento), necessidades mais lentas (fome −4,5, sede −5,5, banheiro −4,5, energia −4 por hora), observação de recintos de 0,12 a 0,3 h e uso de instalações de 0,15 h.</li>
+</ol>
+<p>Com isso as lojas entram no meio do passeio (20% de chance depois de ver 2 recintos), em vez de só depois de ver todos. Num teste com 5 recintos em duas fileiras e três corredores, a 2.6 deixou três recintos sem nenhuma visita em 5 horas. Na 2.7, todos os recintos receberam visitas de forma equilibrada e a satisfação ficou em 89–91%.</p>
 
 <h2 id="novidades">Novidades das versões 2.3 a 2.6</h2>
 <div class="box gold"><b>Versão 2.6.0 (3 de dezembro de 2026): revisões do playtest.</b> Esta versão traz o modo criativo, seis materiais de caminho, brinquedos equilibrados entre todos os animais, mais enriquecimento e vegetação, viveiros fechados para aves e primatas, uma luz mais suave com raio visível e o preço dos terrenos refeito. Tudo funciona igual no 2D e no 3D, no computador e no celular.</div>
@@ -188,7 +269,8 @@
 
 <h3 id="v26-terreno">2.6: 🗺️ Preço dos terrenos refeito</h3>
 <figure class="shot"><img src="img/v26/2d-preco-terrenos.jpg" alt="Preço de cada lote"><figcaption>Com 🗺️ Comprar terreno, cada lote à venda mostra o seu preço. Lotes com água ou mata, ou perto da entrada, custam um pouco mais.</figcaption></figure>
-<p>Antes o preço subia 17% a cada lote comprado e logo ficava alto demais. Agora ele depende do <b>terreno</b> e da <b>localização</b>, e o aumento é suave e tem limite:</p>
+<p class="note"><b>Atualizado na 2.7:</b> o “aumento” abaixo foi removido e o preço de cada lote agora é fixo. Veja <a href="#v27-lotes">2.7: preço fixo dos lotes</a>.</p>
+<p>Antes o preço subia 17% a cada lote comprado e logo ficava alto demais. Na 2.6 ele passou a depender do <b>terreno</b> e da <b>localização</b>, com um aumento suave e com limite:</p>
 <div class="formula">aumento   = 1 + mín(0,60; máx(0; lotes possuídos − 9) × 0,015)      → no máximo +60%
 fator     = 0,85 + 0,50 × fração de água + 0,25 × fração de mata nativa
             + 0,20 se o lote está a menos de 4 lotes da entrada (ou + 0,08 se a menos de 7)
@@ -407,7 +489,7 @@ PREÇO     = 5.000 × aumento × fator   (arredondado a R$ 100)</div>
 <h2 id="mapa">6. Mapa, terreno e lotes</h2>
 <p>O mapa tem <b>160 × 120 tiles</b> de 32 px, divididos em <b>lotes de 8 × 8 tiles</b>. O zoológico começa com um bloco de lotes em volta da entrada. Uma estrada pública chega à entrada pelo sul, e o zoológico termina na linha da entrada (2.5): depois dela não é possível comprar nem construir.</p>
 <ul>
-<li><b>Comprar terreno (🗺️):</b> clique num lote destacado vizinho ao seu terreno. Cada lote à venda mostra o seu preço. Desde a 2.6, o preço depende do terreno e da localização: <code>5.000 × aumento × fator</code>, com aumento suave (+1,5% por lote acima de 9, no máximo +60%) e fator 0,85 + 0,5 × água + 0,25 × mata + bônus perto da entrada. Veja a <a href="#v26-terreno">fórmula completa</a>.</li>
+<li><b>Comprar terreno (🗺️):</b> clique num lote destacado vizinho ao seu terreno. Cada lote à venda mostra o seu preço. Desde a 2.7 o preço é <b>fixo</b>: <code>5.000 × fator</code>, em que o fator depende da água, da mata nativa e da distância até a entrada. Comprar um lote não encarece os outros.</li>
 <li>O terreno inicial é gerado por ruído procedural: grama, manchas de floresta (com árvores nativas), areia, rochas, cerrado e lagos. Vegetação nativa pode ser mantida, aproveitada em recintos ou demolida.</li>
 <li>Terreno não adquirido aparece escurecido; o limite do seu terreno é uma linha tracejada creme.</li>
 </ul>
@@ -669,14 +751,16 @@ recuperação natural: 12%/dia para doenças leves (gravidade &lt; 0,3) sem trat
 <p>Visitantes são <b>agentes individuais</b>: chegam pela estrada, pagam o ingresso na entrada, circulam pela rede de caminhos, observam recintos, usam instalações, consomem, sujam o chão, comentam e vão embora.</p>
 <h3>Ciclo de decisão (IA)</h3>
 <ol>
-<li><b>Sair</b> se: o parque vai fechar, o tempo de visita (3 a 6,5 h) acabou ou a felicidade caiu abaixo de 12.</li>
+<li><b>Sair</b> se: o parque vai fechar, o tempo de visita (6 a 11 h desde a 2.7) acabou ou a felicidade caiu abaixo de 12.</li>
 <li><b>Necessidades</b> (ordem): banheiro &lt; 25, fome &lt; 30, sede &lt; 30, energia &lt; 22 → busca em largura (BFS) até a porta mais próxima que atende a necessidade. Sem instalação alcançável: comentário de reclamação, −8 de felicidade e nova tentativa após 1,5 h.</li>
-<li><b>Recintos ainda não vistos</b> → BFS até o tile de observação mais próximo.</li>
-<li><b>Compras</b> (35% de chance, se tiver dinheiro) → loja de lembranças.</li>
+<li><b>Lojinha no meio do passeio</b> (2.7): depois de ver 2 recintos, 20% de chance de ir à loja de lembranças, se tiver dinheiro.</li>
+<li><b>Recintos ainda não vistos</b> (2.7): uma BFS completa mede a distância pela rede até todos eles. O visitante escolhe com peso: (distância + 3) × sorteio de 0,55 a 1,45, mais 2,5 por visitante já indo para lá, menos 6 se o recinto tem animais. Depois segue a rota mais curta até um tile de observação desse recinto.</li>
+<li><b>Compras</b> (35% de chance, se tiver dinheiro e ainda não comprou) → loja de lembranças.</li>
+<li><b>Compra por impulso</b> (2.7): ao passar pela porta de uma lanchonete, restaurante ou quiosque, com fome ou sede abaixo de 72, há 40% de chance de comprar (no máximo uma vez a cada 1,2 h).</li>
 <li>Caso contrário, passeia aleatoriamente ou vai embora.</li>
 </ol>
-<div class="formula">necessidades por hora: fome −7 · sede −9 · banheiro −7 · energia −6     (necessidade zerada: −3 felicidade/h)
-ao observar um recinto (0,25–0,55 h):
+<div class="formula">necessidades por hora (2.7): fome −4,5 · sede −5,5 · banheiro −4,5 · energia −4     (necessidade zerada: −3 felicidade/h)
+ao observar um recinto (0,12–0,3 h desde a 2.7):
   atrativo = 0,4·bem-estar médio + 0,3·habitat + 0,3·limpeza
   Δfelicidade = (atrativo − 52) ÷ 5 + min(10, 0,55 × Σ atratividade das espécies) + 3 (se há filhotes) − 6 (se superlotado)
 lixo no tile: −0,08 × unidades   beleza do caminho: +min(0,6; 0,012 × beleza local)
@@ -788,6 +872,39 @@ eventos pontuais: morte por negligência −3 · nascimento +0,3 · transferênc
 <tr><td>Luminária de jardim</td><td>R$ 60</td><td>Decoração</td><td>—</td><td>iluminação, alcance 2 tiles</td><td>—</td><td>+1</td><td>atravessável</td><td>1</td></tr>
 <tr><td>Holofote do recinto</td><td>R$ 220</td><td>Decoração</td><td>—</td><td>iluminação, alcance 5 tiles</td><td>—</td><td>+1</td><td>atravessável</td><td>2</td></tr>
 <tr><td>Placa educativa</td><td>R$ 150</td><td>Decoração</td><td>—</td><td>educativo, só fora de recintos</td><td>—</td><td>+2</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Topiaria redonda</td><td>R$ 220</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+6</td><td>obstáculo sólido</td><td>1</td></tr>
+<tr><td>Topiaria de elefante</td><td>R$ 480</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+9</td><td>obstáculo sólido</td><td>1</td></tr>
+<tr><td>Palmeira imperial</td><td>R$ 260</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+6</td><td>copa (desenhada acima dos animais)</td><td>1</td></tr>
+<tr><td>Jacarandá florido</td><td>R$ 300</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+7</td><td>copa (desenhada acima dos animais)</td><td>1</td></tr>
+<tr><td>Bordo ornamental</td><td>R$ 280</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+7</td><td>copa (desenhada acima dos animais)</td><td>2</td></tr>
+<tr><td>Cerca viva podada</td><td>R$ 70</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+3</td><td>obstáculo sólido</td><td>1</td></tr>
+<tr><td>Sebe de hortênsias</td><td>R$ 95</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+4</td><td>obstáculo sólido</td><td>1</td></tr>
+<tr><td>Cerca decorativa de madeira</td><td>R$ 40</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+2</td><td>obstáculo sólido</td><td>1</td></tr>
+<tr><td>Gradil de ferro</td><td>R$ 75</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+3</td><td>obstáculo sólido</td><td>1</td></tr>
+<tr><td>Cerca de bambu</td><td>R$ 55</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+3</td><td>obstáculo sólido</td><td>1</td></tr>
+<tr><td>Banco de jardim (enfeite)</td><td>R$ 240</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+4</td><td>obstáculo sólido</td><td>1</td></tr>
+<tr><td>Lixeiras de reciclagem</td><td>R$ 180</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+1</td><td>obstáculo sólido</td><td>1</td></tr>
+<tr><td>Vaso de flores</td><td>R$ 55</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+3</td><td>obstáculo sólido</td><td>1</td></tr>
+<tr><td>Canteiro de tulipas</td><td>R$ 80</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+5</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Canteiro de girassóis</td><td>R$ 90</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+5</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Canteiro de lavanda</td><td>R$ 90</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+5</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Roseiral</td><td>R$ 120</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+6</td><td>obstáculo sólido</td><td>1</td></tr>
+<tr><td>Jardim de suculentas</td><td>R$ 240</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+6</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Jardim tropical</td><td>R$ 380</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+8</td><td>obstáculo sólido</td><td>1</td></tr>
+<tr><td>Jardim zen</td><td>R$ 520</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+9</td><td>atravessável</td><td>2</td></tr>
+<tr><td>Laguinho de carpas</td><td>R$ 900</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+10</td><td>obstáculo sólido</td><td>2</td></tr>
+<tr><td>Espelho d'água</td><td>R$ 1.100</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+11</td><td>obstáculo sólido</td><td>2</td></tr>
+<tr><td>Fonte de pedra</td><td>R$ 700</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+9</td><td>obstáculo sólido</td><td>1</td></tr>
+<tr><td>Arco de flores</td><td>R$ 700</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+10</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Pórtico temático</td><td>R$ 650</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+9</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Pergolado com trepadeiras</td><td>R$ 800</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+10</td><td>atravessável</td><td>2</td></tr>
+<tr><td>Mastro com bandeira</td><td>R$ 300</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+5</td><td>obstáculo sólido</td><td>1</td></tr>
+<tr><td>Varal de bandeirolas</td><td>R$ 150</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+4</td><td>atravessável</td><td>1</td></tr>
+<tr><td>Relógio de praça</td><td>R$ 1.200</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+10</td><td>obstáculo sólido</td><td>2</td></tr>
+<tr><td>Totem de animais</td><td>R$ 600</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+8</td><td>obstáculo sólido</td><td>1</td></tr>
+<tr><td>Escultura de folha</td><td>R$ 500</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+8</td><td>obstáculo sólido</td><td>1</td></tr>
+<tr><td>Coreto</td><td>R$ 2.400</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+15</td><td>obstáculo sólido</td><td>3</td></tr>
+<tr><td>Casinha de passarinho</td><td>R$ 70</td><td>Decoração</td><td>—</td><td>só fora de recintos</td><td>—</td><td>+3</td><td>obstáculo sólido</td><td>1</td></tr>
 <tr><td>Bola de enriquecimento</td><td>R$ 80</td><td>Brinquedo</td><td>—</td><td>—</td><td>Todos</td><td>+1</td><td>atravessável</td><td>1</td></tr>
 <tr><td>Caixa de petiscos</td><td>R$ 90</td><td>Brinquedo</td><td>—</td><td>—</td><td>Todos</td><td>+0</td><td>atravessável</td><td>1</td></tr>
 <tr><td>Pneu suspenso</td><td>R$ 150</td><td>Brinquedo</td><td>—</td><td>—</td><td>🐒 Primatas</td><td>+1</td><td>atravessável</td><td>1</td></tr>
@@ -922,9 +1039,9 @@ eventos pontuais: morte por negligência −3 · nascimento +0,3 · transferênc
 </ul>
 <h3>Pessoas</h3>
 <ul>
-<li>Visitantes andam a 1,5 tile/s (crianças 10% mais rápidas) de centro a centro de tile ao longo do caminho calculado por BFS, com um deslocamento lateral individual (±0,22) para não andarem em fila perfeita.</li>
+<li>Visitantes andam a 3,0 tiles/s desde a 2.7 (crianças 10% mais rápidas), de centro a centro de tile, ao longo do caminho calculado por BFS. Cada um tem um deslocamento lateral próprio (±0,22) para não andarem em fila perfeita. O passo de cada quadro é consumido por inteiro, mesmo atravessando vários tiles, então a velocidade é a mesma em qualquer taxa de quadros e em 8×.</li>
 <li>Se um caminho é demolido sob um visitante, ele recalcula a rota ou é reposicionado no caminho alcançável mais próximo.</li>
-<li>Funcionários andam a 1,3 tile/s até tiles de observação de recintos ou portas de instalações.</li>
+<li>Funcionários andam a 2,4 tiles/s (2.7) até tiles de observação de recintos ou portas de instalações.</li>
 </ul>
 
 <h2 id="render">24. Renderização e câmera</h2>
@@ -934,6 +1051,17 @@ eventos pontuais: morte por negligência −3 · nascimento +0,3 · transferênc
 <li><b>Ordem das camadas:</b> terreno → brilho e margens da água → estrada → caminhos (textura de pedras + bordas) → lixo → sujeira e lentes dos recintos → cercas (sombra, contorno, madeira e postes) → objetos baixos e instalações (ordenados por Y) → animais (por Y, com sombra) → visitantes e funcionários → copas das árvores → terreno não adquirido → limite do terreno → noite e luzes (composição aditiva) → selos e nomes dos recintos → bolhas e partículas → seleção e prévia da ferramenta.</li>
 <li>Minimapa redesenhado a cada 0,5 s (1 pixel ≈ 3 px por tile) com o retângulo da câmera em tempo real.</li>
 </ul>
+<h3>Modo 3D (Three.js) — orçamento de desempenho da 2.7</h3>
+<table><tr><th>Técnica</th><th>Como funciona</th></tr>
+<tr><td>Instanciamento</td><td>Árvores, plantas, decoração, grama, cercas, postes, meio-fios, viveiros, luzes e pessoas são <code>InstancedMesh</code>: um desenho por tipo de peça, não um por objeto.</td></tr>
+<tr><td>Recorte pela câmera</td><td>A área preparada é um quadrado em volta do alvo da câmera, com raio igual ao canto visível mais distante (arredondado de 4 em 4 tiles), mais uma margem. Girar a câmera não muda essa área. Ela só é refeita quando a câmera anda ou o zoom passa do limite.</td></tr>
+<tr><td>Índice espacial</td><td>As instâncias ficam ordenadas por células de 8×8 tiles. O recorte copia apenas os blocos das células visíveis.</td></tr>
+<tr><td>Terreno</td><td>Desenhado só na faixa de linhas visível (<code>drawRange</code>).</td></tr>
+<tr><td>LOD</td><td>Animais viram uma malha única simplificada a 55 tiles (alta) ou 40 (média). A decoração troca para a versão simplificada a 80/58 tiles e os itens rasteiros somem bem de longe.</td></tr>
+<tr><td>Malhas</td><td>No máximo 8 segmentos por primitiva (6 nas qualidades baixas), copas com 80 faces, chanfro de 1 segmento, animais com grade de 30–40, tufos de grama de 5 triângulos e flat shading.</td></tr>
+<tr><td>Sombras</td><td>Máximo de 2048 px (alta), 1024 (média), nenhuma nas baixas. Mapa refeito a cada 3 quadros ou quando a câmera se desloca; só objetos relevantes projetam sombra.</td></tr>
+<tr><td>Resolução</td><td>Pixel ratio no máximo 1,5 (alta), 1,25 (média), 1 e 0,75 nas baixas. No modo automático, a qualidade cai sozinha se a taxa ficar abaixo de 24 quadros/s.</td></tr>
+<tr><td>Loop</td><td>Sem criar geometrias nem materiais por quadro, cores em cache e projeção da câmera recalculada só quando muda.</td></tr></table>
 
 <h2 id="sprites">25. Sprites e assets</h2>
 <div class="box gold"><b>100% procedural.</b> Todos os gráficos do jogo (terrenos, animais, vegetação, instalações, pessoas, ícones) são desenhados por código em Canvas 2D e guardados em cache. Não há imagens externas: o jogo funciona offline, pesa poucos KB e todos os sprites podem ser ajustados editando parâmetros em <code>js/config.js</code> e <code>js/sprites.js</code>.</div>

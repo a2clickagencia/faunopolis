@@ -559,6 +559,45 @@ function plant2D(g, r, f){
     default: circ(g, 0, 0, 9, c1);
   }
 }
+/* v2.7: decoração do parque (vista de cima, origem no centro do tile) */
+const shadowC = (g, r) => circ(g, 3, 4, r, 'rgba(0,0,0,.22)');
+const flowers = (g, r, n, rad, cs, sz) => { for (let i = 0; i < n; i++){ const a = r() * 6.28, d = Math.sqrt(r()) * rad; circ(g, Math.cos(a) * d, Math.sin(a) * d, sz || 1.6, cs[i % cs.length]); } };
+const bed = (g, w, h, c1, c2) => { g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.roundRect(-w / 2 + 2, -h / 2 + 3, w, h, 4); g.fill(); g.fillStyle = c2 || '#8a6a4a'; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 4); g.fill(); g.fillStyle = c1 || '#5a3e26'; g.beginPath(); g.roundRect(-w / 2 + 2, -h / 2 + 2, w - 4, h - 4, 3); g.fill(); };
+Object.assign(drawers, {
+  topiaria(g, r){ shadowC(g, 12); circ(g, 0, 0, 11, '#2f7a34', '#1f5a24', 1); circ(g, -3, -3, 6, '#4fa04a'); circ(g, -4, -4, 2.5, 'rgba(255,255,255,.15)'); },
+  topiaria_animal(g, r){ ell(g, 3, 5, 15, 10, 0, 'rgba(0,0,0,.22)'); ell(g, -2, 0, 11, 8, 0, '#2f7a34', '#1f5a24', 1); circ(g, 9, -2, 6, '#3a8a3a', '#1f5a24', 1); ell(g, 8, -8, 4, 3, .4, '#2a6a2e'); ell(g, 8, 4, 4, 3, -.4, '#2a6a2e'); g.strokeStyle = '#2f7a34'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(14, -1); g.quadraticCurveTo(19, 2, 17, 7); g.stroke(); ell(g, -4, -3, 5, 3, 0, 'rgba(255,255,255,.12)'); },
+  palmeira_imperial(g, r){ circ(g, 6, 7, 20, 'rgba(0,0,0,.2)'); for (let i = 0; i < 12; i++){ const a = i / 12 * 6.28; g.save(); g.rotate(a); ell(g, 12, 0, 13, 3, 0, i % 2 ? '#3c9a44' : '#2c7c34'); g.restore(); } circ(g, 0, 0, 4, '#c9b58a', '#8a7a5a', 1); },
+  jacaranda(g, r){ shadowC(g, 22); circ(g, 0, 0, 20, '#6a4aa8'); flowers(g, r, 40, 18, ['#8a64d0', '#a98ae8', '#5a3e98', '#b9a0f0', '#4f8a3a'], 3.2); },
+  arvore_outono(g, r){ shadowC(g, 21); circ(g, 0, 0, 19, '#c8552a'); flowers(g, r, 36, 17, ['#e8742a', '#f2a33d', '#b8421e', '#d9601f', '#f2c04a'], 3.4); },
+  cerca_viva(g, r){ g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(-14, -3, 31, 11); g.fillStyle = '#2d6e30'; g.beginPath(); g.roundRect(-16, -6, 32, 11, 3); g.fill(); g.fillStyle = '#4c9a48'; g.fillRect(-15, -5, 30, 3); },
+  sebe_florida(g, r){ g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(-14, -4, 31, 13); g.fillStyle = '#336f36'; g.beginPath(); g.roundRect(-16, -7, 32, 13, 4); g.fill(); flowers(g, r, 14, 9, ['#7fa8e8', '#b48bdc', '#f49ac1', '#9fc0f0'], 2.6); },
+  cerca_madeira(g, r){ g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(-15, 1, 32, 3); g.fillStyle = '#9a6c42'; g.fillRect(-16, -3, 32, 2.2); g.fillRect(-16, 1, 32, 2.2); [-14, -5, 4, 13].forEach(x => { g.fillStyle = '#6a4a2c'; g.fillRect(x - 1.5, -5, 3, 10); }); },
+  gradil(g, r){ g.strokeStyle = '#2b3238'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-16, -1); g.lineTo(16, -1); g.stroke(); for (let x = -14; x <= 14; x += 4){ circ(g, x, -1, 1.3, '#2b3238'); } circ(g, -16, -1, 2.4, '#1e2428'); circ(g, 16, -1, 2.4, '#1e2428'); circ(g, -16, -1, 1, '#c9a24a'); circ(g, 16, -1, 1, '#c9a24a'); },
+  cerca_bambu(g, r){ g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(-15, 0, 32, 5); for (let x = -15; x <= 14; x += 3.2){ g.fillStyle = (Math.round(x) % 2) ? '#b9c25a' : '#a3ad48'; g.beginPath(); g.roundRect(x, -4, 2.8, 7, 1.2); g.fill(); } g.fillStyle = '#7a6a3a'; g.fillRect(-16, -1, 32, 1.2); },
+  banco_jardim(g, r){ g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(-12, -2, 27, 11); g.fillStyle = '#2b3238'; g.beginPath(); g.roundRect(-14, -6, 28, 12, 3); g.fill(); g.fillStyle = '#a7744a'; for (let y = -4; y < 5; y += 3) g.fillRect(-12, y, 24, 2.2); circ(g, -14, -6, 2, '#2b3238'); circ(g, 14, -6, 2, '#2b3238'); },
+  lixeira_reciclagem(g, r){ [['#2E8FB8', -9], ['#F2B33D', 0], ['#E8574B', 9]].forEach(([c, x]) => { circ(g, x + 2, 3, 4.5, 'rgba(0,0,0,.22)'); circ(g, x, 0, 4.3, c, '#1E2A2F', 1); circ(g, x, 0, 2, 'rgba(0,0,0,.35)'); }); },
+  vaso_flores(g, r){ shadowC(g, 9); circ(g, 0, 0, 9, '#c06a3a', '#8a4a26', 1.2); circ(g, 0, 0, 7, '#4a7a34'); flowers(g, r, 12, 6, ['#e8574b', '#f2b33d', '#f49ac1', '#ffffff'], 2); },
+  canteiro_tulipas(g, r){ bed(g, 28, 22); for (let y = -7; y <= 7; y += 4.5) for (let x = -10; x <= 10; x += 4){ circ(g, x, y, 1.9, ['#e8374b', '#f2b33d', '#f49ac1', '#ffffff'][((x + y) / 4 | 0) & 3]); } },
+  canteiro_girassol(g, r){ bed(g, 28, 22); for (let y = -6; y <= 6; y += 6) for (let x = -9; x <= 9; x += 6){ circ(g, x, y, 3.2, '#f2c41a'); circ(g, x, y, 1.4, '#5a3a1a'); } },
+  canteiro_lavanda(g, r){ bed(g, 28, 22); for (let y = -7; y <= 7; y += 3.5){ for (let x = -11; x <= 11; x += 2.2) circ(g, x, y + (x % 2), 1.3, (x | 0) % 3 ? '#8a6ad0' : '#a98ae8'); } },
+  roseiral(g, r){ shadowC(g, 13); circ(g, 0, 0, 13, '#2f6a2e'); flowers(g, r, 22, 11, ['#d62840', '#e8574b', '#f49ac1', '#ffffff'], 2.6); },
+  jardim_suculentas(g, r){ bed(g, 30, 30, '#d8c08a', '#a08a5a'); [[-8, -8, '#6aa86a'], [6, -7, '#8ac0a0'], [-6, 6, '#7ab07a'], [8, 7, '#b0c88a'], [0, 0, '#5a9a6a']].forEach(([x, y, c]) => { for (let k = 0; k < 6; k++){ g.save(); g.translate(x, y); g.rotate(k * 1.05); ell(g, 2.6, 0, 3, 1.4, 0, c); g.restore(); } circ(g, x, y, 1.2, '#e87a6a'); }); },
+  jardim_tropical(g, r){ shadowC(g, 18); circ(g, 0, 0, 17, '#3a2a1a'); for (let i = 0; i < 9; i++){ g.save(); g.rotate(i * .7); ell(g, 8, 0, 9, 3.5, 0, i % 2 ? '#2f8a3a' : '#3fa04a'); g.restore(); } flowers(g, r, 8, 12, ['#e8374b', '#ff7a2a', '#f2b33d'], 2.4); },
+  jardim_zen(g, r){ g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(-14, -12, 30, 28); g.fillStyle = '#e8dfc8'; g.fillRect(-16, -14, 32, 28); g.strokeStyle = 'rgba(120,100,70,.5)'; g.lineWidth = .8; for (let y = -12; y < 14; y += 2.6){ g.beginPath(); g.moveTo(-15, y); g.lineTo(15, y); g.stroke(); } circ(g, 5, 3, 7.5, null, 'rgba(120,100,70,.5)', .8); circ(g, 5, 3, 5, '#8f8a80', '#6a665e', 1); ell(g, -8, -6, 4, 3, .3, '#9b988e', '#77746b', 1); g.strokeStyle = '#8a1e1e'; g.lineWidth = 1.5; g.strokeRect(-16, -14, 32, 28); },
+  laguinho(g, r){ circ(g, 3, 4, 15, 'rgba(0,0,0,.18)'); for (let i = 0; i < 12; i++){ const a = i / 12 * 6.28; circ(g, Math.cos(a) * 13, Math.sin(a) * 12, 3.4, i % 2 ? '#9b988e' : '#b5b2a8'); } ell(g, 0, 0, 12, 11, 0, '#2f7fb8'); ell(g, -4, 2, 2.6, 1.2, .5, '#ff7a2a'); ell(g, 3, -3, 2.4, 1.1, -.8, '#ffffff'); ell(g, 3.6, -3, 1, .8, 0, '#e8574b'); ell(g, 4, 5, 3, 2.6, 0, '#3f9b45'); },
+  espelho_agua(g, r){ g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(-13, -12, 29, 28); g.fillStyle = '#cfc8b8'; g.fillRect(-15, -14, 30, 28); g.fillStyle = '#5ab0e0'; g.fillRect(-12, -11, 24, 22); g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(-10, -8, 10, 1.4); g.fillRect(-2, 3, 9, 1.2); },
+  fonte_pedra(g, r){ circ(g, 3, 4, 13, 'rgba(0,0,0,.2)'); circ(g, 0, 0, 13, '#a8a396', '#7f7a70', 1.5); circ(g, 0, 0, 10, '#4aa3d8'); circ(g, 0, 0, 4.5, '#cdc8bb', '#8f8a80', 1); circ(g, 0, 0, 2, '#bfe8ff'); for (let i = 0; i < 5; i++){ const a = i * 1.26; circ(g, Math.cos(a) * 7, Math.sin(a) * 7, 1.2, 'rgba(255,255,255,.6)'); } },
+  arco_flores(g, r){ g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 5; g.beginPath(); g.moveTo(-13, 3); g.lineTo(15, 3); g.stroke(); g.strokeStyle = '#ffffff'; g.lineWidth = 4; g.beginPath(); g.moveTo(-15, 0); g.lineTo(15, 0); g.stroke(); for (let x = -15; x <= 15; x += 2.5) circ(g, x, (x % 5) ? -1 : 1, 2, ['#f49ac1', '#e8574b', '#ffffff', '#f2b33d'][(x / 2.5 + 6 | 0) & 3]); circ(g, -15, 0, 2.6, '#3a7a34'); circ(g, 15, 0, 2.6, '#3a7a34'); },
+  portico(g, r){ g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(-14, -2, 32, 9); g.fillStyle = '#7a5230'; g.fillRect(-16, -4, 32, 8); g.fillStyle = '#F2B33D'; g.fillRect(-10, -2.5, 20, 5); g.fillStyle = '#1F6B4A'; g.font = 'bold 4px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ZOO', 0, .2); circ(g, -15, 0, 2.6, '#5a3a1f'); circ(g, 15, 0, 2.6, '#5a3a1f'); },
+  pergolado(g, r){ g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(-13, -12, 30, 28); g.strokeStyle = '#8a5a2b'; g.lineWidth = 2; for (let y = -12; y <= 12; y += 4){ g.beginPath(); g.moveTo(-15, y); g.lineTo(15, y); g.stroke(); } g.lineWidth = 2.6; g.strokeStyle = '#6a4220'; [-13, 13].forEach(x => { g.beginPath(); g.moveTo(x, -14); g.lineTo(x, 14); g.stroke(); }); flowers(g, r, 26, 13, ['#3f8a3a', '#5aa04a', '#b48bdc', '#2f7a34'], 2.6); },
+  mastro_bandeira(g, r){ circ(g, 2, 3, 4, 'rgba(0,0,0,.25)'); circ(g, 0, 0, 3.6, '#a8a396', '#7f7a70', 1); circ(g, 0, 0, 1.4, '#e8e8e8'); g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.moveTo(3, 4); g.lineTo(21, 6); g.lineTo(21, 14); g.lineTo(3, 12); g.fill(); g.fillStyle = '#1F6B4A'; g.beginPath(); g.moveTo(1, -2); g.quadraticCurveTo(10, -5, 19, -2); g.lineTo(19, 8); g.quadraticCurveTo(10, 5, 1, 8); g.fill(); circ(g, 10, 3, 2.6, '#F2B33D'); },
+  bandeirolas(g, r){ g.strokeStyle = '#5a5a5a'; g.lineWidth = .8; g.beginPath(); g.moveTo(-16, -2); g.quadraticCurveTo(0, 4, 16, -2); g.stroke(); const cs = ['#E8574B', '#F2B33D', '#2E8FB8', '#7BC86C', '#8A5CD1', '#f49ac1']; for (let i = 0; i < 8; i++){ const x = -14 + i * 4, y = -2 + Math.sin((x + 16) / 32 * Math.PI) * 3; poly(g, [x - 1.6, y, x + 1.6, y, x, y + 4], cs[i % cs.length]); } },
+  relogio_praca(g, r){ circ(g, 3, 4, 8, 'rgba(0,0,0,.25)'); g.fillStyle = '#2b3238'; g.beginPath(); g.roundRect(-7, -7, 14, 14, 3); g.fill(); circ(g, 0, 0, 5.5, '#fff4de', '#c9a24a', 1); g.strokeStyle = '#1e2a2f'; g.lineWidth = .9; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -3.8); g.moveTo(0, 0); g.lineTo(2.6, 1); g.stroke(); },
+  totem(g, r){ circ(g, 3, 4, 8, 'rgba(0,0,0,.25)'); circ(g, 0, 0, 7, '#8a5a2b', '#5a3a1a', 1); circ(g, 0, 0, 5, '#c8553d'); ell(g, -2, -1, 1.4, 1, 0, '#1e2a2f'); ell(g, 2, -1, 1.4, 1, 0, '#1e2a2f'); poly(g, [-7, -2, -12, -6, -7, 2], '#2E8FB8'); poly(g, [7, -2, 12, -6, 7, 2], '#2E8FB8'); },
+  escultura_folha(g, r){ circ(g, 3, 4, 10, 'rgba(0,0,0,.22)'); g.save(); g.rotate(-.6); ell(g, 0, 0, 13, 6, 0, '#7BC86C', '#3f8a3a', 1.2); g.strokeStyle = '#3f8a3a'; g.lineWidth = 1; g.beginPath(); g.moveTo(-12, 0); g.lineTo(12, 0); for (let k = -8; k <= 8; k += 4){ g.moveTo(k, 0); g.lineTo(k + 3, -4); g.moveTo(k, 0); g.lineTo(k + 3, 4); } g.stroke(); g.restore(); },
+  coreto(g, r){ circ(g, 4, 5, 24, 'rgba(0,0,0,.25)'); g.beginPath(); for (let i = 0; i < 8; i++){ const a = i / 8 * 6.28 + .39; g.lineTo(Math.cos(a) * 23, Math.sin(a) * 23); } g.closePath(); g.fillStyle = '#E8574B'; g.fill(); g.strokeStyle = '#a33d35'; g.lineWidth = 1.2; g.stroke(); for (let i = 0; i < 8; i++){ const a = i / 8 * 6.28 + .39; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * 23, Math.sin(a) * 23); g.stroke(); } circ(g, 0, 0, 4, '#F2B33D', '#9a6a10', 1); },
+  casa_passaros(g, r){ circ(g, 2, 3, 6, 'rgba(0,0,0,.22)'); poly(g, [-7, 1, 0, -7, 7, 1, 7, 6, -7, 6], '#c8553d', '#7a2e22', 1); circ(g, 0, 2, 1.6, '#1e2a2f'); }
+});
 S.deco = function(type, variant){
   const key = 'd_' + type + '_' + (variant || 0);
   if (cache.has(key)) return cache.get(key);
@@ -651,7 +690,15 @@ S.iconURL = function(kind, id, size){
     g.drawImage(s.c, -s.c.width/2, -s.c.height/2);
   } else if (kind === 'deco'){
     const s = S.deco(id, 0);
-    g.drawImage(s.c, 0, 0, size, size);
+    // v2.7: recorta o desenho (sem sombra/transparência) e amplia para preencher o ícone
+    let bx0 = 0, by0 = 0, bw = s.c.width, bh = s.c.height;
+    try {
+      const d = s.c.getContext('2d').getImageData(0, 0, s.c.width, s.c.height).data, W2 = s.c.width, H2 = s.c.height;
+      let x0 = W2, y0 = H2, x1 = -1, y1 = -1;
+      for (let y = 0; y < H2; y++) for (let x = 0; x < W2; x++){ const a = d[(y * W2 + x) * 4 + 3]; if (a > 90){ if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+      if (x1 > x0){ const m = Math.max(x1 - x0, y1 - y0) + 6, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2; bw = bh = Math.min(W2, m); bx0 = U.clamp(cx - bw / 2, 0, W2 - bw); by0 = U.clamp(cy - bh / 2, 0, H2 - bh); }
+    } catch (e){}
+    g.drawImage(s.c, bx0, by0, bw, bh, 0, 0, size, size);
   } else if (kind === 'building'){
     const b = S.building(id);
     const m = Math.max(b.width, b.height);

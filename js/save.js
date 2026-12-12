@@ -49,6 +49,7 @@ SV.deserialize = function(str){
   if (fix.encFixed) setTimeout(() => FP.UI.toast(`🔧 Recintos recuperados: ${fix.encFixed} tiles voltaram aos seus recintos (agora aparecem para visitantes e no controle biológico).`, 'good'), 900);
   if (fix.lots) setTimeout(() => FP.UI.toast(`🔧 ${fix.lots} lote(s) depois da entrada ficavam fora do zoológico e foram devolvidos (+${FP.U.money(fix.landRefund)}).`, 'info'), 1400);
   if (migrated) setTimeout(() => FP.UI.toast('Jogo da v1 convertido para o mapa ampliado: seu zoológico está no centro-sul do mapa.', 'info'), 800);
+  FP.World.fixLotPrices(o); // v2.7: congela o preço de cada lote (saves antigos inclusive)
   FP.World.refreshNetwork(o);
   FP.Visitors.invalidate();
   FP.Economy.computeAttraction();

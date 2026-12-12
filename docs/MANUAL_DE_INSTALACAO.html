@@ -12,7 +12,7 @@
   <img src="../assets/brand/logo-negativo.svg" alt="Faunópolis">
   <h1>Manual de Instalação</h1>
   <p>Como instalar, executar, atualizar, fazer backup e publicar Faunópolis no Windows, macOS e Linux.</p>
-  <div class="meta">Versão do jogo 2.3 · 20 de novembro de 2026</div>
+  <div class="meta">Versão do jogo 2.7.0 · 12 de dezembro de 2026</div>
 </header>
 <div class="layout">
 <nav class="toc"><b>Sumário</b>
@@ -52,7 +52,7 @@
 <div class="box"><b>Tela cheia:</b> pressione <kbd>F11</kbd> no navegador. Para sair, <kbd>F11</kbd> de novo.</div>
 <div class="box warn"><b>Aviso do Windows SmartScreen.</b> Arquivos <code>.bat</code> baixados da internet podem exibir “O Windows protegeu o computador”. O <code>JOGAR.bat</code> apenas abre o <code>index.html</code> (você pode conferir o conteúdo abrindo-o no Bloco de Notas). Se preferir, abra o <code>index.html</code> diretamente.</div>
 
-<h2 id="instaladores">2.1 Instaladores oficiais (versão 2.3)</h2>
+<h2 id="instaladores">2.1 Instaladores oficiais (versão 2.7)</h2>
 <table>
 <tr><th>Aparelho</th><th>Como instalar</th><th>Onde fica o progresso</th></tr>
 <tr><td>Windows</td><td>Baixe o instalador em <a href="https://a2click.com.br/baixar/faunopolis">a2click.com.br/baixar/faunopolis</a> (sempre a versão mais nova). Se o Windows avisar, clique em <b>Mais informações → Executar assim mesmo</b>.</td><td>Documentos\Faunópolis\saves</td></tr>
@@ -61,6 +61,7 @@
 <tr><td>Navegador (qualquer sistema)</td><td>Jogue direto no site. No Chrome ou Edge, o ícone ⊕ da barra de endereço instala como aplicativo.</td><td>No navegador</td></tr>
 </table>
 <p>Depois de instalado pelo navegador, o jogo funciona sem internet.</p>
+<div class="box tip"><b>Recebendo a 2.7.</b> O site e o app instalado pelo navegador se atualizam sozinhos: basta abrir o jogo com internet e recarregar a página uma vez. No Windows, baixe o instalador de novo pelo mesmo link; os jogos salvos em <code>Documentos\Faunópolis\saves</code> são mantidos. Saves das versões 2.x abrem normalmente na 2.7.</div>
 
 <h2 id="outros">3. macOS e Linux</h2>
 <ul>
@@ -125,6 +126,11 @@ npx --yes serve -l 8080 .</code></pre>
 <li><b>GitHub Pages, Netlify, Vercel, Cloudflare Pages:</b> publique a pasta como site estático, sem comando de build.</li>
 <li>Para empacotar como aplicativo de desktop, ferramentas como Electron, Tauri ou NW.js podem carregar o <code>index.html</code> sem alterações no código.</li>
 </ul>
+<h3>Publicação oficial do Faunópolis</h3>
+<table><tr><th>Serviço</th><th>Função</th><th>Como atualizar</th></tr>
+<tr><td>GitHub (<code>a2clickagencia/faunopolis</code>)</td><td>Código-fonte, histórico de versões e instalador do Windows (Releases)</td><td>Commit na branch <code>main</code>. Uma tag <code>vX.Y.Z</code> dispara o workflow “Instalador Windows”, que gera o <code>Faunopolis-Setup.exe</code> na Release.</td></tr>
+<tr><td>Cloudflare (Workers com arquivos estáticos, projeto <code>faunopolis</code>)</td><td>Site jogável e PWA: <code>faunopolis.a2clickagencia.workers.dev</code></td><td><code>npm run deploy:web</code>, que monta <code>dist-web/</code> e publica com o Wrangler, ou automaticamente a cada push na <code>main</code> se os segredos <code>CLOUDFLARE_API_TOKEN</code> e <code>CLOUDFLARE_ACCOUNT_ID</code> estiverem configurados no GitHub.</td></tr>
+<tr><td>Banco de dados</td><td>Nenhum. O jogo não usa servidor nem banco externo (Supabase ou outro): o progresso fica no navegador ou na pasta Documentos.</td><td>Nada a atualizar.</td></tr></table>
 
 <h2 id="problemas">9. Solução de problemas</h2>
 <table>
