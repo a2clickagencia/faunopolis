@@ -280,7 +280,7 @@ const BUILD_CATS = [
   {id:'release', icone:'🔓', nome:'Liberar área de recinto (X) — remove a designação sem demolir', tool:'release'},
   {id:'terrain', icone:'🏞️', nome:'Terreno e biomas', fly:'terrain'},
   {id:'veg', icone:'🌳', nome:'Vegetação', fly:'veg'},
-  {id:'deco', icone:'🪨', nome:'Decoração e enriquecimento', fly:'deco'},
+  {id:'deco', icone:'⛲', nome:'Decoração e enriquecimento', fly:'deco'},
   {id:'toys', icone:'🧸', nome:'Brinquedos para os animais', fly:'toys'},
   {id:'visit', icone:'🍔', nome:'Instalações para visitantes', fly:'visit'},
   {id:'oper', icone:'🏥', nome:'Instalações operacionais', fly:'oper'},
@@ -870,6 +870,25 @@ function pVisitors(){
   return h;
 }
 const V = () => FP.Visitors;
+/* v2.7: receitas de hoje sempre discriminadas — ingressos, lojinhas e restaurantes aparecem
+   mesmo zeradas, com o subtotal do comércio; as demais entradas vêm logo abaixo. */
+const INCOME_GROUPS = [
+  {nome: '🎟️ Ingressos', cats: ['ingressos']},
+  {nome: '🎁 Lojinhas (souvenirs)', cats: ['lojas']},
+  {nome: '🍔 Restaurantes e lanchonetes', cats: ['alimentação (visitantes)']},
+  {nome: '🥤 Bebidas e sorvetes', cats: ['bebidas']}
+];
+const INCOME_CATS = new Set(INCOME_GROUPS.reduce((a, g) => a.concat(g.cats), []));
+function incomeTable(inc){
+  const v = cats => cats.reduce((s, c) => s + (inc[c] || 0), 0);
+  const com = v(['lojas', 'alimentação (visitantes)', 'bebidas']);
+  let r = INCOME_GROUPS.map(gr => `<tr><td>${gr.nome}</td><td>${U.money(v(gr.cats))}</td></tr>`).join('');
+  r += `<tr class="subtotal"><td>Lojinhas e restaurantes</td><td>${U.money(com)}</td></tr>`;
+  r += Object.keys(inc).filter(k => !INCOME_CATS.has(k)).sort((a, b) => inc[b] - inc[a]).map(k => `<tr><td>${k}</td><td>${U.money(inc[k])}</td></tr>`).join('');
+  const tot = Object.values(inc).reduce((s, x) => s + x, 0);
+  r += `<tr class="total"><td>Total</td><td>${U.money(tot)}</td></tr>`;
+  return `<table class="kv">${r}</table>`;
+}
 function pFinance(){
   const G = FP.G;
   const t = G.finance.today;
@@ -878,12 +897,15 @@ function pFinance(){
   let h = `<div class="capbox"><div class="cap-big ${G.money < 0 ? 'neg' : ''}">${U.money(G.money)}</div><div>saldo<br><b class="${tot.net >= 0 ? 'pos' : 'neg'}">${tot.net >= 0 ? '+' : ''}${U.money(tot.net)} hoje</b></div></div>`;
   h += '<canvas id="fin-chart" width="560" height="170"></canvas><p class="note"><span class="lg g"></span>receitas <span class="lg r"></span>despesas <span class="lg y"></span>saldo (últimos 30 dias)</p>';
   const rows = (o) => Object.keys(o).sort((a, b) => o[b] - o[a]).map(k => `<tr><td>${k}</td><td>${U.money(o[k])}</td></tr>`).join('') || '<tr><td colspan=2><small>—</small></td></tr>';
-  h += `<div class="cols"><div><h4>Receitas de hoje</h4><table class="kv">${rows(t.inc)}</table></div><div><h4>Despesas de hoje</h4><table class="kv">${rows(t.exp)}</table></div></div>`;
+  h += `<div class="cols"><div><h4>Receitas de hoje</h4>${incomeTable(t.inc)}</div><div><h4>Despesas de hoje</h4><table class="kv">${rows(t.exp)}</table></div></div>`;
   h += `<h4>Custos recorrentes (por dia)</h4><table class="kv"><tr><td>Salários</td><td>${U.money(rec.salarios)}</td></tr><tr><td>Manutenção (recintos e caminhos)</td><td>${U.money(rec.manutencao)}</td></tr><tr><td>Instalações</td><td>${U.money(rec.instalacoes)}</td></tr><tr><td>Alimentação (estimada)</td><td>${U.money(Object.entries(FP.Economy.dailyFoodNeed()).reduce((s, [f, q]) => s + q * FP.FOODS[f].preco, 0))}</td></tr>${G.finance.loans.length ? `<tr><td>Empréstimos (${G.finance.loans.length})</td><td>${U.money(G.finance.loans.reduce((s, l) => s + l.parcela, 0))}</td></tr>` : ''}</table>`;
   const m = G.finance.history.slice(-30);
   if (m.length){
     const inc = m.reduce((s, d) => s + d.inc, 0), exp = m.reduce((s, d) => s + d.exp, 0);
-    h += `<h4>Últimos ${m.length} dias</h4><table class="kv"><tr><td>Receitas</td><td>${U.money(inc)}</td></tr><tr><td>Despesas</td><td>${U.money(exp)}</td></tr><tr><td>Resultado</td><td class="${inc - exp >= 0 ? 'pos' : 'neg'}">${U.money(inc - exp)}</td></tr><tr><td>Visitantes</td><td>${m.reduce((s, d) => s + d.visitors, 0)}</td></tr></table>`;
+    const inc30 = {}; m.forEach(d => { const di = d.detail && d.detail.inc; if (di) for (const k in di) inc30[k] = (inc30[k] || 0) + di[k]; });
+    h += `<h4>Últimos ${m.length} dias</h4><table class="kv"><tr><td>Receitas</td><td>${U.money(inc)}</td></tr>`
+      + (Object.keys(inc30).length ? INCOME_GROUPS.map(gr => `<tr class="sub"><td>↳ ${gr.nome}</td><td>${U.money(gr.cats.reduce((s, c) => s + (inc30[c] || 0), 0))}</td></tr>`).join('') + `<tr class="sub"><td>↳ Outras receitas</td><td>${U.money(Object.keys(inc30).filter(k => !INCOME_CATS.has(k)).reduce((s, k) => s + inc30[k], 0))}</td></tr>` : '')
+      + `<tr><td>Despesas</td><td>${U.money(exp)}</td></tr><tr><td>Resultado</td><td class="${inc - exp >= 0 ? 'pos' : 'neg'}">${U.money(inc - exp)}</td></tr><tr><td>Visitantes</td><td>${m.reduce((s, d) => s + d.visitors, 0)}</td></tr></table>`;
   }
   h += `<h4>Empréstimo bancário</h4><p class="note">R$ 25.000 agora, pagos em 30 parcelas diárias de R$ 958 (total R$ 28.750). Máximo 3 ativos.</p><button class="btn sm" data-act="loan" ${G.finance.loans.length >= 3 ? 'disabled' : ''}>🏦 Pegar empréstimo</button>`;
   setTimeout(drawFinChart, 0);
@@ -939,7 +961,7 @@ function pGuide(){
   const steps = [
     ['Construa um recinto', 'Clique em 🧱 (ou tecla R) e arraste um retângulo no seu terreno.', encs.length > 0],
     ['Ajuste o terreno ao bioma', 'Em 🏞️ Terreno, pinte o interior com o solo da espécie (ex.: Capim de savana para zebras).', encs.some(e => { const st = FP.World.encStats(G, e); return (st.terr.grama || 0) < st.N * .5; })],
-    ['Adicione vegetação e água', 'Use 🌳 Vegetação e 🪨 Decoração (bebedouro, abrigo) ou pinte um lago.', encs.some(e => { const st = FP.World.encStats(G, e); return st.plantCount > 0 && st.waterSource; })],
+    ['Adicione vegetação e água', 'Use 🌳 Vegetação e ⛲ Decoração (bebedouro, abrigo) ou pinte um lago.', encs.some(e => { const st = FP.World.encStats(G, e); return st.plantCount > 0 && st.waterSource; })],
     ['Ligue o recinto a um caminho', 'Construa 🛤️ caminhos encostados no recinto e conectados à entrada.', encs.some(e => e.viewTiles.length)],
     ['Compre animais', 'Abra 🛒 Mercado (ou "Adquirir animais" no painel do recinto). Respeite a capacidade e o grupo mínimo.', G.animals.length > 0],
     ['Atenda os visitantes', 'Construa 🍔 Lanchonete, 🥤 Bebidas, 🚻 Banheiros e 🪑 bancos encostados nos caminhos.', ['lanchonete', 'banheiro'].every(t => Object.values(G.objects).some(o => o.type === t && o.door >= 0))],

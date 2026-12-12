@@ -46,8 +46,8 @@ R3._dbg = () => ({scene, camera, renderer, sun, skyUni, terrainGeo});
 /* sub: subdivisões do terreno · env: reflexos do céu (PMREM) · view: alcance da visão
    detail: detalhe dos animais esculpidos · people: pessoas desenhadas · halos: brilhos noturnos */
 const QUAL = {
-  alta:   {nome: 'Alta',   pr: 1.75, shadows: true,  shadow: 4096, soft: true,  grass: 1,   aa: true,  sub: 2, env: true,  view: 1,   detail: 1,   people: 1700, halos: 400, lodA: 80, lodT: 110},
-  media:  {nome: 'Média',  pr: 1.25, shadows: true,  shadow: 2048, soft: false, grass: .4,  aa: true,  sub: 2, env: true,  view: .8,  detail: .8,  people: 600,  halos: 120, lodA: 48, lodT: 70},
+  alta:   {nome: 'Alta',   pr: 1.5,  shadows: true,  shadow: 2048, soft: false, grass: .6,   aa: true,  sub: 2, env: true,  view: 1,   detail: 1,   people: 1700, halos: 400, lodA: 55, lodT: 80},
+  media:  {nome: 'Média',  pr: 1.25, shadows: true,  shadow: 1024, soft: false, grass: .4,  aa: true,  sub: 2, env: true,  view: .8,  detail: .8,  people: 600,  halos: 120, lodA: 40, lodT: 58},
   baixa:  {nome: 'Baixa',  pr: 1,    shadows: false, shadow: 1024, soft: false, grass: 0,   aa: false, sub: 1, env: false, view: .55, detail: .5,  people: 250,  halos: 0, lodA: 32, lodT: 46},
   minima: {nome: 'Mínima', pr: .75,  shadows: false, shadow: 512,  soft: false, grass: 0,   aa: false, sub: 1, env: false, view: .4,  detail: .42, people: 120,  halos: 0, lodA: 24, lodT: 34}
 };
@@ -81,6 +81,7 @@ function applyLevel(level, quiet){
   if (!q.env && envRT){ scene.environment = null; envRT.dispose(); envRT = null; }
   envHour = -99; applied.ok = false; halosApplied = -1;
   if (sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map = null; }
+  renderer.shadowMap.needsUpdate = true;
   scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); });
   grassSig = ''; resize();
   if (!quiet) FP.UI.toast('Gráficos 3D: qualidade ' + q.nome.toLowerCase() + '.');
@@ -120,6 +121,7 @@ function init(){
   renderer.toneMappingExposure = .86;
   renderer.shadowMap.enabled = Q().shadows;
   renderer.shadowMap.type = Q().soft ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false; // v2.7: o mapa de sombras é refeito em ritmo controlado (ver R3.draw)
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(30, 1, .1, 1200);
   hemi = new THREE.HemisphereLight(0xcfe6ff, 0x4a5a3a, .35); scene.add(hemi);
@@ -131,9 +133,10 @@ function init(){
   scene.fog = new THREE.Fog(0xbfdcf0, 120, 420);
   pmrem = new THREE.PMREMGenerator(renderer);
 
-  matStd = PBR({vertexColors: true, roughness: .82, metalness: 0, envMapIntensity: .7});
-  matAnimal = PBR({vertexColors: true, roughness: .66, metalness: 0, envMapIntensity: .8});
-  matPeople = PBR({color: 0xffffff, roughness: .7, envMapIntensity: .7});
+  // v2.7: flat shading (estilo low-poly) — combina com as malhas de poucos segmentos
+  matStd = PBR({vertexColors: true, roughness: .82, metalness: 0, envMapIntensity: .7, flatShading: true});
+  matAnimal = PBR({vertexColors: true, roughness: .66, metalness: 0, envMapIntensity: .8, flatShading: true});
+  matPeople = PBR({color: 0xffffff, roughness: .7, envMapIntensity: .7, flatShading: true});
   matWin = PBR({color: 0x9fcde8, roughness: .08, metalness: .3, emissive: 0x000000, envMapIntensity: 1.4});
   matGlow = new THREE.MeshBasicMaterial({color: 0xfff1b0, toneMapped: false});
   matLine = new THREE.MeshBasicMaterial({color: 0xfff4de, transparent: true, opacity: .55});
@@ -158,7 +161,7 @@ function init(){
 function resize(){
   if (!renderer) return;
   W = window.innerWidth; H = window.innerHeight;
-  renderer.setPixelRatio(Math.min(Q().pr, window.devicePixelRatio || 1));
+  renderer.setPixelRatio(Math.min(Q().pr, 1.5, window.devicePixelRatio || 1)); // v2.7: nunca acima de 1,5
   renderer.setSize(W, H, false);
   canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
   camera.aspect = W / H; camera.updateProjectionMatrix();
@@ -288,11 +291,11 @@ void main(){
 function buildSky(){
   skyUni = {top: {value: new THREE.Color('#3f86d6')}, hor: {value: new THREE.Color('#bfdcf0')}, bot: {value: new THREE.Color('#6f8f5a')}, sunDir: {value: new THREE.Vector3(.3, .8, .2)}, sunCol: {value: new THREE.Color('#fff2d8')}, night: {value: 0}, t: {value: 0}, clouds: {value: .5}};
   const mat = new THREE.ShaderMaterial({uniforms: skyUni, vertexShader: SKY_VS, fragmentShader: SKY_FS, side: THREE.BackSide, depthWrite: false, fog: false});
-  skyMesh = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 16), mat);
+  skyMesh = new THREE.Mesh(new THREE.SphereGeometry(900, 16, 8), mat);
   skyMesh.renderOrder = -10; skyMesh.frustumCulled = false;
   scene.add(skyMesh);
   skySceneEnv = new THREE.Scene();
-  const envSky = new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), new THREE.ShaderMaterial({uniforms: skyUni, vertexShader: SKY_VS, fragmentShader: SKY_FS, side: THREE.BackSide, depthWrite: false}));
+  const envSky = new THREE.Mesh(new THREE.SphereGeometry(100, 16, 8), new THREE.ShaderMaterial({uniforms: skyUni, vertexShader: SKY_VS, fragmentShader: SKY_FS, side: THREE.BackSide, depthWrite: false}));
   skySceneEnv.add(envSky);
   const grd = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshBasicMaterial({color: 0x56703f}));
   grd.rotation.x = -Math.PI / 2; grd.position.y = -2; skySceneEnv.add(grd);
@@ -460,16 +463,16 @@ function buildStatic(){
   });
   roadMesh = new THREE.Mesh(new THREE.BufferGeometry(), matRoad); roadMesh.receiveShadow = true; roadMesh.frustumCulled = false; scene.add(roadMesh);
   curbMesh = new THREE.InstancedMesh(M3.S.rbox(1, .07, .1, .025, 1), matCurb, 24000);
-  curbMesh.receiveShadow = true; curbMesh.castShadow = true; curbMesh.frustumCulled = false; curbMesh.count = 0; scene.add(curbMesh);
+  curbMesh.receiveShadow = true; curbMesh.castShadow = false; // v2.7: meio-fio baixo não precisa projetar sombra curbMesh.frustumCulled = false; curbMesh.count = 0; scene.add(curbMesh);
   // faixas da estrada
   lineMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), PBR({color: col('#f2d14b'), roughness: .6}), 600);
   lineMesh.frustumCulled = false; lineMesh.count = 0; scene.add(lineMesh);
   // --- grama instanciada com vento ---
   buildGrass();
   // --- cercas ---
-  const rail = new THREE.CylinderGeometry(.028, .028, 1, 8); rail.rotateZ(Math.PI / 2);
+  const rail = new THREE.CylinderGeometry(.028, .028, 1, 5); rail.rotateZ(Math.PI / 2);
   fenceMesh = new THREE.InstancedMesh(rail, matFence, 40000);
-  fenceMesh.castShadow = true; fenceMesh.receiveShadow = true; fenceMesh.frustumCulled = false; fenceMesh.count = 0; scene.add(fenceMesh);
+  fenceMesh.castShadow = false; fenceMesh.receiveShadow = true; // v2.7: só os postes projetam sombra fenceMesh.frustumCulled = false; fenceMesh.count = 0; scene.add(fenceMesh);
   const postG = M3.S.lathe('fpost', [[0, 0], [.055, 0], [.05, .88], [.035, .96], [0, .98]], 10);
   postMesh = new THREE.InstancedMesh(postG, matPost, 20000);
   postMesh.castShadow = true; postMesh.receiveShadow = true; postMesh.frustumCulled = false; postMesh.count = 0; scene.add(postMesh);
@@ -496,7 +499,7 @@ function buildStatic(){
   scene.add(overlayMesh);
   decoGroup = new THREE.Group(); bldGroup = new THREE.Group(); signGroup = new THREE.Group(); animalGroup = new THREE.Group(); carGroup = new THREE.Group(); haloGroup = new THREE.Group();
   scene.add(decoGroup, bldGroup, signGroup, animalGroup, carGroup, haloGroup);
-  bulbMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(.075, 12, 8), matGlow, 3000); bulbMesh.frustumCulled = false; bulbMesh.count = 0; scene.add(bulbMesh);
+  bulbMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(.075, 6, 4), matGlow, 3000); bulbMesh.frustumCulled = false; bulbMesh.count = 0; scene.add(bulbMesh);
   poolMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), matPool, 3000); poolMesh.frustumCulled = false; poolMesh.renderOrder = 5; poolMesh.count = 0; scene.add(poolMesh);
   // --- pessoas (instanciadas) ---
   const P = 1700, pg = M3.personGeos();
@@ -688,17 +691,17 @@ function rebuildOwnedLine(G){
 
 /* ---------------- Grama (instâncias com vento) ---------------- */
 function grassGeo(){
-  // tufo com 9 lâminas curvas, cor escura na base e clara na ponta
+  // v2.7: tufo ultra low-poly — 5 lâminas de 1 triângulo cada (antes 9 lâminas × 3 = 27 triângulos)
   const pos = [], colA = [], idx = [], nor = [];
   const r = U.rng(5);
-  for (let b = 0; b < 9; b++){
-    const a = r() * Math.PI * 2, d = r() * .1, h = .1 + r() * .11, w = .02 + r() * .012, lean = .2 + r() * .3;
+  for (let b = 0; b < 5; b++){
+    const a = r() * Math.PI * 2, d = r() * .1, h = .11 + r() * .11, w = .03 + r() * .015, lean = .2 + r() * .3;
     const bx = Math.cos(a) * d, bz = Math.sin(a) * d, dx = Math.cos(a + 1.57) * w, dz = Math.sin(a + 1.57) * w;
     const fx = Math.cos(a) * lean * h, fz = Math.sin(a) * lean * h;
     const base = pos.length / 3;
-    pos.push(bx - dx, 0, bz - dz, bx + dx, 0, bz + dz, bx - dx * .6 + fx * .45, h * .55, bz - dz * .6 + fz * .45, bx + dx * .6 + fx * .45, h * .55, bz + dz * .6 + fz * .45, bx + fx, h, bz + fz);
-    [0, 0, .55, .55, 1].forEach(t => { colA.push(.72 + t * .38, .72 + t * .38, .72 + t * .38); nor.push(0, 1, 0); });
-    idx.push(base, base + 1, base + 2, base + 1, base + 3, base + 2, base + 2, base + 3, base + 4);
+    pos.push(bx - dx, 0, bz - dz, bx + dx, 0, bz + dz, bx + fx, h, bz + fz);
+    [0, 0, 1].forEach(t => { colA.push(.72 + t * .38, .72 + t * .38, .72 + t * .38); nor.push(0, 1, 0); });
+    idx.push(base, base + 1, base + 2);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -854,22 +857,41 @@ let _upV; function _up(){ return _upV || (_upV = new THREE.Vector3(0, 1, 0)); }
 const VIEW = {x0: 0, y0: 0, x1: 0, y1: 0};
 const applied = {ok: false, x0: 0, y0: 0, x1: 0, y1: 0};
 let halosApplied = -1, _vr, _vn, _vp;
+/* v2.7: índice espacial — as instâncias são guardadas agrupadas por células de 8×8 tiles.
+   O recorte copia só as células da área visível (antes percorria TODAS as instâncias). */
+const CELL = 8;
 function stash(im){
-  const n = im.count;
-  im.userData.all = {n, m: im.instanceMatrix.array.slice(0, n * 16), c: im.instanceColor ? im.instanceColor.array.slice(0, n * 3) : null};
+  const n = im.count, src = im.instanceMatrix.array, srcC = im.instanceColor ? im.instanceColor.array : null;
+  const CW = Math.ceil((FP.W + 8) / CELL) + 1;
+  const cellOf = new Int32Array(n), order = new Int32Array(n);
+  for (let i = 0; i < n; i++){
+    const cx = U.clamp(Math.floor((src[i * 16 + 12] + 4) / CELL), 0, CW - 1), cy = U.clamp(Math.floor((src[i * 16 + 14] + 4) / CELL), 0, 4095);
+    cellOf[i] = cy * CW + cx; order[i] = i;
+  }
+  order.sort((p, q) => cellOf[p] - cellOf[q]);
+  const m = new Float32Array(n * 16), c = srcC ? new Float32Array(n * 3) : null, runs = new Map();
+  for (let k = 0; k < n; k++){
+    const i = order[k];
+    m.set(src.subarray(i * 16, i * 16 + 16), k * 16);
+    if (c) c.set(srcC.subarray(i * 3, i * 3 + 3), k * 3);
+    const cl = cellOf[i], r = runs.get(cl);
+    if (r) r[1] = k + 1; else runs.set(cl, [k, k + 1]);
+  }
+  im.userData.all = {n, m, c, runs, CW};
   if (applied.ok) cullInst(im);
 }
 function cullInst(im){
   const a = im.userData.all; if (!a) return;
   const dm = im.instanceMatrix.array, dc = a.c ? im.instanceColor.array : null;
-  const x0 = applied.x0, x1 = applied.x1, y0 = applied.y0, y1 = applied.y1;
+  const cx0 = Math.max(0, Math.floor((applied.x0 + 4) / CELL)), cx1 = Math.min(a.CW - 1, Math.floor((applied.x1 + 4) / CELL));
+  const cy0 = Math.max(0, Math.floor((applied.y0 + 4) / CELL)), cy1 = Math.floor((applied.y1 + 4) / CELL);
   let k = 0;
-  for (let i = 0; i < a.n; i++){
-    const x = a.m[i * 16 + 12], z = a.m[i * 16 + 14];
-    if (x < x0 || x > x1 || z < y0 || z > y1) continue;
-    dm.set(a.m.subarray(i * 16, i * 16 + 16), k * 16);
-    if (dc) dc.set(a.c.subarray(i * 3, i * 3 + 3), k * 3);
-    k++;
+  for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++){
+    const r = a.runs.get(cy * a.CW + cx); if (!r) continue;
+    const len = r[1] - r[0];
+    dm.set(a.m.subarray(r[0] * 16, r[1] * 16), k * 16);
+    if (dc) dc.set(a.c.subarray(r[0] * 3, r[1] * 3), k * 3);
+    k += len;
   }
   im.count = k; im.instanceMatrix.needsUpdate = true;
   if (dc) im.instanceColor.needsUpdate = true;
@@ -890,6 +912,16 @@ function computeView(){
     _vp.copy(d).multiplyScalar(t).add(o);
     x0 = Math.min(x0, _vp.x); x1 = Math.max(x1, _vp.x); y0 = Math.min(y0, _vp.z); y1 = Math.max(y1, _vp.z);
   }
+  // v2.7: área QUADRADA em volta do ponto que a câmera olha, com raio = canto visível mais distante.
+  // Girar a câmera não muda esse raio, então a área já preparada continua valendo e nada é
+  // recalculado durante a rotação (antes cada giro refazia o recorte de dezenas de milhares de
+  // instâncias e causava os engasgos). Na visão do visitante mantém o retângulo exato.
+  if (R3.mode !== 'visitante'){
+    const cx = C.tx, cy = C.ty;
+    const rad = Math.max(Math.hypot(x0 - cx, y0 - cy), Math.hypot(x1 - cx, y0 - cy), Math.hypot(x0 - cx, y1 - cy), Math.hypot(x1 - cx, y1 - cy));
+    const rq = Math.ceil(rad / 4) * 4; // arredonda: pequenas mudanças de zoom/inclinação também não recalculam
+    x0 = cx - rq; x1 = cx + rq; y0 = cy - rq; y1 = cy + rq;
+  }
   // margem para objetos altos (árvores, prédios) que entram na tela por baixo
   VIEW.x0 = Math.max(-2, x0 - 3); VIEW.x1 = Math.min(FP.W + 2, x1 + 3); VIEW.y0 = Math.max(-2, y0 - 3); VIEW.y1 = Math.min(FP.H + 2, y1 + 4);
 }
@@ -897,7 +929,7 @@ function updateView(){
   computeView();
   const A = applied, V = VIEW;
   const inside = A.ok && V.x0 >= A.x0 && V.x1 <= A.x1 && V.y0 >= A.y0 && V.y1 <= A.y1;
-  const tooBig = A.ok && (A.x1 - A.x0) * (A.y1 - A.y0) > 2.6 * Math.max(40, (V.x1 - V.x0) * (V.y1 - V.y0));
+  const tooBig = A.ok && (A.x1 - A.x0) * (A.y1 - A.y0) > 3.2 * Math.max(40, (V.x1 - V.x0) * (V.y1 - V.y0));
   if (!inside || tooBig){
     // prepara uma área um pouco maior, para não refazer a cada passo da câmera
     const mx = Math.max(4, (V.x1 - V.x0) * .18), my = Math.max(4, (V.y1 - V.y0) * .18);
@@ -1181,19 +1213,19 @@ function updatePeople(G){
       // pernas: giram em torno do quadril
       qa.setFromAxisAngle(lat, a).multiply(_q2);
       V3.set(x - sin * side * s, base + .23 * s, y + cos * side * s);
-      S3.set(s, s, s); M4.compose(V3, qa, S3); pLeg.setMatrixAt(i * 2 + k, M4); pLeg.setColorAt(i * 2 + k, PC.set(PANTS[(id + 3) % PANTS.length]).convertSRGBToLinear());
+      S3.set(s, s, s); M4.compose(V3, qa, S3); pLeg.setMatrixAt(i * 2 + k, M4); pLeg.setColorAt(i * 2 + k, col(PANTS[(id + 3) % PANTS.length]));
       // braços
       qa.setFromAxisAngle(lat, -a * .8).multiply(_q2);
       const as = k ? .1 : -.1;
       V3.set(x - sin * as * s, base + .44 * s, y + cos * as * s);
-      S3.set(s, s, s); M4.compose(V3, qa, S3); pArm.setMatrixAt(i * 2 + k, M4); pArm.setColorAt(i * 2 + k, PC.set(skin).convertSRGBToLinear());
+      S3.set(s, s, s); M4.compose(V3, qa, S3); pArm.setMatrixAt(i * 2 + k, M4); pArm.setColorAt(i * 2 + k, col(skin));
     }
     S3.set(s, s, s);
-    V3.set(x, base + .22 * s, y); M4.compose(V3, _q2, S3); pTorso.setMatrixAt(i, M4); pTorso.setColorAt(i, PC.set(shirt).convertSRGBToLinear());
+    V3.set(x, base + .22 * s, y); M4.compose(V3, _q2, S3); pTorso.setMatrixAt(i, M4); pTorso.setColorAt(i, col(shirt));
     _sv.set(.075 * s, .082 * s, .075 * s);
-    V3.set(x, base + .54 * s, y); M4.compose(V3, _q2, _sv); pHead.setMatrixAt(i, M4); pHead.setColorAt(i, PC.set(skin).convertSRGBToLinear());
+    V3.set(x, base + .54 * s, y); M4.compose(V3, _q2, _sv); pHead.setMatrixAt(i, M4); pHead.setColorAt(i, col(skin));
     _sv.set(.08 * s, .07 * s, .08 * s);
-    V3.set(x - cos * .008, base + .55 * s, y - sin * .008); M4.compose(V3, _q2, _sv); pHair.setMatrixAt(i, M4); pHair.setColorAt(i, PC.set(hair).convertSRGBToLinear());
+    V3.set(x - cos * .008, base + .55 * s, y - sin * .008); M4.compose(V3, _q2, _sv); pHair.setMatrixAt(i, M4); pHair.setColorAt(i, col(hair));
   }
   pTorso.count = n; pHead.count = n; pHair.count = n; pLeg.count = n * 2; pArm.count = n * 2;
   [pTorso, pHead, pHair, pLeg, pArm].forEach(m => { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; });
@@ -1287,7 +1319,7 @@ R3.draw = function(dt){
   perfSample(dt);
   sigTimer -= dt;
   if (sigTimer <= 0 || !prev.ground){
-    sigTimer = .25;
+    sigTimer = .5; // v2.7: verificação de mudanças 2×/s (antes 4×/s)
     let os = 0, oc = 0; for (const k in G.objects){ os += +k; oc++; }
     const tChanged = updateTerrain(G, !prev.ground);
     const dsig = oc + ':' + os;
@@ -1296,7 +1328,9 @@ R3.draw = function(dt){
     if (es !== encSig){ encSig = es; rebuildFences(G); }
     const gs = dsig + '|' + es;
     if (tChanged || gs !== grassSig){ grassSig = gs; rebuildGrass(G); }
-    let sk = ''; for (const k in G.enclosures){ const e = G.enclosures[k]; sk += k + e.name + (e.sign ? e.sign.x + ',' + e.sign.y + ',' + e.sign.dx + ',' + e.sign.dy : '') + FP.World.encSpecies(G, e).join(',') + ';'; }
+    // v2.7: espécies por recinto numa única passada pelos animais (antes: um filtro por recinto)
+    const spBy = {}; for (const a of G.animals){ if (a.quar) continue; const l = spBy[a.enc] || (spBy[a.enc] = []); if (l.indexOf(a.sp) < 0) l.push(a.sp); }
+    let sk = ''; for (const k in G.enclosures){ const e = G.enclosures[k]; sk += k + e.name + (e.sign ? e.sign.x + ',' + e.sign.y + ',' + e.sign.dx + ',' + e.sign.dy : '') + (spBy[k] ? spBy[k].sort().join(',') : '') + ';'; }
     if (sk !== signKey){ signKey = sk; rebuildSigns(G); }
   }
   if (Math.abs(FP.Cam.x - C.syncX) > .5 || Math.abs(FP.Cam.y - C.syncY) > .5){ C.tx = FP.Cam.x / T; C.ty = FP.Cam.y / T; }
@@ -1309,10 +1343,11 @@ R3.draw = function(dt){
     camera.lookAt(C.tx, 0, C.ty);
   }
   if (Math.abs(camera.fov - C.fov) > .01) camera.fov = C.fov;
-  camera.near = R3.mode === 'visitante' ? .04 : Math.max(.08, C.dist * .015); camera.far = 1500; camera.updateProjectionMatrix();
   const vq = Q().view;
   scene.fog.near = (R3.mode === 'visitante' ? 30 : C.dist * 2 + 25) * vq; scene.fog.far = (R3.mode === 'visitante' ? 160 : C.dist * 7 + 160) * vq;
-  if (vq < 1){ camera.far = scene.fog.far + 30; camera.updateProjectionMatrix(); }
+  // v2.7: a matriz de projeção só é refeita quando algo mudou
+  const nNear = R3.mode === 'visitante' ? .04 : Math.max(.08, C.dist * .015), nFar = vq < 1 ? scene.fog.far + 30 : 1500;
+  if (camera.near !== nNear || camera.far !== nFar || camera.fov !== camLastFov){ camera.near = nNear; camera.far = nFar; camLastFov = camera.fov; camera.updateProjectionMatrix(); }
   updateView();
   // v2.4: troca de detalhe da decoração pela distância da câmera
   const farT = R3.mode !== 'visitante' && C.dist > Q().lodT;
@@ -1333,8 +1368,16 @@ R3.draw = function(dt){
   updateAnimals(G, dt);
   updatePeople(G);
   updateCars(dt);
+  // v2.7: sombras refeitas a cada 3 quadros, ou na hora quando o ponto de vista se desloca/aproxima.
+  // Só girar a câmera não exige refazer o mapa de sombras a cada quadro.
+  if (renderer.shadowMap.enabled){
+    shFrame++;
+    const moved = Math.abs(C.tx - shPos.x) > .05 || Math.abs(C.ty - shPos.y) > .05 || Math.abs(C.dist - shPos.d) > .4 || R3.mode === 'visitante' || R3.mode === 'seguir';
+    if (moved || shFrame % 3 === 0){ renderer.shadowMap.needsUpdate = true; shPos.x = C.tx; shPos.y = C.ty; shPos.d = C.dist; }
+  }
   renderer.render(scene, camera);
 };
+let shFrame = 0, camLastFov = -1; const shPos = {x: -1, y: -1, d: -1};
 function updateCameraMode(G, dt){
   if (R3.mode === 'seguir'){
     const sel = FP.UI.selected && FP.UI.selected.type === 'animal' ? G.animals.find(a => a.id === FP.UI.selected.id) : null;

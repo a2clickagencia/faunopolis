@@ -441,7 +441,7 @@ function drawEncSign(G, e, showName){
   g.fillStyle = '#FFF4DE'; g.fillRect(px - 7, py - 4.2, 9, 1.2); g.fillRect(px - 7, py - 1.8, 13, 1.2);
   if (showName){
     const n = sps.length ? ' · ' + sps.slice(0, 3).map(sp => FP.SPECIES[sp].nome.split(/[- (]/)[0]).join(', ') : '';
-    label(px, py - 17, '🪧 ' + e.name + n, '#FFF4DE', 'rgba(31,107,74,.92)', 11);
+    label(px, py - 17, '🏷️ ' + e.name + n, '#FFF4DE', 'rgba(31,107,74,.92)', 11);
   }
 }
 function label(x, y, txt, fg, bg, size){

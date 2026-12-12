@@ -6,7 +6,7 @@
 'use strict';
 const FP = window.FP = {};
 
-FP.VERSION = '7.1.0';
+FP.VERSION = '2.7.0';
 FP.TILE = 32;            // pixels por tile no zoom 1
 FP.W = 160;              // largura do mapa (tiles) — v2.0: mapa 4,8x maior
 FP.H = 120;              // altura do mapa (tiles)
@@ -274,6 +274,40 @@ FP.DECOS = {
   luminaria:   {nome:'Luminária de jardim',custo:60,  planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, luz:true, alcance:2, naBorda:true},
   holofote:    {nome:'Holofote do recinto',custo:220, planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, luz:true, alcance:5, soRecinto:true, stage:2},
   placa:       {nome:'Placa educativa',    custo:150, planta:false, biomas:[], beleza:2, copa:false, bloqueia:false, foraRecinto:true, educa:true, naBorda:true},
+  /* v2.7: DECORAÇÃO DO PARQUE — áreas de visitantes (fora dos recintos). Todos somam beleza. */
+  topiaria:        {nome:'Topiaria redonda',          custo:220, planta:false, biomas:[], beleza:6,  copa:false, bloqueia:true, foraRecinto:true, orn:'arvore'},
+  topiaria_animal: {nome:'Topiaria de elefante',      custo:480, planta:false, biomas:[], beleza:9,  copa:false, bloqueia:true, foraRecinto:true, orn:'arvore'},
+  palmeira_imperial:{nome:'Palmeira imperial',        custo:260, planta:false, biomas:[], beleza:6,  copa:true,  bloqueia:true, foraRecinto:true, orn:'arvore'},
+  jacaranda:       {nome:'Jacarandá florido',         custo:300, planta:false, biomas:[], beleza:7,  copa:true,  bloqueia:true, foraRecinto:true, orn:'arvore'},
+  arvore_outono:   {nome:'Bordo ornamental',          custo:280, planta:false, biomas:[], beleza:7,  copa:true,  bloqueia:true, foraRecinto:true, orn:'arvore', stage:2},
+  cerca_viva:      {nome:'Cerca viva podada',         custo:70,  planta:false, biomas:[], beleza:3,  copa:false, bloqueia:true, foraRecinto:true, orn:'arbusto'},
+  sebe_florida:    {nome:'Sebe de hortênsias',        custo:95,  planta:false, biomas:[], beleza:4,  copa:false, bloqueia:true, foraRecinto:true, orn:'arbusto'},
+  cerca_madeira:   {nome:'Cerca decorativa de madeira',custo:40, planta:false, biomas:[], beleza:2,  copa:false, bloqueia:true, foraRecinto:true, orn:'cerca'},
+  gradil:          {nome:'Gradil de ferro',           custo:75,  planta:false, biomas:[], beleza:3,  copa:false, bloqueia:true, foraRecinto:true, orn:'cerca'},
+  cerca_bambu:     {nome:'Cerca de bambu',            custo:55,  planta:false, biomas:[], beleza:3,  copa:false, bloqueia:true, foraRecinto:true, orn:'cerca'},
+  banco_jardim:    {nome:'Banco de jardim (enfeite)', custo:240, planta:false, biomas:[], beleza:4,  copa:false, bloqueia:true, foraRecinto:true, orn:'mobiliario', desc:'Banco ornamental de ferro e madeira. Para o descanso dos visitantes use o Banco das instalações.'},
+  lixeira_reciclagem:{nome:'Lixeiras de reciclagem',  custo:180, planta:false, biomas:[], beleza:1,  copa:false, bloqueia:true, foraRecinto:true, orn:'mobiliario', lixeira:true, desc:'Funciona como lixeira (reduz o lixo num raio de 6 tiles) e ainda enfeita.'},
+  vaso_flores:     {nome:'Vaso de flores',            custo:55,  planta:false, biomas:[], beleza:3,  copa:false, bloqueia:true, foraRecinto:true, orn:'canteiro'},
+  canteiro_tulipas:{nome:'Canteiro de tulipas',       custo:80,  planta:false, biomas:[], beleza:5,  copa:false, bloqueia:false, foraRecinto:true, orn:'canteiro'},
+  canteiro_girassol:{nome:'Canteiro de girassóis',    custo:90,  planta:false, biomas:[], beleza:5,  copa:false, bloqueia:false, foraRecinto:true, orn:'canteiro'},
+  canteiro_lavanda:{nome:'Canteiro de lavanda',       custo:90,  planta:false, biomas:[], beleza:5,  copa:false, bloqueia:false, foraRecinto:true, orn:'canteiro'},
+  roseiral:        {nome:'Roseiral',                  custo:120, planta:false, biomas:[], beleza:6,  copa:false, bloqueia:true, foraRecinto:true, orn:'canteiro'},
+  jardim_suculentas:{nome:'Jardim de suculentas',     custo:240, planta:false, biomas:[], beleza:6,  copa:false, bloqueia:false, foraRecinto:true, orn:'jardim'},
+  jardim_tropical: {nome:'Jardim tropical',           custo:380, planta:false, biomas:[], beleza:8,  copa:false, bloqueia:true, foraRecinto:true, orn:'jardim'},
+  jardim_zen:      {nome:'Jardim zen',                custo:520, planta:false, biomas:[], beleza:9,  copa:false, bloqueia:false, foraRecinto:true, orn:'jardim', stage:2},
+  laguinho:        {nome:'Laguinho de carpas',        custo:900, planta:false, biomas:[], beleza:10, copa:false, bloqueia:true, foraRecinto:true, orn:'agua', stage:2},
+  espelho_agua:    {nome:'Espelho d\'água',           custo:1100,planta:false, biomas:[], beleza:11, copa:false, bloqueia:true, foraRecinto:true, orn:'agua', stage:2},
+  fonte_pedra:     {nome:'Fonte de pedra',            custo:700, planta:false, biomas:[], beleza:9,  copa:false, bloqueia:true, foraRecinto:true, orn:'agua'},
+  arco_flores:     {nome:'Arco de flores',            custo:700, planta:false, biomas:[], beleza:10, copa:false, bloqueia:false, foraRecinto:true, orn:'arco', naBorda:false, desc:'Pode ficar sobre o caminho: os visitantes passam por baixo.', sobreCaminho:true},
+  portico:         {nome:'Pórtico temático',          custo:650, planta:false, biomas:[], beleza:9,  copa:false, bloqueia:false, foraRecinto:true, orn:'arco', desc:'Pode ficar sobre o caminho: os visitantes passam por baixo.', sobreCaminho:true},
+  pergolado:       {nome:'Pergolado com trepadeiras', custo:800, planta:false, biomas:[], beleza:10, copa:false, bloqueia:false, foraRecinto:true, orn:'arco', desc:'Pode ficar sobre o caminho: os visitantes passam por baixo.', sobreCaminho:true, stage:2},
+  mastro_bandeira: {nome:'Mastro com bandeira',       custo:300, planta:false, biomas:[], beleza:5,  copa:false, bloqueia:true, foraRecinto:true, orn:'bandeira'},
+  bandeirolas:     {nome:'Varal de bandeirolas',      custo:150, planta:false, biomas:[], beleza:4,  copa:false, bloqueia:false, foraRecinto:true, orn:'bandeira', sobreCaminho:true, desc:'Pode ficar sobre o caminho.'},
+  relogio_praca:   {nome:'Relógio de praça',          custo:1200,planta:false, biomas:[], beleza:10, copa:false, bloqueia:true, foraRecinto:true, orn:'monumento', stage:2},
+  totem:           {nome:'Totem de animais',          custo:600, planta:false, biomas:[], beleza:8,  copa:false, bloqueia:true, foraRecinto:true, orn:'monumento'},
+  escultura_folha: {nome:'Escultura de folha',        custo:500, planta:false, biomas:[], beleza:8,  copa:false, bloqueia:true, foraRecinto:true, orn:'monumento'},
+  coreto:          {nome:'Coreto',                    custo:2400,planta:false, biomas:[], beleza:15, copa:false, bloqueia:true, foraRecinto:true, orn:'monumento', stage:3},
+  casa_passaros:   {nome:'Casinha de passarinho',     custo:70,  planta:false, biomas:[], beleza:3,  copa:false, bloqueia:true, foraRecinto:true, orn:'mobiliario'},
   /* v7.1: BRINQUEDOS para os animais (dentro dos recintos). gosto: grupos de espécies que adoram o brinquedo */
   bola:          {nome:'Bola de enriquecimento', custo:80,  planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['todos']},
   caixa_petiscos:{nome:'Caixa de petiscos',      custo:90,  planta:false, biomas:[], beleza:0, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['todos']},

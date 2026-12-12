@@ -61,6 +61,7 @@ W.newGame = function(mode, parkName){
     }
     G.rep = 40;
   }
+  W.fixLotPrices(G);
   W.refreshNetwork(G);
   FP.Market.refresh(true);
   return G;
@@ -218,9 +219,8 @@ W.chunkBuyable = (G, cx, cy) => {
 W.ownedChunks = G => { let n = 0; for (let cy = 0; cy * FP.CHUNK < FP.H; cy++) for (let cx = 0; cx * FP.CHUNK < FP.W; cx++) if (W.chunkOwned(G, cx, cy)) n++; return n; };
 /* v2.6: preço por lote conforme o terreno e a localização, com aumento bem suave.
    Antes cada lote comprado deixava TODOS os outros 11% mais caros (exponencial).
-   Agora: base R$ 5.000 + 1,5% por lote já comprado (no máximo +60%), e cada lote tem
-   o seu preço: água/floresta e lotes perto da entrada custam mais; terreno simples e
-   distante custa menos. */
+   Cada lote tem o seu preço: água/floresta e lotes perto da entrada custam mais; terreno
+   simples e distante custa menos. (v2.7: sem nenhum acréscimo por lote comprado.) */
 W.chunkInfo = function(G, cx, cy){
   let water = 0, wild = 0, n = 0;
   for (let y = cy * FP.CHUNK; y < (cy + 1) * FP.CHUNK; y++) for (let x = cx * FP.CHUNK; x < (cx + 1) * FP.CHUNK; x++){
@@ -232,14 +232,22 @@ W.chunkInfo = function(G, cx, cy){
   const dist = Math.hypot(cx + .5 - gx, cy + .5 - gy);
   return {water: water / Math.max(1, n), wild: wild / Math.max(1, n), dist};
 };
+/* v2.7: preço FIXO por lote. Cada lote tem o seu valor (terreno e localização), calculado uma
+   única vez e guardado no jogo (G.lotPrices). Comprar um lote não encarece mais os outros. */
 W.chunkPrice = function(G, cx, cy){
-  const grow = 1 + Math.min(.6, Math.max(0, W.ownedChunks(G) - 9) * .015);
-  let f = 1;
-  if (cx !== undefined){
+  if (cx === undefined) return 5000;
+  const k = cx + ',' + cy;
+  if (!G.lotPrices) G.lotPrices = {};
+  let p = G.lotPrices[k];
+  if (p === undefined){
     const c = W.chunkInfo(G, cx, cy);
-    f = .85 + c.water * .5 + c.wild * .25 + (c.dist < 4 ? .2 : c.dist < 7 ? .08 : 0);
+    const f = .85 + c.water * .5 + c.wild * .25 + (c.dist < 4 ? .2 : c.dist < 7 ? .08 : 0);
+    p = G.lotPrices[k] = Math.round(5000 * f / 100) * 100;
   }
-  return Math.round(5000 * grow * f / 100) * 100;
+  return p;
+};
+W.fixLotPrices = function(G){
+  for (let cy = 0; cy * FP.CHUNK < FP.H; cy++) for (let cx = 0; cx * FP.CHUNK < FP.W; cx++) W.chunkPrice(G, cx, cy);
 };
 W.buyChunk = function(G, cx, cy){
   if (!W.chunkBuyable(G, cx, cy)) return {ok:false, msg:'Este lote não pode ser comprado (precisa ser vizinho do seu terreno).'};
@@ -266,7 +274,7 @@ W.canPlaceObject = function(G, kind, type, x, y){
     if (G.road[i]) return {ok:false, msg:'Não é possível construir na estrada.'};
     // v2.0: postes de luz e placas podem ficar na borda do caminho, sem bloquear a passagem
     // v2.3: banco, lixeira e ponto de informação também podem ficar no próprio caminho
-    if (G.path[i] && !(kind === 'deco' && def.naBorda) && !(kind === 'building' && def.noCaminho)) return {ok:false, msg:'Há um caminho aqui.'};
+    if (G.path[i] && !(kind === 'deco' && (def.naBorda || def.sobreCaminho)) && !(kind === 'building' && def.noCaminho)) return {ok:false, msg:'Há um caminho aqui.'};
     if (G.obj[i] >= 0) return {ok:false, msg:'Espaço ocupado.'};
     const water = G.ground[i] === FP.T.agua;
     if (kind === 'building'){

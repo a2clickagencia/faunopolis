@@ -294,3 +294,9 @@ body.mode3d #game{background:transparent}
 .bulk-move{display:flex;gap:8px;align-items:center;margin:8px 0}
 .bulk-move select{flex:1;min-width:0;padding:8px;border-radius:10px;background:#142227;color:#eef;border:1px solid var(--ui-line)}
 .btn[disabled]{opacity:.45;pointer-events:none}
+
+/* v2.7: finanças — subtotal e total das receitas */
+table.kv tr.subtotal td{border-top:1px solid rgba(255,244,222,.25);color:var(--ouro-savana)}
+table.kv tr.total td{border-top:1px solid rgba(255,244,222,.25);font-weight:800}
+table.kv tr.sub td{font-size:11.5px;color:var(--ui-muted)}
+table.kv td:last-child{white-space:nowrap}
