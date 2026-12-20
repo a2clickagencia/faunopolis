@@ -42,6 +42,7 @@ function chunkSig(G, cx, cy, full){
   const m = full ? 2 : 0;
   const xs = Math.max(0, cx * CH - m), xe = Math.min(FP.W, cx * CH + CH + m), ys = Math.max(0, cy * CH - m), ye = Math.min(FP.H, (cy + 1) * CH + m);
   for (let y = ys; y < ye; y++){ let i = y * FP.W + xs; const e = y * FP.W + xe; for (; i < e; i++){ h = (h * 31 + G.ground[i] * 4 + G.path[i] * 2 + G.road[i]) | 0; if (full) h = (h * 17 + G.obj[i] * 3 + G.enc[i] + (R.cageSet.has(G.enc[i]) ? 9973 : 0)) | 0; } }
+  if (full) h = (h * 31 + (G.fenceVersion || 0)) | 0; // v2.8: girar uma cerca refaz o pedaço
   return h;
 }
 let chunkBuilds = 0;   // pedaços montados neste quadro (o resto espera o próximo, para não travar)
@@ -509,10 +510,24 @@ function drawFences(G, x0, y0, x1, y1){
   g.fill();
 }
 
+/* v2.8: peça de cerca/portão desenhada por braços (meio tile cada): l/o no eixo horizontal,
+   n/s no vertical. O desenho original é horizontal; o vertical é o mesmo girado 90°. */
+R.drawFencePiece = function(gc, s, cx, cy, arms){
+  const H = s.half, img = s.c;
+  const part = (rot, half) => { // half: -1 = metade oeste do desenho, +1 = metade leste
+    gc.save(); gc.translate(cx, cy); if (rot) gc.rotate(Math.PI / 2);
+    gc.beginPath(); gc.rect(half < 0 ? -H : 0, -H, H, H * 2); gc.clip();
+    gc.drawImage(img, -H, -H, H * 2, H * 2); gc.restore();
+  };
+  if (arms.w && arms.e) part(0, -1), part(0, 1); else { if (arms.w) part(0, -1); if (arms.e) part(0, 1); }
+  // girado +90°: a metade "leste" do desenho vai para o sul e a "oeste" para o norte
+  if (arms.n) part(1, -1); if (arms.s) part(1, 1);
+};
 function drawObject(G, o){
   if (o.kind === 'deco'){
     const d = FP.DECOS[o.type];
     const s = S.deco(o.type, o.variant % 3);
+    if (d.cerca){ R.drawFencePiece(g, s, (o.x + .5) * T, (o.y + .5) * T, FP.World.fenceArms(G, o)); return; }
     const [ox, oy] = d.naBorda ? FP.World.borderOffset(G, o.x, o.y) : [0, 0];
     const cx = (o.x + .5 + ox) * T, cy = (o.y + .5 + oy) * T;
     if (d.copa){

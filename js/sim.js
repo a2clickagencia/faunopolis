@@ -62,6 +62,7 @@ Sim.daily = function(){
   G.stats.visitorsToday = 0; G.stats.satSum = 0; G.stats.satN = 0; G.stats.carsToday = 0; G.stats.guidedToday = 0; G.stats.turnedAway = 0;
   // sistemas diários
   FP.Animals.daily();
+  FP.Seasonal.daily(G); // v2.8
   FP.Health.daily();
   FP.Economy.autoBuyFood();
   FP.Market.refresh(false);

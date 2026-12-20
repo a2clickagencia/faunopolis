@@ -463,7 +463,8 @@ function buildStatic(){
   });
   roadMesh = new THREE.Mesh(new THREE.BufferGeometry(), matRoad); roadMesh.receiveShadow = true; roadMesh.frustumCulled = false; scene.add(roadMesh);
   curbMesh = new THREE.InstancedMesh(M3.S.rbox(1, .07, .1, .025, 1), matCurb, 24000);
-  curbMesh.receiveShadow = true; curbMesh.castShadow = false; // v2.7: meio-fio baixo não precisa projetar sombra curbMesh.frustumCulled = false; curbMesh.count = 0; scene.add(curbMesh);
+  curbMesh.receiveShadow = true; curbMesh.castShadow = false; /* v2.7: meio-fio baixo não projeta sombra */
+  curbMesh.frustumCulled = false; curbMesh.count = 0; scene.add(curbMesh);
   // faixas da estrada
   lineMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), PBR({color: col('#f2d14b'), roughness: .6}), 600);
   lineMesh.frustumCulled = false; lineMesh.count = 0; scene.add(lineMesh);
@@ -472,7 +473,9 @@ function buildStatic(){
   // --- cercas ---
   const rail = new THREE.CylinderGeometry(.028, .028, 1, 5); rail.rotateZ(Math.PI / 2);
   fenceMesh = new THREE.InstancedMesh(rail, matFence, 40000);
-  fenceMesh.castShadow = false; fenceMesh.receiveShadow = true; // v2.7: só os postes projetam sombra fenceMesh.frustumCulled = false; fenceMesh.count = 0; scene.add(fenceMesh);
+  fenceMesh.castShadow = false; fenceMesh.receiveShadow = true; /* só os postes projetam sombra */
+  // v2.8: a v2.7 deixou esta linha dentro de um comentário e o alambrado nunca era adicionado à cena 3D
+  fenceMesh.frustumCulled = false; fenceMesh.count = 0; scene.add(fenceMesh);
   const postG = M3.S.lathe('fpost', [[0, 0], [.055, 0], [.05, .88], [.035, .96], [0, .98]], 10);
   postMesh = new THREE.InstancedMesh(postG, matPost, 20000);
   postMesh.castShadow = true; postMesh.receiveShadow = true; postMesh.frustumCulled = false; postMesh.count = 0; scene.add(postMesh);
@@ -824,10 +827,21 @@ function rebuildDecos(G){
   });
   Object.keys(groups).forEach(k => {
     const [type, vv] = k.split('|'); const list = groups[k], d = FP.DECOS[type];
-    const im = new THREE.InstancedMesh(M3.decoGeo(type, +vv), matStd, list.length);
+    // v2.8: cercas e portões viram uma ou mais peças (braços de meio tile) ligadas às vizinhas
+    const fenceParts = d.cerca ? list.map(o => { const a = FP.World.fenceArms(G, o), P = [];
+      if (a.e && a.w) P.push([0, 0, 0, 1]); else { if (a.w) P.push([-.25, 0, 0, .5]); if (a.e) P.push([.25, 0, 0, .5]); }
+      if (a.n && a.s) P.push([0, 0, Math.PI / 2, 1]); else { if (a.n) P.push([0, -.25, Math.PI / 2, .5]); if (a.s) P.push([0, .25, Math.PI / 2, .5]); }
+      return P; }) : null;
+    const nInst = fenceParts ? fenceParts.reduce((n, P) => n + P.length, 0) : list.length;
+    const im = new THREE.InstancedMesh(M3.decoGeo(type, +vv), matStd, Math.max(1, nInst));
     im.userData.hi = im.geometry; im.userData.dk = [type, +vv]; im.userData.lo = null; im.userData.isLo = false;
     im.castShadow = !(type === 'flores' || type === 'aguape' || type === 'boia'); im.receiveShadow = true;
-    list.forEach((o, i) => {
+    if (fenceParts){
+      let k = 0;
+      list.forEach((o, i) => { const base = G.path[U.idx(o.x, o.y)] ? .03 : 0; fenceParts[i].forEach(([dx, dz, ry, sx]) => {
+        V3.set(o.x + .5 + dx, base, o.y + .5 + dz); Q0.setFromAxisAngle(_up(), ry); S3.set(sx, 1, 1); M4.compose(V3, Q0, S3); im.setMatrixAt(k++, M4); }); });
+      im.count = k;
+    } else list.forEach((o, i) => {
       const [ox, oz] = d.naBorda ? FP.World.borderOffset(G, o.x, o.y) : [0, 0];
       const plant = d.planta && !d.naAgua;
       const sc = plant ? .85 + U.hash(o.x, o.y, 5) * .35 : 1;
@@ -1322,7 +1336,7 @@ R3.draw = function(dt){
     sigTimer = .5; // v2.7: verificação de mudanças 2×/s (antes 4×/s)
     let os = 0, oc = 0; for (const k in G.objects){ os += +k; oc++; }
     const tChanged = updateTerrain(G, !prev.ground);
-    const dsig = oc + ':' + os;
+    const dsig = oc + ':' + os + ':' + (G.fenceVersion || 0);
     if (dsig !== decoSig){ decoSig = dsig; rebuildDecos(G); rebuildBuildings(G); }
     let es = ''; for (const k in G.enclosures){ const e = G.enclosures[k]; es += k + ':' + e.tiles.length + ':' + e.minX + ':' + e.minY + ':' + e.maxX + (FP.Render.cageSet && FP.Render.cageSet.has(e.id) ? 'c' : '') + ';'; }
     if (es !== encSig){ encSig = es; rebuildFences(G); }

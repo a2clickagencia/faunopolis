@@ -23,7 +23,7 @@ SV.serialize = function(){
   const o = {};
   Object.keys(G).forEach(k => {
     if (TYPED.includes(k)) o[k] = {t: G[k].constructor.name, b: b64enc(G[k])};
-    else if (k === 'reach' || k === 'pathBeauty') return;
+    else if (k === 'reach' || k === 'pathBeauty' || k === 'reachStaff' || k === 'staffOnly') return; // v2.8: recalculados ao carregar
     else o[k] = G[k];
   });
   o.visitors = []; // visitantes não são salvos (o dia recomeça com novos visitantes)

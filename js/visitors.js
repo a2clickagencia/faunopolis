@@ -111,7 +111,7 @@ function decide(v){
   for (const [need, th] of order){
     if (n[need] < th && !(v.noFac[need] > t)){
       const m = doorMap[need];
-      const p = m.size ? Wd().bfs(G, v.tile, i => m.has(i)) : null;
+      const p = m.size ? Wd().bfs(G, v.tile, i => m.has(i), 0, G.staffOnly) : null;
       if (p){ v.path = p; v.goal = {type: 'fac', need, obj: m.get(p.length ? p[p.length - 1] : v.tile)}; return; }
       v.noFac[need] = t + 1.5;
       if (!v.complained[need]){ v.complained[need] = 1; V.comment(need); bubble(v, need === 'fome' ? '🍔❓' : need === 'sede' ? '🥤❓' : need === 'banheiro' ? '🚻❗' : '🪑❓'); v.happy -= 8; }
@@ -119,7 +119,7 @@ function decide(v){
   }
   // v2.7: compras e lanches também no meio do passeio (antes só depois de ver todos os recintos)
   if (v.money > 25 && !v.shopped && v.seen.length >= 2 && doorMap.compras.size && Math.random() < .2){
-    const ps = Wd().bfs(G, v.tile, i => doorMap.compras.has(i));
+    const ps = Wd().bfs(G, v.tile, i => doorMap.compras.has(i), 0, G.staffOnly);
     if (ps){ v.path = ps; v.goal = {type: 'fac', need: 'compras', obj: doorMap.compras.get(ps.length ? ps[ps.length - 1] : v.tile)}; return; }
   }
   // recinto ainda não visto — v2.7: escolhe entre TODOS os recintos alcançáveis (não só o mais
@@ -127,12 +127,17 @@ function decide(v){
   // público se espalha pelo zoológico inteiro em vez de ficar preso à primeira fileira.
   const target = pickEnclosure(v);
   if (target !== null){
-    const p = Wd().bfs(G, v.tile, i => { const l = viewMap.get(i); return l && l.indexOf(target) >= 0; });
-    if (p){ v.path = p; v.goal = {type: 'view', enc: target}; goingTo.set(target, (goingTo.get(target) || 0) + 1); return; }
+    // v2.8: em vez de parar no PRIMEIRO ponto de onde o recinto aparece (em recintos grandes era
+    // sempre a mesma borda, perto da entrada, e o público se amontoava ali), cada visitante escolhe
+    // um ponto de observação perto dos animais, com sorteio — e o público se espalha pelo caminho.
+    const spot = pickViewSpot(G, G.enclosures[target]);
+    let p = spot >= 0 ? (spot === v.tile ? [] : Wd().bfs(G, v.tile, i => i === spot, 0, G.staffOnly)) : null;
+    if (!p) p = Wd().bfs(G, v.tile, i => { const l = viewMap.get(i); return l && l.indexOf(target) >= 0; }, 0, G.staffOnly);
+    if (p){ v.path = p; v.goal = {type: 'view', enc: target}; goingTo.set(target, (goingTo.get(target) || 0) + 1); if (!p.length) arrive(v); return; }
   }
   // compras
   if (v.money > 25 && Math.random() < .35 && doorMap.compras.size && !v.shopped){
-    const ps = Wd().bfs(G, v.tile, i => doorMap.compras.has(i));
+    const ps = Wd().bfs(G, v.tile, i => doorMap.compras.has(i), 0, G.staffOnly);
     if (ps){ v.path = ps; v.goal = {type: 'fac', need: 'compras', obj: doorMap.compras.get(ps.length ? ps[ps.length - 1] : v.tile)}; return; }
   }
   if (v.seen.length === 0 && t - v.entered > 1 && !v.complained.poucos){ v.complained.poucos = 1; V.comment('poucos'); v.happy -= 10; }
@@ -141,7 +146,7 @@ function decide(v){
   let c = v.tile; const walk = [];
   for (let k = 0; k < U.randi(4, 10); k++){
     const x = U.ix(c), y = U.iy(c);
-    const opts = Wd().N4.map(([dx, dy]) => [x + dx, y + dy]).filter(([a, b]) => U.inMap(a, b) && G.path[U.idx(a, b)]).map(([a, b]) => U.idx(a, b)).filter(j => walk.length < 2 || j !== walk[walk.length - 2]);
+    const opts = Wd().N4.map(([dx, dy]) => [x + dx, y + dy]).filter(([a, b]) => U.inMap(a, b) && G.path[U.idx(a, b)] && !(G.staffOnly && G.staffOnly[U.idx(a, b)])).map(([a, b]) => U.idx(a, b)).filter(j => walk.length < 2 || j !== walk[walk.length - 2]);
     if (!opts.length) break;
     c = U.pick(opts); walk.push(c);
   }
@@ -154,7 +159,7 @@ let dfDist = null, dfMark = null, dfQ = null, dfStamp = 0;
 function pickEnclosure(v){
   const G = FP.G, n = G.path.length, MW = FP.W, MH = FP.H, path = G.path;
   if (!dfDist || dfDist.length !== n){ dfDist = new Int32Array(n); dfMark = new Uint32Array(n); dfQ = new Int32Array(n); dfStamp = 0; }
-  const st = ++dfStamp;
+  const st = ++dfStamp, block = G.staffOnly;
   const best = new Map();
   let h = 0, t = 1; dfQ[0] = v.tile; dfMark[v.tile] = st; dfDist[v.tile] = 0;
   while (h < t){
@@ -166,7 +171,7 @@ function pickEnclosure(v){
       const nx = x + Wd().N4[k][0], ny = y + Wd().N4[k][1];
       if (nx < 0 || ny < 0 || nx >= MW || ny >= MH) continue;
       const j = ny * MW + nx;
-      if (!path[j] || dfMark[j] === st) continue;
+      if (!path[j] || dfMark[j] === st || (block && block[j])) continue;
       dfMark[j] = st; dfDist[j] = d + 1; dfQ[t++] = j;
     }
   }
@@ -179,6 +184,16 @@ function pickEnclosure(v){
     if (s < ps){ ps = s; pick = e; }
   });
   return pick;
+}
+/* v2.8: ponto de observação de um recinto — perto de um animal sorteado (ou qualquer um, se vazio) */
+function pickViewSpot(G, enc){
+  if (!enc || !enc.viewTiles.length) return -1;
+  const vt = enc.viewTiles, as = Wd().encAnimals(G, enc);
+  if (!as.length) return U.pick(vt);
+  const a = U.pick(as);
+  let best = -1, bd = Infinity;
+  for (const i of vt){ const d = U.dist(U.ix(i) + .5, U.iy(i) + .5, a.x, a.y) + U.rand(0, 3); if (d < bd){ bd = d; best = i; } }
+  return best;
 }
 function goLeave(v){
   const G = FP.G;
@@ -287,7 +302,7 @@ V.update = function(dtGame){
       v.ft += dtGame * 3;
       while (step > 0 && v.path.length){
       const nxt = v.path[0];
-      if (!G.path[nxt]){ v.path = []; break; }
+      if (!G.path[nxt] || (v.state !== 'leaving' && G.staffOnly && G.staffOnly[nxt])){ v.path = []; break; }
       const tx = U.ix(nxt) + .5 + v.ox, ty = U.iy(nxt) + .5 + v.oy;
       const d = U.dist(v.x, v.y, tx, ty);
       v.h = Math.atan2(ty - v.y, tx - v.x);
@@ -364,15 +379,17 @@ V.updateStaff = function(dtGame){
     }
     // novo destino
     let cur = s.tile;
-    if (cur === undefined || cur < 0 || !G.path[cur]){ cur = Wd().nearestPath(G, s.x, s.y); if (cur < 0) continue; s.tile = cur; s.x = U.ix(cur) + .5; s.y = U.iy(cur) + .5; }
+    if (cur === undefined || cur < 0 || !G.path[cur]){ cur = Wd().nearestPath(G, s.x, s.y, true); if (cur < 0) continue; s.tile = cur; s.x = U.ix(cur) + .5; s.y = U.iy(cur) + .5; }
     let target = null;
-    const encs = Object.values(G.enclosures).filter(e => e.viewTiles.length);
+    // v2.8: a equipe também usa os caminhos da área reservada (atrás dos portões de funcionários)
+    const tilesOf = e => (e.staffTiles && e.staffTiles.length ? e.staffTiles : e.viewTiles);
+    const encs = Object.values(G.enclosures).filter(e => tilesOf(e).length);
     if (s.role !== 'guia' && s.role !== 'administrador' && encs.length){
-      const e = s.assign >= 0 && G.enclosures[s.assign] && G.enclosures[s.assign].viewTiles.length ? G.enclosures[s.assign] : U.pick(encs);
-      target = U.pick(e.viewTiles); s.target = e.id;
+      const e = s.assign >= 0 && G.enclosures[s.assign] && tilesOf(G.enclosures[s.assign]).length ? G.enclosures[s.assign] : U.pick(encs);
+      target = U.pick(tilesOf(e)); s.target = e.id;
     } else {
       const doors = Object.values(G.objects).filter(o => o.door >= 0);
-      target = doors.length && Math.random() < .5 ? U.pick(doors).door : (encs.length ? U.pick(U.pick(encs).viewTiles) : G.gate);
+      target = doors.length && Math.random() < .5 ? U.pick(doors).door : (encs.length ? U.pick(tilesOf(U.pick(encs))) : G.gate);
       s.target = null;
     }
     const p = Wd().bfs(G, cur, i => i === target);

@@ -573,6 +573,17 @@ Object.assign(drawers, {
   sebe_florida(g, r){ g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(-14, -4, 31, 13); g.fillStyle = '#336f36'; g.beginPath(); g.roundRect(-16, -7, 32, 13, 4); g.fill(); flowers(g, r, 14, 9, ['#7fa8e8', '#b48bdc', '#f49ac1', '#9fc0f0'], 2.6); },
   cerca_madeira(g, r){ g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(-15, 1, 32, 3); g.fillStyle = '#9a6c42'; g.fillRect(-16, -3, 32, 2.2); g.fillRect(-16, 1, 32, 2.2); [-14, -5, 4, 13].forEach(x => { g.fillStyle = '#6a4a2c'; g.fillRect(x - 1.5, -5, 3, 10); }); },
   gradil(g, r){ g.strokeStyle = '#2b3238'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-16, -1); g.lineTo(16, -1); g.stroke(); for (let x = -14; x <= 14; x += 4){ circ(g, x, -1, 1.3, '#2b3238'); } circ(g, -16, -1, 2.4, '#1e2428'); circ(g, 16, -1, 2.4, '#1e2428'); circ(g, -16, -1, 1, '#c9a24a'); circ(g, 16, -1, 1, '#c9a24a'); },
+  /* v2.8: portão de área restrita — grade de metal com faixa amarela e placa vermelha */
+  portao_funcionarios(g, r){
+    g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(-15, 1, 32, 4);
+    g.fillStyle = '#4a545a'; g.fillRect(-14, -3, 28, 6);
+    g.save(); g.beginPath(); g.rect(-14, -3, 28, 6); g.clip(); g.fillStyle = '#F2B33D';
+    for (let x = -18; x < 16; x += 6){ g.beginPath(); g.moveTo(x, 3); g.lineTo(x + 3, 3); g.lineTo(x + 6, -3); g.lineTo(x + 3, -3); g.fill(); }
+    g.restore();
+    g.fillStyle = '#1e2428'; g.fillRect(-16.5, -5, 4, 10); g.fillRect(12.5, -5, 4, 10);
+    g.fillStyle = '#E8574B'; g.beginPath(); g.roundRect(-6, -6.5, 12, 8, 1.5); g.fill();
+    g.strokeStyle = '#fff'; g.lineWidth = 1.2; g.beginPath(); g.arc(0, -2.5, 2.4, 0, Math.PI * 2); g.moveTo(-1.7, -.8); g.lineTo(1.7, -4.2); g.stroke();
+  },
   cerca_bambu(g, r){ g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(-15, 0, 32, 5); for (let x = -15; x <= 14; x += 3.2){ g.fillStyle = (Math.round(x) % 2) ? '#b9c25a' : '#a3ad48'; g.beginPath(); g.roundRect(x, -4, 2.8, 7, 1.2); g.fill(); } g.fillStyle = '#7a6a3a'; g.fillRect(-16, -1, 32, 1.2); },
   banco_jardim(g, r){ g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(-12, -2, 27, 11); g.fillStyle = '#2b3238'; g.beginPath(); g.roundRect(-14, -6, 28, 12, 3); g.fill(); g.fillStyle = '#a7744a'; for (let y = -4; y < 5; y += 3) g.fillRect(-12, y, 24, 2.2); circ(g, -14, -6, 2, '#2b3238'); circ(g, 14, -6, 2, '#2b3238'); },
   lixeira_reciclagem(g, r){ [['#2E8FB8', -9], ['#F2B33D', 0], ['#E8574B', 9]].forEach(([c, x]) => { circ(g, x + 2, 3, 4.5, 'rgba(0,0,0,.22)'); circ(g, x, 0, 4.3, c, '#1E2A2F', 1); circ(g, x, 0, 2, 'rgba(0,0,0,.35)'); }); },

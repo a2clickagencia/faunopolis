@@ -128,7 +128,8 @@ UI.helpDialog = function(){
    <div><h4>Câmera</h4><p>WASD / setas: mover · Roda do mouse: zoom · Botão direito + arrastar: mover · Clique direito: cancelar ferramenta.</p></div>
    <div><h4>Câmera 3D (v2.0)</h4><p>V: alterna os modos (2D, Isométrica, Órbita livre, Seguir animal, Olhar do visitante, Tour) · Q/E: girar 90° · Botão do meio (ou Alt + botão direito): orbitar · Shift + roda ou PgUp/PgDn: inclinar.</p></div>
    <div><h4>Tempo</h4><p>Espaço: pausar · 1, 2, 3, 4: velocidades 1×, 2×, 4×, 8× · F5: salvar rápido.</p></div>
-   <div><h4>Atalhos</h4><p>C: caminho · R: recinto · X: liberar área de recinto · B: demolir · L: alternar lentes · Esc: cancelar/fechar · <b>Ctrl+Z: desfazer</b> (ou o botão ↶ na barra).</p></div>
+   <div><h4>Atalhos</h4><p>C: caminho · R: recinto (com uma cerca selecionada, R gira a peça) · X: liberar área de recinto · B: demolir · L: alternar lentes · Esc: cancelar/fechar · <b>Ctrl+Z: desfazer</b> (ou o botão ↶ na barra).</p></div>
+   <div><h4>Novidades da versão 2.8 (19/12/2026)</h4><p>⛲ Decoração separada por categorias (Animais / Visitantes) · 🌿 Enriquecimento mudou para a aba 🧸 · 📅 Enriquecimento sazonal no painel do recinto · ⭐ Itens recomendados em destaque quando o painel de um recinto está aberto · 🚧 Cercas que se ligam sozinhas (R gira a peça) e grades visíveis no 3D · 🚶 Visitantes se espalham por todo o zoológico · 🔒 Portão "Apenas funcionários" · 🅿️ Área antes da entrada: só estacionamento, árvores e decoração.</p></div>
    <div><h4>Novidades da versão 2.3</h4><p>🏞️ Terreno por área (arraste como um recinto) e ⛰️ Aterrar água · 🧨 Demolir remove só o item e mantém o recinto · 🪑 Banco, lixeira, poste e ponto de informação no próprio caminho · 🐾 Cada item mostra para quais animais é indicado · 🍽️ Comedouro e 🚰 bebedouro · 8 novos brinquedos · Ctrl+Z.</p></div>
    <div><h4>Caminhos em linha (v7.1)</h4><p>Ferramenta Caminho (C): clique no início, arraste até o fim e solte. A reta (ou o "L") inteira é construída de uma vez, com prévia de custo e tiles bloqueados.</p></div>
    <div><h4>Brinquedos e lagos (v7.1)</h4><p>🧸 Brinquedos: bola, caixa de petiscos, pneu, arranhador, escova, quebra-cabeça, rede de cordas, poleiro e boia. Cada espécie adora alguns deles (veja "Adora" no habitat do recinto): os animais vão até eles e brincam, ganhando bem-estar. No painel do recinto: 💧 Abrir lago e ⛰️ Aterrar.</p></div>
@@ -280,8 +281,8 @@ const BUILD_CATS = [
   {id:'release', icone:'🔓', nome:'Liberar área de recinto (X) — remove a designação sem demolir', tool:'release'},
   {id:'terrain', icone:'🏞️', nome:'Terreno e biomas', fly:'terrain'},
   {id:'veg', icone:'🌳', nome:'Vegetação', fly:'veg'},
-  {id:'deco', icone:'⛲', nome:'Decoração e enriquecimento', fly:'deco'},
-  {id:'toys', icone:'🧸', nome:'Brinquedos para os animais', fly:'toys'},
+  {id:'deco', icone:'⛲', nome:'Decoração (visitantes e estrutura do recinto)', fly:'deco'},
+  {id:'toys', icone:'🧸', nome:'Brinquedos e enriquecimento para os animais', fly:'toys'},
   {id:'visit', icone:'🍔', nome:'Instalações para visitantes', fly:'visit'},
   {id:'oper', icone:'🏥', nome:'Instalações operacionais', fly:'oper'},
   {id:'land', icone:'🗺️', nome:'Comprar terreno', tool:'land'},
@@ -319,7 +320,7 @@ UI.onToolChange = function(){
     let on = c.tool === I.tool;
     if (c.fly === 'terrain' && I.tool === 'terrain') on = true;
     if (c.fly === 'paths' && I.tool === 'path') on = true;
-    if ((c.fly === 'veg' || c.fly === 'deco' || c.fly === 'toys') && I.tool === 'deco'){ const d = FP.DECOS[I.toolArg] || {}; on = c.fly === (d.planta ? 'veg' : d.brinquedo ? 'toys' : 'deco'); }
+    if ((c.fly === 'veg' || c.fly === 'deco' || c.fly === 'toys') && I.tool === 'deco'){ const d = FP.DECOS[I.toolArg] || {}; on = c.fly === (d.planta ? 'veg' : (d.brinquedo || d.enriq) ? 'toys' : 'deco'); }
     if ((c.fly === 'visit' || c.fly === 'oper') && I.tool === 'building') on = (FP.BUILDINGS[I.toolArg].tipo === 'visitante') === (c.fly === 'visit');
     if (c.id === 'enclosure' && (I.tool === 'expand' || I.tool === 'reshape' || I.tool === 'pond' || I.tool === 'fill')) on = true;
     if (c.fly === 'terrain' && I.tool === 'landfill') on = true;
@@ -333,17 +334,52 @@ UI.onToolChange = function(){
   if (I.tool === 'select'){ hint.classList.add('hidden'); return; }
   hint.classList.remove('hidden');
   const rec = I.tool === 'deco' && FP.DECOS[I.toolArg] ? FP.World.recommendText('deco', I.toolArg, 5) : I.tool === 'terrain' && I.toolArg !== null ? FP.World.recommendText('terrain', I.toolArg, 5) : '';
-  const modeBtns = I.tool === 'terrain' ? ` <button class="btn xs ${I.terrainMode === 'area' ? 'on' : ''}" data-tmode="area">▭ Área</button><button class="btn xs ${I.terrainMode !== 'area' ? 'on' : ''}" data-tmode="brush">🖌️ Pincel</button>` + (I.terrainMode !== 'area' ? [1,2,3].map(n => `<button class="btn xs ${I.brush === n ? 'on' : ''}" data-brush="${n}">${n * 2 - 1}×${n * 2 - 1}</button>`).join('') : '') : '';
+  const fenceBtn = I.tool === 'deco' && FP.DECOS[I.toolArg] && FP.DECOS[I.toolArg].cerca ? ` <button class="btn xs" id="fence-rot" title="Gira a peça antes de colocar. Peças vizinhas se ligam sozinhas.">🔄 Girar (R): ${I.fenceRot ? '↕ vertical' : '↔ horizontal'}</button>` : '';
+  const modeBtns = fenceBtn + (I.tool === 'terrain' ? ` <button class="btn xs ${I.terrainMode === 'area' ? 'on' : ''}" data-tmode="area">▭ Área</button><button class="btn xs ${I.terrainMode !== 'area' ? 'on' : ''}" data-tmode="brush">🖌️ Pincel</button>` + (I.terrainMode !== 'area' ? [1,2,3].map(n => `<button class="btn xs ${I.brush === n ? 'on' : ''}" data-brush="${n}">${n * 2 - 1}×${n * 2 - 1}</button>`).join('') : '') : '');
   hint.innerHTML = (touch ? (I.panLock ? '✋ Mover ligado: 1 dedo move o mapa. Toque em ✋ para voltar a construir.' : (HT[I.tool] || '') + (['building', 'land'].includes(I.tool) ? '' : ' <small>2 dedos movem o mapa.</small>')) : (H[I.tool] || '')) + modeBtns + ' <button class="btn xs ghost" id="tool-cancel">' + (touch ? '✖ Sair' : 'Cancelar (Esc)') + '</button>' + (rec ? `<div class="hint-rec">🐾 ${esc(rec)}</div>` : '');
   hint.querySelectorAll('[data-brush]').forEach(b => b.onclick = () => { I.brush = +b.dataset.brush; UI.onToolChange(); });
   hint.querySelectorAll('[data-tmode]').forEach(b => b.onclick = () => { I.terrainMode = b.dataset.tmode; I.drag = null; UI.onToolChange(); });
   $('#tool-cancel').onclick = () => FP.Input.setTool('select');
+  const fr = $('#fence-rot'); if (fr) fr.onclick = () => FP.Input.rotateFence();
 };
 const TOY_TAG = {todos:'todos'}; Object.keys(FP.TOY_GROUPS).forEach(k => TOY_TAG[k] = FP.TOY_GROUPS[k].nome.toLowerCase());
 UI.toyWho = function(k, full){ const g = FP.DECOS[k].gosto; return full ? g.map(t => TOY_TAG[t] || t).join(', ') : (TOY_TAG[g[0]] || g[0]); };
-UI.openFlyout = function(c){
+/* v2.8: recinto cujo painel está aberto (para destacar os itens indicados às suas espécies) */
+UI.fitEnclosure = function(){
+  const G = FP.G, sel = UI.selected;
+  if (!G || !sel || sel.type !== 'enc' || !G.enclosures[sel.id]) return null;
+  const enc = G.enclosures[sel.id], sps = FP.World.encSpecies(G, enc);
+  return sps.length ? {enc, sps} : null;
+};
+/* 'rec' = indicado para alguma espécie do recinto · 'no' = não serve aqui · null = neutro */
+UI.itemFit = function(kind, id, enc, sps){
+  const G = FP.G, SP = sps.map(k => FP.SPECIES[k]);
+  if (kind === 'terrain'){
+    const t = FP.TERRAINS[id]; if (!t) return null;
+    if (t.key === 'agua') return SP.some(sp => FP.World.needsLake(sp)) ? 'rec' : (SP.some(sp => sp.nada) ? null : 'no');
+    const best = Math.max(...SP.map(sp => sp.terr[t.key] || 0));
+    return best >= .9 ? 'rec' : best >= .5 ? null : 'no';
+  }
+  if (kind !== 'deco') return null;
+  const d = FP.DECOS[id]; if (!d) return null;
+  if (d.foraRecinto) return 'no';
+  const st = FP.World.encStats(G, enc);
+  if (d.brinquedo || d.enriq) return sps.some(sp => FP.toyLiked(id, sp) || FP.SPECIES[sp].enriq === id) ? 'rec' : 'no';
+  if (d.planta) return SP.some(sp => sp.plantas.includes(id)) ? 'rec' : 'no';
+  if (d.abrigo) return SP.some(sp => sp.abrigo) ? 'rec' : null;
+  if (d.agua) return !st.waterSource && SP.some(sp => !FP.World.needsLake(sp)) ? 'rec' : null;
+  if (d.comedouro) return st.feeder ? null : 'rec';
+  return null;
+};
+/* reabre a aba lateral atual (sem fechar) — usado quando o recinto selecionado muda */
+UI.refreshFlyout = function(){
+  const f = $('#flyout'); if (f.classList.contains('hidden')) return;
+  const c = BUILD_CATS.find(x => x.id === f.dataset.cat); if (!c || !c.fly) return;
+  const sc = f.scrollTop; f.dataset.cat = ''; UI.openFlyout(c, true); f.scrollTop = sc;
+};
+UI.openFlyout = function(c, keepPanel){
   const f = $('#flyout');
-  if (document.body.classList.contains('phone') && !$('#panel').classList.contains('hidden')) UI.closePanels();
+  if (!keepPanel && document.body.classList.contains('phone') && !$('#panel').classList.contains('hidden') && !(UI.selected && UI.selected.type === 'enc')) UI.closePanels();
   if (!f.classList.contains('hidden') && f.dataset.cat === c.id){ f.classList.add('hidden'); return; }
   f.dataset.cat = c.id;
   const G = FP.G, E = FP.Economy;
@@ -353,10 +389,29 @@ UI.openFlyout = function(c){
     items.push({kind:'landfill', id:FP.T.grama, nome:'Aterrar água', custo:'4+/tile', img:FP.Sprites.iconURL('terrain', FP.T.grama, 44), sub:'água → terra', rec:'Transforma lago em terra firme numa área inteira (vira grama, ou o terreno escolhido com o pincel por último).'});
   }
   else if (c.fly === 'paths') items = Object.keys(FP.PATHS).map(k => { const m = FP.PATHS[k]; return {kind:'path', id:+k, nome:m.nome, custo:m.custo + '/tile', img:FP.Sprites.iconURL('path', +k, 44), sub: m.beleza ? '+beleza' : '', rec:'Arraste para construir. Arrastar sobre um caminho de outro material troca o piso (paga o preço do novo piso).'}; });
-  else if (c.fly === 'toys') items = Object.keys(FP.DECOS).filter(k => FP.DECOS[k].brinquedo).map(k => { const d = FP.DECOS[k]; return {kind:'deco', id:k, nome:d.nome, custo:d.custo, img:FP.Sprites.iconURL('deco', k, 44), lock: !E.unlocked(d), stage: d.stage, sub: UI.toyWho(k), desc: 'Favorito de: ' + UI.toyWho(k, true), rec: FP.World.recommendText('deco', k, 8)}; });
-  else if (c.fly === 'veg' || c.fly === 'deco') items = Object.keys(FP.DECOS).filter(k => !FP.DECOS[k].brinquedo && !!FP.DECOS[k].planta === (c.fly === 'veg')).map(k => { const d = FP.DECOS[k]; return {kind:'deco', id:k, nome:d.nome, custo:d.custo, img:FP.Sprites.iconURL('deco', k, 44), lock: !E.unlocked(d), stage: d.stage, sub: d.biomas.length ? d.biomas.map(b => FP.BIOMES[b].icone).join('') : (d.abrigo ? 'abrigo' : d.agua ? 'água' : d.comedouro ? 'comida' : d.enriq ? 'enriquecimento' : d.foraRecinto || d.naBorda ? 'visitantes' : ''), desc: d.desc, rec: FP.World.recommendText('deco', k, 8) || (d.naBorda ? 'Para visitantes: pode ficar na borda do próprio caminho.' : d.foraRecinto ? 'Para as áreas dos visitantes.' : '')}; });
+  else if (c.fly === 'toys') items = Object.keys(FP.DECOS).filter(k => FP.DECOS[k].brinquedo || FP.DECOS[k].enriq).map(k => { const d = FP.DECOS[k]; return {kind:'deco', id:k, nome:d.nome, custo:d.custo, img:FP.Sprites.iconURL('deco', k, 44), lock: !E.unlocked(d), stage: d.stage, sec: d.brinquedo ? 'brinquedo' : 'enriq', sub: d.gosto ? UI.toyWho(k) : 'enriquecimento', desc: (d.desc ? d.desc + ' ' : '') + (d.gosto ? 'Favorito de: ' + UI.toyWho(k, true) : ''), rec: FP.World.recommendText('deco', k, 8)}; });
+  else if (c.fly === 'veg') items = Object.keys(FP.DECOS).filter(k => FP.DECOS[k].planta && !FP.DECOS[k].enriq).map(k => { const d = FP.DECOS[k]; return {kind:'deco', id:k, nome:d.nome, custo:d.custo, img:FP.Sprites.iconURL('deco', k, 44), lock: !E.unlocked(d), stage: d.stage, sub: d.biomas.map(b => FP.BIOMES[b].icone).join(''), desc: d.desc, rec: FP.World.recommendText('deco', k, 8)}; });
+  else if (c.fly === 'deco') items = Object.keys(FP.DECOS).filter(k => FP.decoSection(k)).map(k => { const d = FP.DECOS[k], sec = FP.decoSection(k); return {kind:'deco', id:k, nome:d.nome, custo:d.custo, img:FP.Sprites.iconURL('deco', k, 44), lock: !E.unlocked(d), stage: d.stage, sec, sub: d.abrigo ? 'abrigo' : d.agua ? 'água' : d.comedouro ? 'comida' : d.portao ? 'só equipe' : d.cerca ? 'liga sozinha' : sec === 'recinto' ? 'recinto' : 'visitantes', desc: d.desc, rec: FP.World.recommendText('deco', k, 8) || (d.naBorda ? 'Para visitantes: pode ficar na borda do próprio caminho.' : d.foraRecinto ? 'Para as áreas dos visitantes. Também pode ficar na área antes da entrada.' : '')}; });
   else items = Object.keys(FP.BUILDINGS).filter(k => FP.BUILDINGS[k].tipo === (c.fly === 'visit' ? 'visitante' : 'operacional')).map(k => { const b = FP.BUILDINGS[k]; return {kind:'building', id:k, nome:b.nome, custo:b.custo, img:FP.Sprites.iconURL('building', k, 44), lock: !E.unlocked(b), stage: b.stage, sub: b.w + '×' + b.h + (b.noCaminho ? ' · no caminho' : ''), desc: b.desc}; });
-  f.innerHTML = `<h4>${c.nome}</h4><div class="fly-grid">` + items.map((it, n) => `<button class="fly-item ${it.lock ? 'lock' : ''}" data-n="${n}" data-kind="${it.kind}" data-id="${it.id}" title="${esc(it.nome)}${it.desc ? ' — ' + esc(it.desc) : ''}${it.rec ? ' — ' + esc(it.rec) : ''}${it.lock ? ' (Etapa ' + it.stage + ')' : ''}"><img src="${it.img}" alt=""><span>${esc(it.nome)}</span><small>${it.lock ? '🔒 Etapa ' + it.stage : (typeof it.custo === 'number' ? U.money(it.custo) : 'R$ ' + it.custo)}${it.sub ? ' · ' + it.sub : ''}</small></button>`).join('') + '</div><div class="fly-info" id="fly-info"></div>';
+  // v2.8: destaque dos itens indicados para o recinto aberto no painel (Recomendado / atenuado)
+  const fitEnc = UI.fitEnclosure();
+  if (fitEnc) items.forEach(it => { it.fit = UI.itemFit(it.kind, it.id, fitEnc.enc, fitEnc.sps); });
+  const secDefs = c.fly === 'deco' ? FP.DECO_SECTIONS : c.fly === 'toys' ? FP.TOY_SECTIONS : null;
+  const secOrder = secDefs ? Object.keys(secDefs) : [null];
+  const rank = it => it.fit === 'rec' ? 0 : it.fit === 'no' ? 2 : 1;
+  const card = it => `<button class="fly-item ${it.lock ? 'lock' : ''} ${it.fit === 'rec' ? 'rec' : it.fit === 'no' ? 'dim' : ''}" data-n="${it.n}" data-kind="${it.kind}" data-id="${it.id}" title="${esc(it.nome)}${it.fit === 'rec' ? ' — ⭐ Recomendado para ' + esc(fitEnc.enc.name) : ''}${it.desc ? ' — ' + esc(it.desc) : ''}${it.rec ? ' — ' + esc(it.rec) : ''}${it.lock ? ' (Etapa ' + it.stage + ')' : ''}">${it.fit === 'rec' ? '<em class="rec-tag">⭐ Recomendado</em>' : ''}<img src="${it.img}" alt=""><span>${esc(it.nome)}</span><small>${it.lock ? '🔒 Etapa ' + it.stage : (typeof it.custo === 'number' ? U.money(it.custo) : 'R$ ' + it.custo)}${it.sub ? ' · ' + it.sub : ''}</small></button>`;
+  items.forEach((it, n) => it.n = n);
+  let body = '';
+  secOrder.forEach(sk => {
+    let list = items.filter(it => !secDefs || it.sec === sk);
+    if (!list.length) return;
+    if (fitEnc) list = list.slice().sort((a, b) => rank(a) - rank(b) || a.n - b.n);
+    if (secDefs) body += `<div class="fly-sec">${secDefs[sk].icone} ${secDefs[sk].nome}</div>`;
+    body += `<div class="fly-grid">${list.map(card).join('')}</div>`;
+  });
+  const nRec = items.filter(it => it.fit === 'rec').length;
+  const banner = fitEnc ? `<div class="fly-enc">🐾 Destacando itens para <b>${esc(fitEnc.enc.name)}</b> (${fitEnc.sps.map(sp => FP.SPECIES[sp].nome).join(', ')}): ${nRec ? nRec + ' recomendado(s) com ⭐ no topo de cada grupo.' : 'nenhum item desta aba é indicado para essas espécies.'}</div>` : '';
+  f.innerHTML = `<h4>${c.nome}</h4>${banner}${body}<div class="fly-info" id="fly-info"></div>`;
   f.classList.remove('hidden');
   // v2.3: ficha do item com as espécies indicadas (ao passar o mouse, focar ou tocar)
   const info = $('#fly-info');
@@ -561,10 +616,17 @@ UI.openEnclosure = function(id){
       <button class="btn sm" data-act="releaseTool" data-arg="${e.id}" title="Remove a designação de recinto de uma parte da área, sem demolir a vegetação.">🔓 Liberar parte</button>
       <button class="btn sm" data-act="pondTool" data-arg="${e.id}" title="Abra um lago dentro do recinto (água para beber e nadar).">💧 Abrir lago</button>
       <button class="btn sm" data-act="fillTool" data-arg="${e.id}" title="Aterre a água do recinto, devolvendo terra firme.">⛰️ Aterrar</button>
-      <button class="btn sm" data-act="toysFly" data-arg="${e.id}" title="Escolha brinquedos para os animais deste recinto.">🧸 Brinquedos</button>
+      <button class="btn sm" data-act="toysFly" data-arg="${e.id}" title="Escolha brinquedos e enriquecimento: os itens indicados para este recinto aparecem com ⭐ Recomendado.">🧸 Brinquedos</button>
       <button class="btn sm" data-act="feed" data-arg="${e.id}">🍖 Alimentar agora (${U.money(30 + s.as.length * 6)})</button>
       <button class="btn sm" data-act="clean" data-arg="${e.id}">🧹 Limpar agora (${U.money(Math.round(40 + e.tiles.length * 2))})</button>
     </div>`;
+    // v2.8: enriquecimento sazonal
+    if (s.as.length){
+      const SZ = FP.Seasonal, cur = SZ.current(G), mod = SZ.mod(G, e), nx = SZ.next(G);
+      const stTxt = mod > 0 ? `<b style="color:#7BC86C">+${mod} de bem-estar</b> (atividade recente)` : mod < 0 ? `<b style="color:#E8574B">Rotina monótona: −${-mod} de bem-estar</b>` : 'Sem efeito no momento';
+      h += `<div class="seasonbox"><b>${cur ? cur.icone : '📅'} Enriquecimento sazonal</b> · ${stTxt}<br><small>${cur ? (SZ.done(G, e) ? '✅ Feito nesta estação: ' + cur.nome + '.' : 'Época de ' + cur.nome + ' — faltam ' + SZ.daysLeft(G) + ' dia(s).') : 'Próxima época: ' + (nx ? nx.s.icone + ' ' + nx.s.nome + ' em ' + nx.days + ' dia(s).' : '—')} Última atividade há ${G.day - SZ.base(G, e)} dia(s).</small>
+        ${cur && !SZ.done(G, e) ? `<div class="btnrow"><button class="btn sm primary" data-act="seasonal" data-arg="${e.id}">${cur.icone} Fazer neste recinto (${U.money(SZ.cost(G, e))})</button><button class="btn sm" data-act="seasonalAll">${cur.icone} Em todos os recintos</button></div>` : ''}</div>`;
+    }
     h += `<div class="opts"><label><input type="checkbox" data-act="breeding" data-arg="${e.id}" ${e.breeding ? 'checked' : ''}> Permitir reprodução</label>
       <label>Prioridade da equipe <select data-act="priority" data-arg="${e.id}"><option value="2" ${e.priority === 2 ? 'selected' : ''}>Alta</option><option value="1" ${e.priority === 1 ? 'selected' : ''}>Normal</option><option value="0" ${e.priority === 0 ? 'selected' : ''}>Baixa</option></select></label></div>`;
     // população
@@ -730,9 +792,9 @@ UI.openDeco = function(id){
   showPanel('🌿 Decoração', () => {
     const o = G.objects[id]; if (!o){ setTimeout(UI.closePanels); return ''; }
     const d = FP.DECOS[o.type];
-    const fn = [d.brinquedo ? 'Brinquedo — favorito de ' + UI.toyWho(o.type, true) : null, d.planta ? 'Vegetação' : null, d.abrigo ? 'Abrigo' : null, d.agua ? 'Fonte de água' : null, d.enriq ? 'Enriquecimento ambiental' : null, d.luz ? 'Iluminação noturna' : null, d.educa ? 'Educação ambiental (+reputação)' : null].filter(Boolean).join(', ');
+    const fn = [d.brinquedo ? 'Brinquedo — favorito de ' + UI.toyWho(o.type, true) : null, d.planta ? 'Vegetação' : null, d.abrigo ? 'Abrigo' : null, d.agua ? 'Fonte de água' : null, d.enriq ? 'Enriquecimento ambiental' : null, d.luz ? 'Iluminação noturna' : null, d.educa ? 'Educação ambiental (+reputação)' : null, d.portao ? 'Acesso restrito à equipe' : null].filter(Boolean).join(', ');
     return `<div class="ahead"><img src="${FP.Sprites.iconURL('deco', o.type, 72)}"><div><h3>${d.nome}</h3><small>${fn || 'Decorativo'} · Beleza +${d.beleza}</small>${d.biomas.length ? '<br><small>Biomas: ' + d.biomas.map(b => FP.BIOMES[b].nome).join(', ') + '</small>' : ''}</div></div>
-      <button class="btn sm danger" data-act="demolishObj" data-arg="${o.id}">🧨 Remover (reembolso ${U.money(d.custo * .4)})</button>`;
+      ${d.cerca ? `<p class="note">${d.portao ? '🚧 Portão de área restrita: sobre o caminho, só a equipe passa; os visitantes não entram.' : '🚧 Cerca: liga-se sozinha às cercas vizinhas.'} Direção atual: ${o.rot === 1 ? '↕ vertical' : '↔ horizontal'}.</p><button class="btn sm" data-act="rotateObj" data-arg="${o.id}">🔄 Girar peça</button> ` : ''}<button class="btn sm danger" data-act="demolishObj" data-arg="${o.id}">🧨 Remover (reembolso ${U.money(d.custo * .4)})</button>`;
   }, {type: 'obj', id}, null);
 };
 
@@ -989,6 +1051,9 @@ const ACT = {
   releaseTool: () => { FP.Input.setTool('release'); UI.toast('🔓 Arraste sobre a parte do recinto que deseja liberar.'); },
   pondTool: id => { FP.Input.setTool('pond', +id); UI.toast('💧 Arraste sobre o recinto para abrir um lago. Animais que nadam vão adorar!'); },
   fillTool: id => { FP.Input.setTool('fill', +id); UI.toast('⛰️ Arraste sobre a água do recinto para aterrar.'); },
+  seasonal: id => { const r = FP.Seasonal.apply(FP.G, FP.G.enclosures[id]); UI.toast(r.msg, r.ok ? 'good' : 'error'); if (r.ok) FP.Audio.play('buy'); panelRender(); },
+  seasonalAll: () => { const r = FP.Seasonal.applyAll(FP.G); UI.toast(r.msg, r.ok ? 'good' : 'error'); if (r.ok) FP.Audio.play('buy'); if (panelRender) panelRender(); },
+  rotateObj: id => { if (FP.World.rotateObject(FP.G, +id)){ FP.Audio.play('click'); panelRender(); } },
   toysFly: () => { const c = BUILD_CATS.find(x => x.id === 'toys'); $('#flyout').classList.add('hidden'); UI.openFlyout(c); },
   feed: id => { const r = FP.Staff.manualFeed(FP.G.enclosures[id]); UI.toast(r.msg, r.ok ? 'good' : 'error'); panelRender(); },
   clean: id => { const r = FP.Staff.manualClean(FP.G.enclosures[id]); UI.toast(r.ok ? 'Recinto limpo (' + U.money(r.cost) + ').' : r.msg, r.ok ? 'good' : 'error'); panelRender(); },

@@ -733,6 +733,15 @@ M3.decoGeo = function(type, variant){
       for (let x = -.45; x <= .46; x += .1) mb.add(S.cyl(.012, .012, .68, 4), {x}, '#2b3238');
       [-.5, .5].forEach(x => { mb.add(S.rbox(.09, .78, .09, .01, 1), {x}, '#1e2428'); mb.add(S.sphere(5, 4), {x, y: .82, s: .05}, '#c9a24a'); });
       break;
+    case 'portao_funcionarios': {
+      // v2.8: portão de área restrita — postes, grade com faixas amarelas e placa "Apenas funcionários"
+      [-.47, .47].forEach(x => { mb.add(S.rbox(.08, 1.0, .08, .01, 1), {x}, '#1e2428'); mb.add(S.sphere(5, 4), {x, y: 1.02, s: .05}, '#E8574B'); });
+      mb.add(S.rbox(.86, .06, .04, .01, 1), {y: .82}, '#4a545a'); mb.add(S.rbox(.86, .06, .04, .01, 1), {y: .12}, '#4a545a');
+      for (let x = -.38; x <= .39; x += .095) mb.add(S.cyl(.014, .014, .7, 4), {x, y: .12}, '#4a545a');
+      mb.add(S.rbox(.86, .1, .045, .01, 1), {y: .48}, (x) => (Math.floor((x + .5) * 10) % 2) ? col('#1e2428') : col('#F2B33D'));
+      [-1, 1].forEach(sd => { mb.add(S.rbox(.36, .24, .02, .02, 1), {y: 1.2, z: sd * .03}, '#E8574B'); mb.add(S.rbox(.28, .05, .01, .005, 1), {y: 1.2, z: sd * .042}, '#FFF4DE'); });
+      mb.add(S.rbox(.03, .3, .03, .005, 1), {y: .95}, '#1e2428');
+      break; }
     case 'cerca_bambu':
       for (let x = -.46; x <= .47; x += .085) mb.add(S.cyl(.035, .035, .55 + (Math.round(x * 100) % 3) * .03, 5), {x}, (wx, wy) => lerpC('#9aa340', '#c9cf6a', (Math.sin(wy * 30) * .5 + .5) * .6));
       [.15, .38].forEach(y => mb.add(S.rbox(1, .03, .03, .01, 1), {y, z: .05}, '#6a5a2a'));

@@ -140,6 +140,10 @@ I.setTool = function(tool, arg){
   document.body.dataset.tool = tool;
   FP.UI.onToolChange();
 };
+/* v2.8: cercas e portões — R (ou o botão 🔄) gira a peça antes de colocar */
+I.fenceRot = 0;
+I.isFenceTool = () => I.tool === 'deco' && !!(FP.DECOS[I.toolArg] && FP.DECOS[I.toolArg].cerca);
+I.rotateFence = function(){ I.fenceRot = I.fenceRot ? 0 : 1; FP.UI.onToolChange(); FP.UI.toast('Cerca: ' + (I.fenceRot ? '↕ vertical' : '↔ horizontal') + '. Peças vizinhas se ligam sozinhas.'); };
 I.cancel = function(){ if (I.drag){ I.drag = null; return; } if (I.tool !== 'select'){ I.setTool('select'); return; } FP.UI.closePanels(); };
 
 const is3D = () => FP.R3 && FP.R3.active;
@@ -208,7 +212,7 @@ function onKey(e){
   else if (k === '3') FP.UI.setSpeed(4);
   else if (k === '4') FP.UI.setSpeed(8);
   else if (k === 'c') I.setTool('path', I.lastPath || 1);
-  else if (k === 'r') I.setTool('enclosure');
+  else if (k === 'r'){ if (I.isFenceTool()) I.rotateFence(); else I.setTool('enclosure'); }
   else if (k === 'b') I.setTool('demolish');
   else if (k === 'l') FP.UI.cycleLens();
   else if (k === 'v') FP.UI.cycleCamera();
@@ -442,7 +446,17 @@ function paintAt(x, y){
     if (!v.ok){ if (d.painted.size === 1){ FP.UI.toast(v.msg, 'error'); FP.Audio.play('error'); } return; }
     const def = FP.DECOS[I.toolArg];
     if (G.money < def.custo){ FP.UI.toast('Dinheiro insuficiente.', 'error'); return; }
-    FP.World.placeObject(G, 'deco', I.toolArg, x, y);
+    const po = FP.World.placeObject(G, 'deco', I.toolArg, x, y);
+    // v2.8: cercas — a direção vem do arraste (linha reta), dos vizinhos ou do botão Girar (R)
+    if (def.cerca){
+      let rot = FP.World.fenceAutoRot(G, x, y, I.fenceRot);
+      const lp = d.lastFence;
+      if (lp && Math.abs(lp.x - x) + Math.abs(lp.y - y) === 1){
+        rot = lp.y === y ? 0 : 1;
+        const prev = G.objects[lp.id]; if (prev && !d.axisSet){ prev.rot = rot; d.axisSet = true; }
+      }
+      po.rot = rot; d.lastFence = {x, y, id: po.id};
+    }
     d.spent += def.custo;
     if (G.enc[i] >= 0) G.enclosures[G.enc[i]].dirty = true;
     FP.Audio.play('build');
@@ -593,7 +607,10 @@ I.drawPreview = function(g, T){
     const v = FP.World.canPlaceObject(G, 'deco', I.toolArg, t.x, t.y);
     const s = FP.Sprites.deco(I.toolArg, 0);
     const [ox, oy] = FP.DECOS[I.toolArg].naBorda ? FP.World.borderOffset(G, t.x, t.y) : [0, 0];
-    g.globalAlpha = .75; g.drawImage(s.c, (t.x + .5 + ox) * T - s.half, (t.y + .5 + oy) * T - s.half, s.half * 2, s.half * 2); g.globalAlpha = 1;
+    g.globalAlpha = .75;
+    if (FP.DECOS[I.toolArg].cerca){ const rot = FP.World.fenceAutoRot(G, t.x, t.y, I.fenceRot); FP.Render.drawFencePiece(g, s, (t.x + .5) * T, (t.y + .5) * T, rot ? {n: 1, s: 1} : {e: 1, w: 1}); }
+    else g.drawImage(s.c, (t.x + .5 + ox) * T - s.half, (t.y + .5 + oy) * T - s.half, s.half * 2, s.half * 2);
+    g.globalAlpha = 1;
     g.strokeStyle = v.ok ? '#7BC86C' : '#E8574B'; g.lineWidth = 2; g.strokeRect(t.x * T, t.y * T, T, T);
     // v2.6: iluminação — mostra o raio de alcance desta luz e o das luzes já colocadas por perto
     if (FP.DECOS[I.toolArg].luz){
