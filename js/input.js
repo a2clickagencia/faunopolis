@@ -20,7 +20,9 @@ I.init = function(canvas){
   cv.addEventListener('contextmenu', e => e.preventDefault());
   cv.addEventListener('mouseleave', () => { I.hoverTile = null; FP.UI.hideTooltip(); });
   window.addEventListener('keydown', onKey);
-  window.addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+  window.addEventListener('keyup', e => keys[(e.key || '').toLowerCase()] = false);
+  // v2.9: ao trocar de janela (Alt+Tab) o "soltar a tecla" não chega: sem isto a câmera andava sozinha
+  window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; pan = null; });
   initTouch();
 };
 
@@ -140,6 +142,10 @@ I.setTool = function(tool, arg){
   document.body.dataset.tool = tool;
   FP.UI.onToolChange();
 };
+/* v2.8: cercas e portões — R (ou o botão 🔄) gira a peça antes de colocar */
+I.fenceRot = 0;
+I.isFenceTool = () => I.tool === 'deco' && !!(FP.DECOS[I.toolArg] && FP.DECOS[I.toolArg].cerca);
+I.rotateFence = function(){ I.fenceRot = I.fenceRot ? 0 : 1; FP.UI.onToolChange(); FP.UI.toast('Cerca: ' + (I.fenceRot ? '↕ vertical' : '↔ horizontal') + '. Peças vizinhas se ligam sozinhas.'); };
 I.cancel = function(){ if (I.drag){ I.drag = null; return; } if (I.tool !== 'select'){ I.setTool('select'); return; } FP.UI.closePanels(); };
 
 const is3D = () => FP.R3 && FP.R3.active;
@@ -196,11 +202,12 @@ function onWheel(e){
 function onKey(e){
   const tag = (e.target.tagName || '').toLowerCase();
   if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-  const k = e.key.toLowerCase();
-  keys[k] = true;
+  const k = (e.key || '').toLowerCase();
   if (!FP.G || FP.UI.inMenu) return;
-  if ((e.ctrlKey || e.metaKey) && k === 'z'){ e.preventDefault(); keys[k] = false; FP.Undo.undo(); return; }
-  if (e.ctrlKey || e.metaKey) return;
+  if ((e.ctrlKey || e.metaKey) && k === 'z'){ e.preventDefault(); FP.Undo.undo(); return; }
+  if ((e.ctrlKey || e.metaKey) && k === 's'){ e.preventDefault(); if (FP.Save.save('auto')) FP.UI.toast('Jogo salvo.', 'good'); return; } // v2.9
+  if (e.ctrlKey || e.metaKey) return;   // atalhos do navegador não movem a câmera
+  keys[k] = true;
   if (k === 'escape') I.cancel();
   else if (k === ' '){ e.preventDefault(); FP.UI.togglePause(); }
   else if (k === '1') FP.UI.setSpeed(1);
@@ -208,7 +215,7 @@ function onKey(e){
   else if (k === '3') FP.UI.setSpeed(4);
   else if (k === '4') FP.UI.setSpeed(8);
   else if (k === 'c') I.setTool('path', I.lastPath || 1);
-  else if (k === 'r') I.setTool('enclosure');
+  else if (k === 'r'){ if (I.isFenceTool()) I.rotateFence(); else I.setTool('enclosure'); }
   else if (k === 'b') I.setTool('demolish');
   else if (k === 'l') FP.UI.cycleLens();
   else if (k === 'v') FP.UI.cycleCamera();
@@ -218,7 +225,7 @@ function onKey(e){
   else if (k === 'x') I.setTool('release');
   else if (k === '+' || k === '='){ if (is3D()) FP.R3.zoomBy(1.15); else FP.Cam.zoom = U.clamp(FP.Cam.zoom * 1.15, FP.Cam.minZ, FP.Cam.maxZ); }
   else if (k === '-'){ if (is3D()) FP.R3.zoomBy(1 / 1.15); else FP.Cam.zoom = U.clamp(FP.Cam.zoom / 1.15, FP.Cam.minZ, FP.Cam.maxZ); }
-  else if (k === 'f5'){ e.preventDefault(); FP.Save.save('auto'); FP.UI.toast('Jogo salvo.'); }
+  else if (k === 'f5'){ e.preventDefault(); if (FP.Save.save('auto')) FP.UI.toast('Jogo salvo.', 'good'); }
 }
 I.updateKeys = function(dt){
   let mx = 0, my = 0;
@@ -305,7 +312,7 @@ function toolUp(){
     const fill = I.tool === 'landfill';
     const tid = fill ? (I.toolArg === null ? FP.T.grama : I.toolArg) : I.toolArg;
     const r = I.paintArea(tiles, tid, fill, false);
-    if (!r.n){ FP.UI.toast(fill ? 'Não há água para aterrar nesta área (água com aguapés ou boias precisa ser limpa antes).' : 'Nenhum tile desta área pode receber este terreno.', 'error'); FP.Audio.play('error'); return; }
+    if (!r.n){ FP.UI.toast(fill ? 'Não há água para aterrar nesta área (água com aguapés ou boias precisa ser limpa antes).' : 'Nenhum tile desta área pode receber este terreno' + (tid === FP.T.agua ? ' (recintos com animais que não nadam precisam de 40% de terra firme).' : '.'), 'error'); FP.Audio.play('error'); return; }
     FP.Undo.commit(snap);
     FP.Audio.play('path'); FP.UI.floatMoney(-r.spent);
     if (r.poor) FP.UI.toast('Dinheiro insuficiente: a área foi preenchida só em parte.', 'error');
@@ -314,7 +321,7 @@ function toolUp(){
     return;
   }
   if (I.tool === 'deco' || I.tool === 'terrain'){
-    if (d.spent > 0){ FP.UI.floatMoney(-d.spent); FP.Undo.commit(snap); }
+    if (d.spent > 0){ FP.UI.floatMoney(-d.spent); snap.paint = {spent: d.spent, cat: I.tool === 'deco' ? 'decoração' : 'paisagismo'}; FP.Undo.commit(snap); }
     FP.World.refreshNetwork(G);
     Object.values(G.enclosures).forEach(e => e.dirty = true);
     return;
@@ -418,7 +425,7 @@ function paintAt(x, y){
       const nx = x + dx, ny = y + dy; if (!U.inMap(nx, ny)) continue;
       const i = U.idx(nx, ny); if (d.painted.has(i)) continue; d.painted.add(i);
       const tid = I.toolArg;
-      if (!FP.World.canPaint(G, i, tid)) continue;
+      if (!FP.World.canPaint(G, i, tid) || I.floods(G, i, tid)) continue;
       const c = FP.TERRAINS[tid].custo;
       if (G.money < c){ FP.UI.toast('Dinheiro insuficiente.', 'error'); return; }
       FP.Economy.spend(c, 'paisagismo'); d.spent += c;
@@ -442,7 +449,17 @@ function paintAt(x, y){
     if (!v.ok){ if (d.painted.size === 1){ FP.UI.toast(v.msg, 'error'); FP.Audio.play('error'); } return; }
     const def = FP.DECOS[I.toolArg];
     if (G.money < def.custo){ FP.UI.toast('Dinheiro insuficiente.', 'error'); return; }
-    FP.World.placeObject(G, 'deco', I.toolArg, x, y);
+    const po = FP.World.placeObject(G, 'deco', I.toolArg, x, y);
+    // v2.8: cercas — a direção vem do arraste (linha reta), dos vizinhos ou do botão Girar (R)
+    if (def.cerca){
+      let rot = FP.World.fenceAutoRot(G, x, y, I.fenceRot);
+      const lp = d.lastFence;
+      if (lp && Math.abs(lp.x - x) + Math.abs(lp.y - y) === 1){
+        rot = lp.y === y ? 0 : 1;
+        const prev = G.objects[lp.id]; if (prev && !d.axisSet){ prev.rot = rot; d.axisSet = true; }
+      }
+      po.rot = rot; d.lastFence = {x, y, id: po.id};
+    }
     d.spent += def.custo;
     if (G.enc[i] >= 0) G.enclosures[G.enc[i]].dirty = true;
     FP.Audio.play('build');
@@ -497,15 +514,25 @@ function demolish(tiles){
   }
   return count;
 }
+/* v2.9: pintar água neste tile deixaria sem terra firme os animais que não nadam? */
+I.floods = function(G, i, tid){
+  if (tid !== FP.T.agua || G.enc[i] < 0) return false;
+  const e = G.enclosures[G.enc[i]]; if (!e) return false;
+  const p = FP.World.pondPreview(G, e, [i], false);
+  return !p.ok && p.n > 0;
+};
 /* v2.3: pinta uma área inteira de terreno (ou aterra só a água dela) */
 I.paintArea = function(tiles, tid, onlyWater, preview){
   const G = FP.G, c = FP.TERRAINS[tid].custo, T = FP.T;
   let n = 0, spent = 0, poor = false, blocked = 0;
   const touched = new Set();
+  // v2.9: a ferramenta de terreno respeita a mesma regra do lago (40% de terra firme para quem não nada)
+  const dry = new Set();
+  if (tid === T.agua) new Set(tiles.map(i => G.enc[i]).filter(e => e >= 0)).forEach(id => { const e = G.enclosures[id]; if (!e) return; const p = FP.World.pondPreview(G, e, tiles, false); if (!p.ok && p.n) dry.add(id); });
   for (const i of tiles){
     if (onlyWater && G.ground[i] !== T.agua) continue;
     if (tid === T.agua && G.enc[i] < 0 && !G.owned[i]) continue;
-    if (!FP.World.canPaint(G, i, tid)){ if (G.ground[i] !== tid) blocked++; continue; }
+    if (!FP.World.canPaint(G, i, tid) || dry.has(G.enc[i])){ if (G.ground[i] !== tid) blocked++; continue; }
     if (G.money - spent < c){ poor = true; if (!preview) break; }
     spent += c; n++;
     if (preview) continue;
@@ -593,7 +620,10 @@ I.drawPreview = function(g, T){
     const v = FP.World.canPlaceObject(G, 'deco', I.toolArg, t.x, t.y);
     const s = FP.Sprites.deco(I.toolArg, 0);
     const [ox, oy] = FP.DECOS[I.toolArg].naBorda ? FP.World.borderOffset(G, t.x, t.y) : [0, 0];
-    g.globalAlpha = .75; g.drawImage(s.c, (t.x + .5 + ox) * T - s.half, (t.y + .5 + oy) * T - s.half, s.half * 2, s.half * 2); g.globalAlpha = 1;
+    g.globalAlpha = .75;
+    if (FP.DECOS[I.toolArg].cerca){ const rot = FP.World.fenceAutoRot(G, t.x, t.y, I.fenceRot); FP.Render.drawFencePiece(g, s, (t.x + .5) * T, (t.y + .5) * T, rot ? {n: 1, s: 1} : {e: 1, w: 1}); }
+    else g.drawImage(s.c, (t.x + .5 + ox) * T - s.half, (t.y + .5 + oy) * T - s.half, s.half * 2, s.half * 2);
+    g.globalAlpha = 1;
     g.strokeStyle = v.ok ? '#7BC86C' : '#E8574B'; g.lineWidth = 2; g.strokeRect(t.x * T, t.y * T, T, T);
     // v2.6: iluminação — mostra o raio de alcance desta luz e o das luzes já colocadas por perto
     if (FP.DECOS[I.toolArg].luz){

@@ -4,3 +4,6 @@ dist-web/
 .wrangler/
 *.log
 .claude/
+# cópias entregues junto da pasta (o instalador oficial vai na Release)
+/Faunopolis-Setup.exe
+/MANUAL D*.pdf

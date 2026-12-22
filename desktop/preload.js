@@ -5,6 +5,7 @@ contextBridge.exposeInMainWorld('faunoDesktop', {
   isDesktop: true,
   write: (slot, data, meta) => ipcRenderer.sendSync('save:write', slot, data, meta),
   read: slot => ipcRenderer.sendSync('save:read', slot),
+  readBackup: slot => ipcRenderer.sendSync('save:readBackup', slot),
   list: () => ipcRenderer.sendSync('save:list'),
   remove: slot => ipcRenderer.sendSync('save:remove', slot),
   dir: () => ipcRenderer.sendSync('save:dir'),

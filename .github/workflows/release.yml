@@ -1,5 +1,5 @@
 # Gera o instalador do Windows e publica numa "Release" do GitHub
-# sempre que uma tag de versão for enviada (ex.: git tag v7.2.0 && git push --tags)
+# sempre que uma tag de versão for enviada (ex.: git tag v2.9.0 && git push --tags)
 name: Instalador Windows
 on:
   push:

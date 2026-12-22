@@ -42,9 +42,11 @@ Sim.hourly = function(h){
   FP.Health.hourly();
   FP.Visitors.hourly();
   FP.Economy.computeAttraction();
-  if (h === FP.OPEN_H){ G.stats.demandToday = FP.Economy.dailyDemand(); }
+  if (h === FP.OPEN_H) G.stats.demandToday = FP.Economy.dailyDemand();
+  // v2.9: zoológico que ficou pronto depois da abertura recebe o público do resto do dia
+  // (antes o primeiro dia da carreira passava inteiro sem nenhum visitante)
+  else if (h > FP.OPEN_H && h < FP.CLOSE_H - 1 && !(G.stats.demandToday > 0)) G.stats.demandToday = FP.Economy.dailyDemand();
   G.stats.satLive = FP.Visitors.satisfaction();
-  if (G.event && h === 0){ /* tratado no diário */ }
   FP.UI.hourly();
 };
 
@@ -62,6 +64,7 @@ Sim.daily = function(){
   G.stats.visitorsToday = 0; G.stats.satSum = 0; G.stats.satN = 0; G.stats.carsToday = 0; G.stats.guidedToday = 0; G.stats.turnedAway = 0;
   // sistemas diários
   FP.Animals.daily();
+  FP.Seasonal.daily(G); // v2.8
   FP.Health.daily();
   FP.Economy.autoBuyFood();
   FP.Market.refresh(false);

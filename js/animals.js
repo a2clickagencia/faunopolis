@@ -134,6 +134,7 @@ A.hourly = function(){
     if (!occ.animals.length) return;
     const counts = {}; occ.animals.forEach(a => counts[a.sp] = (counts[a.sp] || 0) + 1);
     const feeder = FP.World.encStats(G, enc).feeder;
+    const szMod = FP.Seasonal.mod(G, enc); // v2.8: enriquecimento sazonal (bônus) ou rotina monótona (penalidade)
     occ.animals.forEach(a => {
       const sp = FP.SPECIES[a.sp];
       a.sat = U.clamp(a.sat - 4.6 * (A.isBaby(a) ? .8 : 1) * (feeder ? .75 : 1), 0, 100);
@@ -142,7 +143,7 @@ A.hourly = function(){
       let crowd = 0;
       if (occ.occ > 1) crowd = (occ.occ - 1) * 90; else if (occ.occ > .9) crowd = 4;
       const social = Math.max(0, sp.social - counts[a.sp]) * (sp.social > 2 ? 6 : 10);
-      let target = .30 * a.sat + .25 * hab + .20 * enc.clean + .15 * a.health + 10 - crowd - social + bio * 5 + cons * 2 + FP.World.toyFun(G, enc, a.sp) * 8;
+      let target = .30 * a.sat + .25 * hab + .20 * enc.clean + .15 * a.health + 10 - crowd - social + bio * 5 + cons * 2 + FP.World.toyFun(G, enc, a.sp) * 8 + szMod;
       if (a.sick) target -= 10;
       target = U.clamp(target, 0, 100);
       a.happy += (target - a.happy) * .12;
@@ -203,7 +204,7 @@ A.daily = function(){
         const n = U.randi(1, sp.ninhada);
         for (let k = 0; k < n; k++){
           const baby = A.create(a.sp, Math.random() < .5 ? 'M' : 'F', 0, enc && !a.quar ? enc : null, {origin:'nascimento'});
-          if (a.quar || !enc){ baby.enc = a.homeEnc; baby.homeEnc = a.homeEnc; const he = G.enclosures[a.homeEnc]; if (he) A.placeRandom(baby, he); }
+          if (a.quar || !enc){ baby.enc = a.homeEnc; baby.homeEnc = a.homeEnc; const he = G.enclosures[a.homeEnc]; if (he) A.placeRandom(baby, he); else { baby.quar = true; baby.quarDay = G.day; } } // v2.9: sem recinto de origem, o filhote fica com a mãe na quarentena
           else { baby.x = a.x + U.rand(-.3, .3); baby.y = a.y + U.rand(-.3, .3); A.ensureInside(baby); }
           baby.health = 90; baby.sat = 80; baby.happy = 70;
           newborn.push(baby);
@@ -277,5 +278,56 @@ A.statusIcons = function(a){
   if (a.preg) s.push('🤰');
   if (a.state === 'play') s.push('🎾');
   return s;
+};
+
+/* ================= v2.8: ENRIQUECIMENTO SAZONAL =================
+ Atividade especial que só pode ser feita no mês de cada estação (FP.SEASONAL). Dá um bônus de
+ bem-estar por alguns dias. Um recinto que passa muito tempo sem nenhuma atividade sazonal entra
+ em "rotina monótona" e perde um pouco de bem-estar — é esporádico, mas faz diferença. */
+const SZ = FP.Seasonal = {};
+const CFG = FP.SEASONAL_CFG;
+SZ.month = G => Math.floor((G.day - 1) / FP.DAYS_PER_MONTH) % 12;
+SZ.year = G => Math.floor((G.day - 1) / (FP.DAYS_PER_MONTH * 12));
+SZ.current = G => FP.SEASONAL.find(x => x.mes === SZ.month(G)) || null;
+SZ.daysLeft = G => FP.DAYS_PER_MONTH - ((G.day - 1) % FP.DAYS_PER_MONTH);
+SZ.next = function(G){
+  const m = SZ.month(G), dm = (G.day - 1) % FP.DAYS_PER_MONTH;
+  for (let k = 1; k <= 12; k++){ const s = FP.SEASONAL.find(x => x.mes === (m + k) % 12); if (s) return {s, days: k * FP.DAYS_PER_MONTH - dm}; }
+  return null;
+};
+SZ.key = G => { const c = SZ.current(G); return c ? c.id + SZ.year(G) : null; };
+SZ.base = (G, enc) => { if (enc.seasonalBase === undefined) enc.seasonalBase = enc.created !== undefined ? enc.created : G.day; return enc.seasonalDay !== undefined ? enc.seasonalDay : enc.seasonalBase; };
+SZ.cost = (G, enc) => CFG.custoBase + CFG.custoAnimal * FP.World.encAnimals(G, enc).length;
+SZ.done = (G, enc) => !!SZ.key(G) && enc.seasonalKey === SZ.key(G);
+SZ.mod = function(G, enc){
+  const since = G.day - SZ.base(G, enc);
+  if (enc.seasonalDay !== undefined && since < CFG.bonusDias) return CFG.bonus;
+  if (since > CFG.monotonia) return -CFG.penalidade;
+  return 0;
+};
+SZ.apply = function(G, enc, quiet){
+  const c = SZ.current(G);
+  if (!c) { const n = SZ.next(G); return {ok:false, msg:'Fora de época. Próximo enriquecimento sazonal: ' + (n ? n.s.icone + ' ' + n.s.nome + ' em ' + n.days + ' dia(s).' : '—')}; }
+  if (!FP.World.encAnimals(G, enc).length) return {ok:false, msg:'O recinto está vazio.'};
+  if (SZ.done(G, enc)) return {ok:false, msg:'Este recinto já recebeu a atividade desta estação.'};
+  const cost = SZ.cost(G, enc);
+  if (G.money < cost) return {ok:false, msg:'Dinheiro insuficiente (' + U.money(cost) + ').'};
+  FP.Economy.spend(cost, 'enriquecimento sazonal');
+  enc.seasonalDay = G.day; enc.seasonalKey = SZ.key(G);
+  FP.World.encAnimals(G, enc).forEach(a => { a.happy = Math.min(100, a.happy + 6); if (!quiet && Math.random() < .5){ a.state = 'play'; a.playT = 0; } });
+  return {ok:true, cost, msg: c.icone + ' ' + enc.name + ': atividade de ' + c.nome.split(':')[0].toLowerCase() + ' montada (' + U.money(cost) + ').'};
+};
+SZ.applyAll = function(G){
+  let n = 0, total = 0, last = null;
+  Object.values(G.enclosures).forEach(e => { if (SZ.done(G, e) || !FP.World.encAnimals(G, e).length) return; const r = SZ.apply(G, e, true); if (r.ok){ n++; total += r.cost; } else last = r.msg; });
+  return n ? {ok:true, msg: n + ' recinto(s) receberam o enriquecimento sazonal (' + U.money(total) + ').'} : {ok:false, msg: last || 'Nenhum recinto com animais precisa da atividade agora.'};
+};
+SZ.pending = G => Object.values(G.enclosures).filter(e => FP.World.encAnimals(G, e).length && !SZ.done(G, e));
+SZ.daily = function(G){
+  const c = SZ.current(G); if (!c) return;
+  const dm = (G.day - 1) % FP.DAYS_PER_MONTH;
+  const pend = SZ.pending(G).length; if (!pend) return;
+  if (dm === 0) FP.UI.notify('info', c.icone + ' Época de enriquecimento sazonal', `${c.nome}. Durante este mês a equipe pode montar a atividade em cada recinto (painel do recinto → ${c.icone} Enriquecimento sazonal). Dá +${CFG.bonus} de bem-estar por ${CFG.bonusDias} dias; recintos sem nenhuma atividade sazonal por mais de ${CFG.monotonia} dias entram em rotina monótona.`, {panel: 'animals'}, 'sazonal');
+  else if (dm === FP.DAYS_PER_MONTH - 7) FP.UI.notify('warn', c.icone + ' Faltam 7 dias', `${pend} recinto(s) ainda não receberam o enriquecimento sazonal desta estação.`, {panel: 'animals'}, 'sazonal');
 };
 })();

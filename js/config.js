@@ -6,7 +6,8 @@
 'use strict';
 const FP = window.FP = {};
 
-FP.VERSION = '2.7.0';
+FP.VERSION = '2.9.0';
+FP.VERSION_DATE = '2026-12-22';  /* data da versão (pasta, manuais e changelog) */
 FP.TILE = 32;            // pixels por tile no zoom 1
 FP.W = 160;              // largura do mapa (tiles) — v2.0: mapa 4,8x maior
 FP.H = 120;              // altura do mapa (tiles)
@@ -280,11 +281,11 @@ FP.DECOS = {
   palmeira_imperial:{nome:'Palmeira imperial',        custo:260, planta:false, biomas:[], beleza:6,  copa:true,  bloqueia:true, foraRecinto:true, orn:'arvore'},
   jacaranda:       {nome:'Jacarandá florido',         custo:300, planta:false, biomas:[], beleza:7,  copa:true,  bloqueia:true, foraRecinto:true, orn:'arvore'},
   arvore_outono:   {nome:'Bordo ornamental',          custo:280, planta:false, biomas:[], beleza:7,  copa:true,  bloqueia:true, foraRecinto:true, orn:'arvore', stage:2},
-  cerca_viva:      {nome:'Cerca viva podada',         custo:70,  planta:false, biomas:[], beleza:3,  copa:false, bloqueia:true, foraRecinto:true, orn:'arbusto'},
-  sebe_florida:    {nome:'Sebe de hortênsias',        custo:95,  planta:false, biomas:[], beleza:4,  copa:false, bloqueia:true, foraRecinto:true, orn:'arbusto'},
-  cerca_madeira:   {nome:'Cerca decorativa de madeira',custo:40, planta:false, biomas:[], beleza:2,  copa:false, bloqueia:true, foraRecinto:true, orn:'cerca'},
-  gradil:          {nome:'Gradil de ferro',           custo:75,  planta:false, biomas:[], beleza:3,  copa:false, bloqueia:true, foraRecinto:true, orn:'cerca'},
-  cerca_bambu:     {nome:'Cerca de bambu',            custo:55,  planta:false, biomas:[], beleza:3,  copa:false, bloqueia:true, foraRecinto:true, orn:'cerca'},
+  cerca_viva:      {nome:'Cerca viva podada',         custo:70,  planta:false, biomas:[], beleza:3,  copa:false, bloqueia:true, foraRecinto:true, orn:'cerca', cerca:true},
+  sebe_florida:    {nome:'Sebe de hortênsias',        custo:95,  planta:false, biomas:[], beleza:4,  copa:false, bloqueia:true, foraRecinto:true, orn:'cerca', cerca:true},
+  cerca_madeira:   {nome:'Cerca decorativa de madeira',custo:40, planta:false, biomas:[], beleza:2,  copa:false, bloqueia:true, foraRecinto:true, orn:'cerca', cerca:true},
+  gradil:          {nome:'Gradil de ferro',           custo:75,  planta:false, biomas:[], beleza:3,  copa:false, bloqueia:true, foraRecinto:true, orn:'cerca', cerca:true},
+  cerca_bambu:     {nome:'Cerca de bambu',            custo:55,  planta:false, biomas:[], beleza:3,  copa:false, bloqueia:true, foraRecinto:true, orn:'cerca', cerca:true},
   banco_jardim:    {nome:'Banco de jardim (enfeite)', custo:240, planta:false, biomas:[], beleza:4,  copa:false, bloqueia:true, foraRecinto:true, orn:'mobiliario', desc:'Banco ornamental de ferro e madeira. Para o descanso dos visitantes use o Banco das instalações.'},
   lixeira_reciclagem:{nome:'Lixeiras de reciclagem',  custo:180, planta:false, biomas:[], beleza:1,  copa:false, bloqueia:true, foraRecinto:true, orn:'mobiliario', lixeira:true, desc:'Funciona como lixeira (reduz o lixo num raio de 6 tiles) e ainda enfeita.'},
   vaso_flores:     {nome:'Vaso de flores',            custo:55,  planta:false, biomas:[], beleza:3,  copa:false, bloqueia:true, foraRecinto:true, orn:'canteiro'},
@@ -308,6 +309,8 @@ FP.DECOS = {
   escultura_folha: {nome:'Escultura de folha',        custo:500, planta:false, biomas:[], beleza:8,  copa:false, bloqueia:true, foraRecinto:true, orn:'monumento'},
   coreto:          {nome:'Coreto',                    custo:2400,planta:false, biomas:[], beleza:15, copa:false, bloqueia:true, foraRecinto:true, orn:'monumento', stage:3},
   casa_passaros:   {nome:'Casinha de passarinho',     custo:70,  planta:false, biomas:[], beleza:3,  copa:false, bloqueia:true, foraRecinto:true, orn:'mobiliario'},
+  /* v2.8: portão de área restrita — só a equipe atravessa (os visitantes não passam) */
+  portao_funcionarios:{nome:'Portão "Apenas funcionários"', custo:450, planta:false, biomas:[], beleza:0, copa:false, bloqueia:false, foraRecinto:true, orn:'cerca', cerca:true, portao:true, sobreCaminho:true, desc:'Coloque sobre o caminho para criar uma área reservada: a equipe atravessa, os visitantes não. Liga-se sozinho às cercas vizinhas.'},
   /* v7.1: BRINQUEDOS para os animais (dentro dos recintos). gosto: grupos de espécies que adoram o brinquedo */
   bola:          {nome:'Bola de enriquecimento', custo:80,  planta:false, biomas:[], beleza:1, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['todos']},
   caixa_petiscos:{nome:'Caixa de petiscos',      custo:90,  planta:false, biomas:[], beleza:0, copa:false, bloqueia:false, soRecinto:true, brinquedo:true, gosto:['todos']},
@@ -433,6 +436,45 @@ Object.keys(FP.SPECIES).forEach(k => { const sp = FP.SPECIES[k]; sp.id = sp.id |
 /* v2.6: recintos fechados (viveiros telados) para aves que voam e primatas */
 FP.CAGE_SPECIES = new Set(Object.keys(FP.SPECIES).filter(k => { const v = FP.SPECIES[k].vis; return v.tipo === 'primata' || (v.tipo === 'ave' && !['avestruz', 'ema'].includes(k)); }));
 FP.needsCage = spId => FP.CAGE_SPECIES.has(spId);
+
+/* ---------------- v2.8: categorias das abas de construção ----------------
+ A aba "Decoração" fica só com o que é de visitantes e de estrutura do recinto. Os itens de
+ enriquecimento (enriq) passaram para a aba "Brinquedos e enriquecimento". */
+FP.DECO_SECTIONS = {
+  recinto:   {nome:'Animais · Estrutura do recinto', icone:'🐾'},
+  luz:       {nome:'Visitantes · Iluminação e placas', icone:'💡'},
+  arvore:    {nome:'Visitantes · Árvores ornamentais', icone:'🌲'},
+  cerca:     {nome:'Visitantes · Cercas, sebes e portões', icone:'🚧'},
+  mobiliario:{nome:'Visitantes · Mobiliário', icone:'🪑'},
+  canteiro:  {nome:'Visitantes · Canteiros e flores', icone:'🌷'},
+  jardim:    {nome:'Visitantes · Jardins', icone:'🪴'},
+  agua:      {nome:'Visitantes · Água e chafarizes', icone:'⛲'},
+  arco:      {nome:'Visitantes · Arcos sobre o caminho', icone:'🌸'},
+  monumento: {nome:'Visitantes · Bandeiras e monumentos', icone:'🗿'}
+};
+FP.decoSection = function(k){
+  const d = FP.DECOS[k]; if (!d || d.planta || d.brinquedo || d.enriq) return null;
+  if (d.soRecinto || d.abrigo || d.agua || d.comedouro || k === 'pedra' || k === 'tronco') return 'recinto';
+  if (d.luz || d.educa) return 'luz';
+  if (k === 'flores') return 'canteiro';
+  if (k === 'fonte') return 'agua';
+  if (k === 'estatua') return 'monumento';
+  if (d.orn === 'bandeira') return 'monumento';
+  return FP.DECO_SECTIONS[d.orn] ? d.orn : 'monumento';
+};
+FP.TOY_SECTIONS = {brinquedo: {nome:'Brinquedos', icone:'🧸'}, enriq: {nome:'Enriquecimento ambiental (estruturas)', icone:'🌿'}};
+
+/* ---------------- v2.8: enriquecimento sazonal ----------------
+ Uma vez por estação (no mês indicado), a equipe pode montar uma atividade especial em cada
+ recinto. Dá um bônus de bem-estar por alguns dias. Recintos que passam muito tempo sem
+ nenhuma atividade sazonal entram em "rotina monótona" e perdem um pouco de bem-estar. */
+FP.SEASONAL = [
+  {mes:0, id:'verao',     nome:'Verão: picolés de frutas e banho de mangueira', icone:'🍉'},
+  {mes:3, id:'outono',    nome:'Outono: caça aos petiscos escondidos nas folhas', icone:'🍂'},
+  {mes:6, id:'inverno',   nome:'Inverno: camas de palha e trilhas de aromas', icone:'🧣'},
+  {mes:9, id:'primavera', nome:'Primavera: abóboras e caixas-surpresa', icone:'🎃'}
+];
+FP.SEASONAL_CFG = {dias:30, bonus:10, bonusDias:25, monotonia:110, penalidade:6, custoBase:60, custoAnimal:12};
 
 /* ---------------- Instalações ----------------
  tipo: 'visitante' | 'operacional'   w,h: tamanho   manut: custo diário

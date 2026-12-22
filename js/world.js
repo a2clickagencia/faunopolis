@@ -34,7 +34,7 @@ W.newGame = function(mode, parkName){
     seed: Math.floor(Math.random() * 1e9),
     gate: U.idx(OX + 35, OY + 37), spawnX: OX + 35.5, spawnY: FP.H - .5,
     mapW: FP.W, mapH: FP.H,
-    nextId: 1, tutorialStep: 0, lastAutosave: 0, gameOver: false
+    nextId: 1, tutorialStep: 0, lastAutosave: 0, gameOver: false, facadeOk: true
   };
   generateTerrain(G);
   // lotes iniciais: chunks 3..5 × 2..4 da área inicial (deslocada para o centro-sul do mapa v2.0)
@@ -179,10 +179,12 @@ W.repairSave = function(G){
     W.recomputeEnclosure(G, e);
     if (!e.tiles.length && !G.animals.some(a => a.enc === e.id)) delete G.enclosures[e.id];
   });
-  // lotes fora do zoológico (depois da entrada) que estão vazios
-  const maxY = W.zooMaxY(G);
+  // lotes fora do zoológico (depois da entrada) que estão vazios — só em saves anteriores à v2.8.
+  // Desde a v2.8 a área antes da entrada é uma fachada válida (estacionamento, árvores, decoração).
+  const maxY = W.zooMaxY(G), oldSave = !G.facadeOk;
+  G.facadeOk = true;
   for (let cy = 0; cy * FP.CHUNK < FP.H; cy++) for (let cx = 0; cx * FP.CHUNK < FP.W; cx++){
-    if (cy * FP.CHUNK <= maxY || !W.chunkOwned(G, cx, cy)) continue;
+    if (!oldSave || cy * FP.CHUNK <= maxY || !W.chunkOwned(G, cx, cy)) continue;
     let used = false;
     for (let y = cy * FP.CHUNK; y < (cy + 1) * FP.CHUNK && !used; y++) for (let x = cx * FP.CHUNK; x < (cx + 1) * FP.CHUNK; x++){
       if (!U.inMap(x, y)) continue; const i = U.idx(x, y);
@@ -209,11 +211,26 @@ W.chunkOwned = (G, cx, cy) => {
 W.zooMaxY = G => U.iy(G.gate) + 2;           // última linha de tiles da bilheteria
 W.outside = (G, i) => U.iy(i) > W.zooMaxY(G);
 W.inZoo = (G, i) => G.owned[i] === 1 && U.iy(i) <= W.zooMaxY(G);
+/* v2.8: área ANTES da entrada (fachada) — entre a linha da bilheteria e a avenida. Pode ser
+   comprada e recebe só estacionamento, árvores, plantas, decoração externa, pisos e terreno.
+   Comércio, recintos, brinquedos e estruturas internas continuam proibidos ali. */
+W.isFacade = (G, i) => W.outside(G, i) && U.iy(i) < W.AVENUE_Y;
+W.inFacade = (G, i) => G.owned[i] === 1 && W.isFacade(G, i);
+W.buildable = (G, i) => W.inZoo(G, i) || W.inFacade(G, i);
+/* v2.9: enquanto o lote antes da entrada não é comprado, ele aparece como um pátio de concreto
+   com vagas pintadas (sem relevo, mato nem árvores): cenário bem mais leve no navegador. */
+W.isLot = (G, i) => !G.owned[i] && !G.road[i] && W.isFacade(G, i);
+W.facadeAllows = function(kind, type){
+  if (kind === 'building') return type === 'estacionamento';
+  const d = FP.DECOS[type]; if (!d) return false;
+  return !(d.soRecinto || d.brinquedo || d.enriq || d.abrigo || d.agua || d.comedouro || d.portao);
+};
+W.FACADE_MSG = 'Antes da entrada só são permitidos estacionamento, árvores, plantas, decorações externas e paisagismo.';
 W.chunkBuyable = (G, cx, cy) => {
   if (cx < 0 || cy < 0 || cx * FP.CHUNK >= FP.W || cy * FP.CHUNK >= FP.H) return false;
   if (W.chunkOwned(G, cx, cy)) return false;
-  if ((cy + 1) * FP.CHUNK > W.AVENUE_Y) return false; // última faixa: avenida
-  if (cy * FP.CHUNK > W.zooMaxY(G)) return false;     // v2.5: lotes depois da entrada ficam fora do zoo
+  if (cy * FP.CHUNK >= W.AVENUE_Y) return false;      // só a avenida
+  // v2.8: os lotes antes da entrada (fachada) podem ser comprados — com regras de construção próprias
   return N4.some(([dx, dy]) => W.chunkOwned(G, cx + dx, cy + dy));
 };
 W.ownedChunks = G => { let n = 0; for (let cy = 0; cy * FP.CHUNK < FP.H; cy++) for (let cx = 0; cx * FP.CHUNK < FP.W; cx++) if (W.chunkOwned(G, cx, cy)) n++; return n; };
@@ -254,6 +271,12 @@ W.buyChunk = function(G, cx, cy){
   const price = W.chunkPrice(G, cx, cy);
   if (G.money < price) return {ok:false, msg:'Dinheiro insuficiente para comprar este lote (' + U.money(price) + ').'};
   FP.Economy.spend(price, 'terreno');
+  // v2.9: antes da entrada o terreno é entregue limpo e plano (era um pátio), pronto para estacionamento e paisagismo
+  for (let y = cy * FP.CHUNK; y < (cy + 1) * FP.CHUNK; y++) for (let x = cx * FP.CHUNK; x < (cx + 1) * FP.CHUNK; x++){
+    if (!U.inMap(x, y)) continue; const i = U.idx(x, y); if (!W.isLot(G, i)) continue;
+    if (G.obj[i] >= 0) W.removeObject(G, G.obj[i]);
+    G.ground[i] = FP.T.grama;
+  }
   setChunkOwned(G, cx, cy);
   return {ok:true, price};
 };
@@ -270,7 +293,7 @@ W.canPlaceObject = function(G, kind, type, x, y){
     if (!U.inMap(xx, yy)) return {ok:false, msg:'Fora do mapa.'};
     const i = U.idx(xx, yy);
     if (!G.owned[i]) return {ok:false, msg:'Terreno não adquirido.'};
-    if (W.outside(G, i)) return {ok:false, msg:'Esta área fica fora do zoológico (depois da entrada).'};
+    if (W.outside(G, i) && (!W.isFacade(G, i) || !W.facadeAllows(kind, type))) return {ok:false, msg: W.isFacade(G, i) ? W.FACADE_MSG : 'Esta área fica fora do zoológico.'};
     if (G.road[i]) return {ok:false, msg:'Não é possível construir na estrada.'};
     // v2.0: postes de luz e placas podem ficar na borda do caminho, sem bloquear a passagem
     // v2.3: banco, lixeira e ponto de informação também podem ficar no próprio caminho
@@ -299,6 +322,52 @@ W.placeObject = function(G, kind, type, x, y, free){
   if (!free) FP.Economy.spend(def.custo, kind === 'deco' ? 'decoração' : 'construção');
   return o;
 };
+/* ---------- v2.8: cercas que se ligam sozinhas (auto-conexão N/S/L/O) ----------
+ o.rot = eixo da peça (0 = horizontal / leste-oeste, 1 = vertical / norte-sul). */
+W.isFenceObj = o => !!(o && o.kind === 'deco' && FP.DECOS[o.type] && FP.DECOS[o.type].cerca);
+W.fenceAt = (G, x, y) => { if (!U.inMap(x, y)) return null; const k = G.obj[U.idx(x, y)]; const o = k >= 0 ? G.objects[k] : null; return W.isFenceObj(o) ? o : null; };
+W.fenceAutoRot = function(G, x, y, fallback){
+  const e = W.fenceAt(G, x + 1, y), w = W.fenceAt(G, x - 1, y), n = W.fenceAt(G, x, y - 1), s = W.fenceAt(G, x, y + 1);
+  const h = (e && e.rot !== 1) || (w && w.rot !== 1), v = (n && n.rot === 1) || (s && s.rot === 1);
+  if (h && !v) return 0;
+  if (v && !h) return 1;
+  if (!h && !v){
+    if ((e || w) && !(n || s)) return 0;
+    if ((n || s) && !(e || w)) return 1;
+    // portão sozinho sobre o caminho: atravessa o caminho
+    const i = U.idx(x, y);
+    if (G.path[i] && !(e || w || n || s)){
+      const pn = U.inMap(x, y - 1) && G.path[U.idx(x, y - 1)], ps = U.inMap(x, y + 1) && G.path[U.idx(x, y + 1)];
+      const pe = U.inMap(x + 1, y) && G.path[U.idx(x + 1, y)], pw = U.inMap(x - 1, y) && G.path[U.idx(x - 1, y)];
+      if ((pn || ps) && !(pe || pw)) return 0;
+      if ((pe || pw) && !(pn || ps)) return 1;
+    }
+  }
+  return fallback ? 1 : 0;
+};
+/* Braços da peça: a peça segue o próprio eixo e ganha meio braço na direção de uma cerca
+   perpendicular que aponta para ela (cantos, T e cruzamentos ficam ligados, sem buracos). */
+W.fenceArms = function(G, o){
+  const x = o.x, y = o.y, rot = o.rot === 1 ? 1 : (o.rot === 0 ? 0 : W.fenceAutoRot(G, x, y, 0));
+  const E = W.fenceAt(G, x + 1, y), Wf = W.fenceAt(G, x - 1, y), N = W.fenceAt(G, x, y - 1), S = W.fenceAt(G, x, y + 1);
+  const a = {};
+  if (rot === 0){
+    const pn = N && N.rot === 1, ps = S && S.rot === 1;
+    if (pn) a.n = 1; if (ps) a.s = 1;
+    const perp = pn || ps;
+    if (E || !perp) a.e = 1; if (Wf || !perp) a.w = 1;
+  } else {
+    const pe = E && E.rot !== 1, pw = Wf && Wf.rot !== 1;
+    if (pe) a.e = 1; if (pw) a.w = 1;
+    const perp = pe || pw;
+    if (S || !perp) a.s = 1; if (N || !perp) a.n = 1;
+  }
+  return a;
+};
+W.rotateObject = function(G, id){
+  const o = G.objects[id]; if (!W.isFenceObj(o)) return false;
+  o.rot = o.rot === 1 ? 0 : 1; G.fenceVersion = (G.fenceVersion || 0) + 1; return true;
+};
 W.removeObject = function(G, id){
   const o = G.objects[id]; if (!o) return;
   for (let yy = o.y; yy < o.y + o.h; yy++) for (let xx = o.x; xx < o.x + o.w; xx++) G.obj[U.idx(xx, yy)] = -1;
@@ -307,14 +376,14 @@ W.removeObject = function(G, id){
 
 /* ---------- Caminhos ---------- */
 /* v2.6: materiais de caminho (G.path guarda 1..N = material; 0 = sem caminho) */
-W.canRepave = (G, i, mat) => !!G.path[i] && G.path[i] !== mat && W.inZoo(G, i);
+W.canRepave = (G, i, mat) => !!G.path[i] && G.path[i] !== mat && W.buildable(G, i);
 W.pathCost = mat => (FP.PATHS[mat] || FP.PATHS[1]).custo;
-W.canPath = (G, i) => W.inZoo(G, i) && !G.road[i] && !G.path[i] && G.enc[i] < 0 && G.obj[i] < 0 && G.ground[i] !== FP.T.agua;
+W.canPath = (G, i) => W.buildable(G, i) && !G.road[i] && !G.path[i] && G.enc[i] < 0 && G.obj[i] < 0 && G.ground[i] !== FP.T.agua;
 W.PATH_COST = 12;
 
 /* ---------- Terreno (pintura de bioma) ---------- */
 W.canPaint = (G, i, tid) => {
-  if (!W.inZoo(G, i) || G.road[i] || G.path[i]) return false;
+  if (!W.buildable(G, i) || G.road[i] || G.path[i]) return false;
   if (G.ground[i] === tid) return false;
   const o = G.obj[i];
   if (o >= 0){
@@ -384,7 +453,7 @@ W.enclosureCost = function(G, tiles, enc){
 W.validateEnclosureRect = function(G, tiles, enc){
   if (!enc){
     if (tiles.length < 9) return {ok:false, msg:'O recinto deve ter pelo menos 3×3 tiles.'};
-    for (const i of tiles) if (!encTileOk(G, i, -2)) return {ok:false, msg:'A área precisa estar no seu terreno, sem caminhos ou instalações.'};
+    for (const i of tiles) if (!encTileOk(G, i, -2)) return {ok:false, msg: W.isFacade(G, i) ? 'Recintos não podem ficar antes da entrada. ' + W.FACADE_MSG : 'A área precisa estar no seu terreno, sem caminhos ou instalações.'};
     const dm = donorsCheck(G, tiles, -2); if (dm) return {ok:false, msg: dm};
     const steal = tiles.filter(i => G.enc[i] >= 0).length;
     return {ok:true, steal};
@@ -459,10 +528,17 @@ W.releaseTiles = function(G, tiles){
     if (as.length && left > 0 && left < 9){ msgs.push(`${e.name}: um recinto com animais precisa manter pelo menos 9 tiles.`); return; }
     if (as.length && left <= 0){
       // procura destino para cada animal
-      const moves = [];
+      // v2.9: soma quem já foi designado para cada destino (antes cada animal era conferido
+      // sozinho e um grupo inteiro podia ir parar num recinto que só comportava mais um)
+      const moves = [], extra = {}, going = {};
+      const fits = (d, a, need) => d.id !== e.id && W.compatible(G, d, a.sp).ok
+        && (going[d.id] || []).every(o => o === a.sp || (!FP.SPECIES[o].pred && !FP.SPECIES[a.sp].pred && FP.SPECIES[o].bioma === FP.SPECIES[a.sp].bioma))
+        && W.encOccupancy(G, d).used + (extra[d.id] || 0) + need <= d.tiles.length;
       for (const a of as){
-        const dest = Object.values(G.enclosures).find(d => d.id !== e.id && W.compatible(G, d, a.sp).ok && W.encOccupancy(G, d).used + FP.SPECIES[a.sp].esp <= d.tiles.length);
+        const need = FP.SPECIES[a.sp].esp * (FP.Animals.isBaby(a) ? .5 : 1);
+        const dest = Object.values(G.enclosures).find(d => fits(d, a, need));
         if (!dest){ moves.length = 0; break; }
+        extra[dest.id] = (extra[dest.id] || 0) + need; (going[dest.id] = going[dest.id] || []).push(a.sp);
         moves.push([a, dest]);
       }
       if (moves.length !== as.length){ msgs.push(`${e.name}: não há outro recinto compatível com espaço para os animais. Mova-os antes de liberar a área inteira.`); return; }
@@ -645,7 +721,7 @@ W.pickToy = function(G, a){
 /* v7.1: lago dentro do recinto (cavar / aterrar) */
 W.pondPreview = function(G, enc, tiles, fill){
   const T = FP.T;
-  const sel = tiles.filter(i => G.enc[i] === enc.id && (fill ? G.ground[i] === T.agua : G.ground[i] !== T.agua) && (G.obj[i] < 0 || (!fill && false)));
+  const sel = tiles.filter(i => G.enc[i] === enc.id && (fill ? G.ground[i] === T.agua : G.ground[i] !== T.agua) && G.obj[i] < 0);
   const cost = sel.length * (fill ? 8 : FP.TERRAINS[T.agua].custo);
   if (!sel.length) return {ok:false, n:0, cost:0, msg: fill ? 'Não há água nesta área do recinto.' : 'Selecione uma área livre (sem plantas ou objetos) dentro do recinto.'};
   if (!fill){
@@ -701,26 +777,34 @@ W.compatible = function(G, enc, spId){
 
 /* ---------- Rede de circulação ---------- */
 W.refreshNetwork = function(G){
-  // alcance a partir do portão
-  const reach = new Uint8Array(G.path.length);
-  const q = [G.gate]; reach[G.gate] = 1;
-  while (q.length){
-    const i = q.pop(), x = U.ix(i), y = U.iy(i);
-    for (const [dx, dy] of N4){ const nx = x + dx, ny = y + dy; if (!U.inMap(nx, ny)) continue; const j = U.idx(nx, ny); if (G.path[j] && !reach[j]){ reach[j] = 1; q.push(j); } }
-  }
-  G.reach = reach;
-  Object.values(G.enclosures).forEach(e => { W.computeViewTiles(G, e); e.viewTiles = e.viewTiles.filter(i => reach[i]); });
+  // v2.8: portões "Apenas funcionários" sobre o caminho — visitantes não atravessam
+  const staffOnly = G.staffOnly = new Uint8Array(G.path.length);
+  Object.values(G.objects).forEach(o => { if (o.kind === 'deco' && FP.DECOS[o.type] && FP.DECOS[o.type].portao){ const i = U.idx(o.x, o.y); if (G.path[i]) staffOnly[i] = 1; } });
+  // alcance a partir do portão: visitantes (sem cruzar portões de funcionários) e equipe (todos os caminhos)
+  const flood = block => {
+    const r = new Uint8Array(G.path.length);
+    const q = [G.gate]; r[G.gate] = 1;
+    while (q.length){
+      const i = q.pop(), x = U.ix(i), y = U.iy(i);
+      for (const [dx, dy] of N4){ const nx = x + dx, ny = y + dy; if (!U.inMap(nx, ny)) continue; const j = U.idx(nx, ny); if (G.path[j] && !r[j] && !(block && block[j])){ r[j] = 1; q.push(j); } }
+    }
+    return r;
+  };
+  const reach = flood(staffOnly);
+  G.reach = reach; G.reachStaff = flood(null);
+  Object.values(G.enclosures).forEach(e => { W.computeViewTiles(G, e); e.staffTiles = e.viewTiles.filter(i => G.reachStaff[i]); e.viewTiles = e.viewTiles.filter(i => reach[i]); });
   Object.values(G.objects).forEach(o => {
     if (o.kind !== 'building' || o.type === 'entrada') return;
     o.door = -1; o.doors = [];
+    const R = FP.BUILDINGS[o.type].tipo === 'operacional' ? G.reachStaff : reach; // instalações operacionais podem ficar na área reservada
     for (let yy = o.y - 1; yy <= o.y + o.h; yy++) for (let xx = o.x - 1; xx <= o.x + o.w; xx++){
       const inside = xx >= o.x && xx < o.x + o.w && yy >= o.y && yy < o.y + o.h;
       const corner = (xx === o.x - 1 || xx === o.x + o.w) && (yy === o.y - 1 || yy === o.y + o.h);
       if (inside || corner || !U.inMap(xx, yy)) continue;
       const j = U.idx(xx, yy);
-      if (G.path[j] && reach[j]) o.doors.push(j);
+      if (G.path[j] && R[j]) o.doors.push(j);
     }
-    if (FP.BUILDINGS[o.type].noCaminho && G.path[U.idx(o.x, o.y)] && reach[U.idx(o.x, o.y)]) o.doors.unshift(U.idx(o.x, o.y));
+    if (FP.BUILDINGS[o.type].noCaminho && G.path[U.idx(o.x, o.y)] && R[U.idx(o.x, o.y)]) o.doors.unshift(U.idx(o.x, o.y));
     if (o.doors.length) o.door = o.doors[0];
   });
   G.pathCount = 0; for (let i = 0; i < G.path.length; i++) if (G.path[i] && reach[i]) G.pathCount++;
@@ -752,7 +836,7 @@ W.computeBeauty = function(G){
 /* v2.5: buffers reaproveitados entre as buscas (antes cada busca criava um vetor do tamanho do
    mapa inteiro — com centenas de visitantes isso gerava coleta de lixo e travadas no celular) */
 let bfsPrev = null, bfsMark = null, bfsQ = null, bfsStamp = 0;
-W.bfs = function(G, start, goal, maxN){
+W.bfs = function(G, start, goal, maxN, blocked){
   if (goal(start)) return [];
   const n = G.path.length;
   if (!bfsPrev || bfsPrev.length !== n){ bfsPrev = new Int32Array(n); bfsMark = new Uint32Array(n); bfsQ = new Int32Array(n); bfsStamp = 0; }
@@ -767,7 +851,7 @@ W.bfs = function(G, start, goal, maxN){
       const nx = x + N4[k][0], ny = y + N4[k][1];
       if (nx < 0 || ny < 0 || nx >= MW || ny >= MH) continue;
       const j = ny * MW + nx;
-      if (!path[j] || mark[j] === st) continue;
+      if (!path[j] || mark[j] === st || (blocked && blocked[j])) continue;
       mark[j] = st; prev[j] = i;
       if (goal(j)){ found = j; break; }
       q[t++] = j;
@@ -789,13 +873,14 @@ W.distField = function(G, start){
   }
   return d;
 };
-W.nearestPath = function(G, x, y){
+W.nearestPath = function(G, x, y, staff){
+  const RR = staff && G.reachStaff ? G.reachStaff : G.reach;
   let best = -1, bd = 1e9;
   for (let r = 0; r < 12 && best < 0; r++)
     for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++){
       const nx = Math.floor(x) + dx, ny = Math.floor(y) + dy;
       if (!U.inMap(nx, ny)) continue; const j = U.idx(nx, ny);
-      if (G.path[j] && G.reach[j]){ const d = dx * dx + dy * dy; if (d < bd){ bd = d; best = j; } }
+      if (G.path[j] && RR[j]){ const d = dx * dx + dy * dy; if (d < bd){ bd = d; best = j; } }
     }
   return best;
 };

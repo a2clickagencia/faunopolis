@@ -733,6 +733,15 @@ M3.decoGeo = function(type, variant){
       for (let x = -.45; x <= .46; x += .1) mb.add(S.cyl(.012, .012, .68, 4), {x}, '#2b3238');
       [-.5, .5].forEach(x => { mb.add(S.rbox(.09, .78, .09, .01, 1), {x}, '#1e2428'); mb.add(S.sphere(5, 4), {x, y: .82, s: .05}, '#c9a24a'); });
       break;
+    case 'portao_funcionarios': {
+      // v2.8: portão de área restrita — postes, grade com faixas amarelas e placa "Apenas funcionários"
+      [-.47, .47].forEach(x => { mb.add(S.rbox(.08, 1.0, .08, .01, 1), {x}, '#1e2428'); mb.add(S.sphere(5, 4), {x, y: 1.02, s: .05}, '#E8574B'); });
+      mb.add(S.rbox(.86, .06, .04, .01, 1), {y: .82}, '#4a545a'); mb.add(S.rbox(.86, .06, .04, .01, 1), {y: .12}, '#4a545a');
+      for (let x = -.38; x <= .39; x += .095) mb.add(S.cyl(.014, .014, .7, 4), {x, y: .12}, '#4a545a');
+      mb.add(S.rbox(.86, .1, .045, .01, 1), {y: .48}, (x) => (Math.floor((x + .5) * 10) % 2) ? col('#1e2428') : col('#F2B33D'));
+      [-1, 1].forEach(sd => { mb.add(S.rbox(.36, .24, .02, .02, 1), {y: 1.2, z: sd * .03}, '#E8574B'); mb.add(S.rbox(.28, .05, .01, .005, 1), {y: 1.2, z: sd * .042}, '#FFF4DE'); });
+      mb.add(S.rbox(.03, .3, .03, .005, 1), {y: .95}, '#1e2428');
+      break; }
     case 'cerca_bambu':
       for (let x = -.46; x <= .47; x += .085) mb.add(S.cyl(.035, .035, .55 + (Math.round(x * 100) % 3) * .03, 5), {x}, (wx, wy) => lerpC('#9aa340', '#c9cf6a', (Math.sin(wy * 30) * .5 + .5) * .6));
       [.15, .38].forEach(y => mb.add(S.rbox(1, .03, .03, .01, 1), {y, z: .05}, '#6a5a2a'));
@@ -897,8 +906,9 @@ class SDF {
       d = k0 * (k0 - 1) / k1;
     } else {
       const pax = x - P.a[0], pay = y - P.a[1], paz = z - P.a[2];
-      const h = U.clamp((pax * P.ba[0] + pay * P.ba[1] + paz * P.ba[2]) / P.bb, 0, 1);
-      d = Math.hypot(pax - P.ba[0] * h, pay - P.ba[1] * h, paz - P.ba[2] * h) - (P.ra + (P.rb - P.ra) * h);
+      let h = (pax * P.ba[0] + pay * P.ba[1] + paz * P.ba[2]) / P.bb; h = h < 0 ? 0 : h > 1 ? 1 : h;
+      const ex = pax - P.ba[0] * h, ey = pay - P.ba[1] * h, ez = paz - P.ba[2] * h;
+      d = Math.sqrt(ex * ex + ey * ey + ez * ez) - (P.ra + (P.rb - P.ra) * h); // v2.9: sqrt direto (Math.hypot é bem mais lento)
     }
     if (P.rough) d += (vnoise(x * P.rf + 3, y * P.rf, z * P.rf) - .5) * P.rough;
     return d;
@@ -1530,12 +1540,12 @@ M3.statueGeo = function(spId){
    PESSOAS (geometrias para instâncias)
    ========================================================= */
 M3.personGeos = function(){
-  const capsule = (r, h, seg) => { const p = []; for (let i = 0; i <= 5; i++){ const a = -Math.PI / 2 + i / 5 * Math.PI / 2; p.push([Math.cos(a) * r, r + Math.sin(a) * r]); } for (let i = 0; i <= 5; i++){ const a = i / 5 * Math.PI / 2; p.push([Math.cos(a) * r, h - r + Math.sin(a) * r]); } return S.lathe('cap' + r + '_' + h, p, seg || 10); };
-  const torso = S.lathe('torso', [[0, 0], [.072, 0], [.08, .04], [.078, .12], [.086, .19], [.07, .22], [.03, .235], [0, .24]], 12);
-  const head = S.sphere(12, 10);
-  const hairG = (() => { const g = new THREE.SphereGeometry(1, 12, 8, 0, Math.PI * 2, 0, Math.PI * .55); return g; })();
-  const leg = capsule(.034, .23, 8).clone(); leg.translate(0, -.23, 0);
-  const arm = capsule(.026, .2, 8).clone(); arm.translate(0, -.2, 0);
+  const capsule = (r, h, seg) => { const p = []; for (let i = 0; i <= 2; i++){ const a = -Math.PI / 2 + i / 2 * Math.PI / 2; p.push([Math.cos(a) * r, r + Math.sin(a) * r]); } for (let i = 0; i <= 2; i++){ const a = i / 2 * Math.PI / 2; p.push([Math.cos(a) * r, h - r + Math.sin(a) * r]); } return S.lathe('cap' + r + '_' + h, p, seg || 10); };
+  const torso = S.lathe('torso', [[0, 0], [.072, 0], [.08, .04], [.078, .12], [.086, .19], [.07, .22], [0, .24]], 8); // v2.9: pessoas com menos da metade dos triângulos
+  const head = S.sphere(8, 6);
+  const hairG = (() => { const g = new THREE.SphereGeometry(1, 8, 4, 0, Math.PI * 2, 0, Math.PI * .55); return g; })();
+  const leg = capsule(.034, .23, 6).clone(); leg.translate(0, -.23, 0);
+  const arm = capsule(.026, .2, 6).clone(); arm.translate(0, -.2, 0);
   return {torso, head, hair: hairG, leg, arm};
 };
 

@@ -12,12 +12,16 @@
   <img src="../assets/brand/logo-negativo.svg" alt="Faunópolis">
   <h1>Manual Completo do Jogo</h1>
   <p>Jogabilidade, sistemas, fórmulas, física, sprites, assets, interface, balanceamento e arquitetura técnica de Faunópolis — o simulador de construção e gestão de zoológico em 2D e 3D, para computador, celular e tablet.</p>
-  <div class="meta">Versão do jogo 2.7.0 · Documento 2.7.0 · 12 de dezembro de 2026 · Baseado no GDD “visão, conceito e design do jogo” (v1.0)</div>
+  <div class="meta">Versão do jogo 2.9.0 · Documento 2.9.0 · 22 de dezembro de 2026 · Baseado no GDD “visão, conceito e design do jogo” (v1.0)</div>
 </header>
 <div class="layout">
 <nav class="toc">
   <b>Sumário</b>
   <ol>
+    <li><a href="#novidades29"><b>Novidades da versão 2.9</b></a>
+      <ul style="list-style:none;padding-left:10px;margin:2px 0"><li><a href="#v29-patio">↳ 2.9: pátio de concreto</a></li><li><a href="#v29-3d">↳ 2.9: 3D mais leve</a></li><li><a href="#v29-desfazer">↳ 2.9: desfazer</a></li><li><a href="#v29-correcoes">↳ 2.9: correções</a></li><li><a href="#v29-windows">↳ 2.9: app do Windows</a></li></ul></li>
+    <li><a href="#novidades28"><b>Novidades da versão 2.8</b></a>
+      <ul style="list-style:none;padding-left:10px;margin:2px 0"><li><a href="#v28-decoracao">↳ 2.8: decoração por categorias</a></li><li><a href="#v28-sazonal">↳ 2.8: enriquecimento sazonal</a></li><li><a href="#v28-destaque">↳ 2.8: itens recomendados</a></li><li><a href="#v28-cercas">↳ 2.8: cercas e grades 2D/3D</a></li><li><a href="#v28-visitantes">↳ 2.8: visitantes</a></li><li><a href="#v28-portao">↳ 2.8: portão de funcionários</a></li><li><a href="#v28-fachada">↳ 2.8: área antes da entrada</a></li></ul></li>
     <li><a href="#novidades27"><b>Novidades da versão 2.7</b></a>
       <ul style="list-style:none;padding-left:10px;margin:2px 0"><li><a href="#v27-3d">↳ 2.7: desempenho 3D</a></li><li><a href="#v27-lotes">↳ 2.7: preço fixo dos lotes</a></li><li><a href="#v27-financas">↳ 2.7: finanças discriminadas</a></li><li><a href="#v27-decoracao">↳ 2.7: decoração do parque</a></li><li><a href="#v27-visitantes">↳ 2.7: visitantes por todo o zoo</a></li></ul></li>
     <li><a href="#novidades"><b>Novidades das versões 2.3 a 2.6</b></a>
@@ -57,6 +61,139 @@
   </ol>
 </nav>
 <main>
+
+<h2 id="novidades29">Novidades da versão 2.9</h2>
+<div class="box gold"><b>Versão 2.9.0 (22 de dezembro de 2026): revisão, correções e otimização para o navegador.</b> Pátio de concreto antes da entrada, 3D mais leve, desfazer refeito, visitantes já no primeiro dia e salvamentos mais seguros. Saves das versões anteriores continuam funcionando.</div>
+
+<h3 id="v29-patio">2.9: 🅿️ Pátio de concreto antes da entrada</h3>
+<figure class="shot"><img src="img/v29/3d-patio-concreto.jpg" alt="Entrada do zoológico em 3D com o pátio de concreto e as vagas pintadas"><figcaption>O pátio em 3D: concreto com vagas pintadas dos dois lados da estrada de acesso.</figcaption></figure>
+<ul>
+<li>A área entre a bilheteria e a avenida deixou de ser mato, lago e floresta. Agora é um <b>pátio de concreto com vagas pintadas</b>, em 2D, em 3D e no minimapa.</li>
+<li>Os lotes dali <b>continuam à venda</b>, só para estacionamento, árvores, plantas, decoração externa e paisagismo. O lote comprado é entregue <b>limpo e plano</b>, com grama, pronto para construir. Ctrl+Z desfaz a compra.</li>
+<li>Lotes dessa área comprados em versões anteriores ficam como estão.</li>
+</ul>
+<figure class="shot"><img src="img/v29/2d-patio-concreto.jpg" alt="A mesma área na visão 2D"><figcaption>A mesma área em 2D. O tom mais escuro indica lotes ainda não comprados.</figcaption></figure>
+
+<h3 id="v29-3d">2.9: 🏙️ 3D mais leve no navegador</h3>
+<ul>
+<li>Fora do terreno adquirido: árvores simplificadas e sem sombra, sem grama nem plantas rasteiras.</li>
+<li>Terreno detalhado só onde o tipo de chão muda (margens de lago, bordas de bioma).</li>
+<li>Cercas, postes, meio-fio e pessoas com menos polígonos; grama um pouco menos densa.</li>
+<li>Mexer no chão recalcula só a região alterada, e não mais o mapa inteiro.</li>
+<li>No modo automático, computadores com vídeo integrado começam na qualidade <b>Média</b>. Dá para trocar em ☰ Menu → Gráficos 3D.</li>
+</ul>
+<table>
+<tr><th>Medido em um notebook com Intel Iris Xe, qualidade alta</th><th>2.8.0</th><th>2.9.0</th></tr>
+<tr><td>Zoológico pequeno: triângulos por quadro</td><td>590 a 637 mil</td><td>cerca de 150 mil</td></tr>
+<tr><td>Zoológico pequeno: tempo de desenho por quadro</td><td>17,8 a 21,0 ms</td><td>12,1 a 15,4 ms</td></tr>
+<tr><td>Zoológico pequeno: pausa ao mudar o chão</td><td>115 a 198 ms</td><td>17 a 25 ms</td></tr>
+<tr><td>Mapa lotado no criativo: triângulos por quadro</td><td>cerca de 1 milhão</td><td>cerca de 725 mil</td></tr>
+<tr><td>Mapa lotado no criativo: pausa ao mudar o chão</td><td>108 a 335 ms</td><td>27 a 53 ms</td></tr>
+</table>
+<p>No mapa lotado, o tempo de desenho por quadro ficou parecido com o da 2.8 nesse notebook.</p>
+
+<h3 id="v29-desfazer">2.9: ↶ Desfazer (Ctrl+Z) refeito</h3>
+<ul>
+<li>Desfaz <b>só a ação</b>. Antes, desfazer um banco colocado há horas também apagava a receita e os nascimentos desde então.</li>
+<li>Não deixa desfazer a criação de um recinto que já tem animais.</li>
+</ul>
+
+<h3 id="v29-correcoes">2.9: 🐾 Correções</h3>
+<ul>
+<li><b>Visitantes no primeiro dia:</b> um zoológico aberto depois das 8h não recebia ninguém até o dia seguinte. Agora recebe.</li>
+<li><b>Superlotação:</b> ao liberar a área de um recinto, os animais podiam ir todos para o mesmo destino e passar da capacidade.</li>
+<li><b>Terreno:</b> a ferramenta não alaga mais o recinto inteiro de animais que precisam de terra firme.</li>
+<li><b>Filhotes</b> de mãe em quarentena sem recinto de origem ficam com ela na quarentena.</li>
+<li><b>Ctrl+S</b> salva o jogo (antes movia a câmera), e a câmera não fica mais andando sozinha ao trocar de janela.</li>
+<li><b>Volume e silenciar</b> são lembrados entre partidas.</li>
+<li>Continuar um jogo salvo ao sair para o menu não o traz mais pausado.</li>
+<li><b>Salvamento danificado:</b> o jogo tenta a cópia de segurança e avisa, em vez de travar.</li>
+</ul>
+
+<h3 id="v29-windows">2.9: 💻 App do Windows</h3>
+<ul>
+<li>Os manuais do menu Ajuda são abertos de uma pasta que o Windows consegue ler, e há um item novo para o Manual de instalação.</li>
+<li>Abrir o jogo duas vezes mostra a janela que já está aberta, para duas cópias não gravarem no mesmo salvamento.</li>
+<li>A cópia de segurança (<code>.bak</code>) guarda um ponto mais antigo, e não a gravação de segundos atrás.</li>
+</ul>
+
+<h2 id="novidades28">Novidades da versão 2.8</h2>
+<div class="box gold"><b>Versão 2.8.0 (19 de dezembro de 2026): organização, cercas e circulação.</b> Atende à especificação de atualização de 19/12/2026: aba de decoração separada por categorias, enriquecimento sazonal, destaque dos itens indicados para o recinto aberto, cercas que se ligam sozinhas (e grades visíveis no 3D), visitantes que se espalham por todo o zoológico, portão “Apenas funcionários” e regras para a área antes da entrada. Saves das versões anteriores continuam funcionando.</div>
+
+<h3 id="v28-decoracao">2.8: ⛲ Decoração por categorias</h3>
+<figure class="shot"><img src="img/v28/decoracao-categorias.jpg" alt="Aba de decoração dividida em categorias"><figcaption>A aba de decoração agora tem grupos com título: primeiro o que é dos animais, depois o que é dos visitantes.</figcaption></figure>
+<ul>
+<li>O botão ⛲ virou <b>Decoração (visitantes e estrutura do recinto)</b>. Os itens aparecem em grupos:
+  <ul>
+  <li><b>🐾 Animais · Estrutura do recinto:</b> pedra, tronco caído, abrigo, bebedouro, comedouro e holofote.</li>
+  <li><b>Visitantes:</b> Iluminação e placas · Árvores ornamentais · Cercas, sebes e portões · Mobiliário · Canteiros e flores · Jardins · Água e chafarizes · Arcos sobre o caminho · Bandeiras e monumentos.</li>
+  </ul></li>
+<li>Os <b>itens de enriquecimento</b> (estrutura de escalada, cupinzeiro, bloco de gelo, poleiro alto, banho de areia, rochas para tomar sol, pequena cascata e cristal arcano) saíram da aba de decoração e da de vegetação. Agora ficam na aba 🧸 <b>Brinquedos e enriquecimento para os animais</b>, num grupo próprio abaixo dos brinquedos.</li>
+</ul>
+
+<h3 id="v28-sazonal">2.8: 📅 Enriquecimento sazonal</h3>
+<p>Uma vez por estação a equipe pode montar uma atividade especial em cada recinto com animais. É esporádico, mas conta para o bem-estar.</p>
+<table><tr><th>Mês</th><th>Atividade</th></tr>
+<tr><td>Jan</td><td>🍉 Verão: picolés de frutas e banho de mangueira</td></tr>
+<tr><td>Abr</td><td>🍂 Outono: caça aos petiscos escondidos nas folhas</td></tr>
+<tr><td>Jul</td><td>🧣 Inverno: camas de palha e trilhas de aromas</td></tr>
+<tr><td>Out</td><td>🎃 Primavera: abóboras e caixas-surpresa</td></tr></table>
+<ul>
+<li><b>Onde:</b> painel do recinto → quadro <b>Enriquecimento sazonal</b>, com os botões <b>Fazer neste recinto</b> e <b>Em todos os recintos</b>. Só funciona durante o mês da estação. No primeiro dia chega uma notificação, e outra quando faltam 7 dias e ainda há recintos pendentes.</li>
+<li><b>Custo:</b> R$ 60 + R$ 12 por animal do recinto.</li>
+<li><b>Efeito:</b> +6 de bem-estar na hora e +10 no alvo de bem-estar dos animais por 25 dias.</li>
+<li><b>Rotina monótona:</b> um recinto que passa mais de 110 dias sem nenhuma atividade sazonal perde 6 pontos no alvo de bem-estar, até receber a próxima. Como as estações vêm a cada 90 dias, quem faz a atividade em toda estação nunca sofre a penalidade.</li>
+</ul>
+<div class="formula">alvo do bem-estar (2.8) = … + brinquedos × 8 + sazonal   (sazonal: +10 até 25 dias depois da atividade · −6 depois de 110 dias sem nenhuma · 0 no resto)</div>
+
+<h3 id="v28-destaque">2.8: ⭐ Itens recomendados para o recinto aberto</h3>
+<figure class="shot"><img src="img/v28/destaque-recomendados.jpg" alt="Brinquedos recomendados para o suricato em destaque"><figcaption>Painel do recinto do suricato aberto à direita: na aba de brinquedos, os itens que ele adora sobem para o topo com ⭐ Recomendado, e os outros ficam apagados.</figcaption></figure>
+<ul>
+<li>Com o painel de um recinto aberto, as abas de construção (🧸 brinquedos e enriquecimento, ⛲ decoração, 🌳 vegetação e 🏞️ terreno) mostram uma faixa “Destacando itens para…”.</li>
+<li>Os itens indicados para alguma espécie do recinto ganham <b>borda verde brilhante</b> e o selo <b>⭐ Recomendado</b>, e sobem para o topo do seu grupo. Os que não servem ali (por exemplo, itens só de visitantes ou brinquedos de outros grupos) ficam apagados.</li>
+<li>Regras: brinquedo ou enriquecimento que a espécie adora; planta do bioma da espécie; terreno com afinidade de 90% ou mais (água, para quem precisa de lago); abrigo, se alguma espécie exige; bebedouro, se o recinto não tem água; comedouro, se ainda não tem.</li>
+<li>O botão 🧸 Brinquedos do painel do recinto abre a aba já com o destaque.</li>
+</ul>
+
+<h3 id="v28-cercas">2.8: 🚧 Cercas que se ligam sozinhas e grades visíveis no 3D</h3>
+<figure class="shot"><img src="img/v28/3d-cercas-ligadas.jpg" alt="Cercas ligadas em 3D, com canto, junção em T e portão de funcionários"><figcaption>3D: cerca de madeira com canto, gradil em “T”, cerca de bambu, sebes e o portão “Apenas funcionários” no caminho. As cercas dos recintos voltaram a ter as barras entre os postes.</figcaption></figure>
+<figure class="shot"><img src="img/v28/2d-cercas-portao.jpg" alt="Mesmas cercas em 2D"><figcaption>As mesmas peças em 2D: as verticais agora são desenhadas na vertical e os cantos se encontram.</figcaption></figure>
+<ul>
+<li><b>Grade invisível no 3D (corrigido):</b> na 2.7, uma linha de código ficou dentro de um comentário e as barras das cercas dos recintos nunca entravam na cena 3D. Só os postes apareciam. Agora as três barras horizontais ligam um poste ao outro, como no 2D. O meio-fio dos caminhos, que tinha o mesmo problema, também voltou.</li>
+<li><b>Direção (corrigida):</b> antes cada cerca decorativa era girada por sorteio no 3D e ficava sempre na horizontal no 2D. Agora cada peça tem um eixo (↔ horizontal ou ↕ vertical) e se liga às vizinhas (norte, sul, leste e oeste):
+  <ul>
+  <li><b>Arrastar</b> uma linha deixa todas as peças na direção do arraste, inclusive a primeira;</li>
+  <li><b>Clicar</b> ao lado de uma cerca copia a direção dela;</li>
+  <li>Peças perpendiculares formam <b>cantos, junções em T e cruzamentos</b> sem buracos e sem pontas sobrando.</li>
+  </ul></li>
+<li><b>Girar antes de colocar:</b> tecla <b>R</b> (com uma cerca selecionada) ou o botão <b>🔄 Girar</b> na dica da ferramenta. Fora das cercas, R continua sendo o atalho de Novo recinto.</li>
+<li><b>Girar depois:</b> clique na cerca colocada → <b>🔄 Girar peça</b>.</li>
+<li>Valem para: cerca viva, sebe de hortênsias, cerca de madeira, gradil de ferro, cerca de bambu e o portão de funcionários.</li>
+</ul>
+
+<h3 id="v28-visitantes">2.8: 🚶 Visitantes por todo o zoológico (modo carreira)</h3>
+<p>Fora do modo livre, quem construía recintos grandes além da área inicial via o público se amontoar no primeiro cruzamento. A causa: o visitante seguia até o <b>primeiro</b> tile de onde já via o recinto. Num recinto grande, esse tile era sempre a borda mais próxima da entrada. Agora:</p>
+<ul>
+<li>Cada visitante escolhe um <b>ponto de observação perto dos animais</b>: sorteia um animal do recinto e vai ao tile de observação mais próximo dele, com uma pequena variação aleatória. Em recinto vazio, vai a um tile de observação qualquer.</li>
+<li>Resultado no teste (recinto de 11×21 tiles com os animais no fundo e corredor de 30 tiles): os visitantes ficaram espalhados do começo ao fim do corredor, com mais gente perto dos animais.</li>
+<li>A rede continua sendo recalculada sempre que um lote é comprado ou um caminho, recinto ou objeto muda.</li>
+</ul>
+
+<h3 id="v28-portao">2.8: 🔒 Portão “Apenas funcionários”</h3>
+<ul>
+<li>Fica em ⛲ Decoração → Cercas, sebes e portões. Custa R$ 450.</li>
+<li>Coloque <b>sobre o caminho</b>. A equipe atravessa e os visitantes não: o que fica atrás do portão é área reservada. Recintos vistos só de lá não contam para os visitantes, e instalações para visitantes lá dentro ficam “sem acesso”. Instalações operacionais (depósito, clínica, sala dos funcionários, centro de conservação) funcionam normalmente na área reservada.</li>
+<li>Os tratadores e as outras equipes usam os caminhos da área reservada para chegar aos recintos.</li>
+<li>Visual: grade de metal com faixas amarelas e pretas e placa vermelha de acesso proibido, em 2D e 3D. Ele se liga às cercas vizinhas como as outras cercas. Sozinho no caminho, fica atravessado no caminho.</li>
+</ul>
+
+<h3 id="v28-fachada">2.8: 🅿️ Área antes da entrada</h3>
+<ul>
+<li>Os lotes entre a bilheteria e a avenida agora podem ser comprados.</li>
+<li><b>Permitido:</b> estacionamento, árvores e plantas, toda a decoração de visitantes (canteiros, jardins, postes, placas, bancos de enfeite, monumentos, fontes), pisos e pintura de terreno.</li>
+<li><b>Proibido:</b> lanchonetes, restaurantes, lojas e as outras instalações, recintos, brinquedos, enriquecimento, abrigo, bebedouro, comedouro e o portão de funcionários. A mensagem “Antes da entrada só são permitidos estacionamento, árvores, plantas, decorações externas e paisagismo” explica o bloqueio.</li>
+<li>Saves antigos: a devolução automática de lotes depois da entrada (2.5) só roda uma vez, em saves anteriores à 2.8.</li>
+</ul>
 
 <h2 id="novidades27">Novidades da versão 2.7</h2>
 <div class="box gold"><b>Versão 2.7.0 (12 de dezembro de 2026): correções e otimização.</b> Esta versão atende à especificação técnica de correções do playtest: 3D muito mais leve (sem engasgos ao girar a câmera), preço fixo dos lotes, receitas de lojinhas e restaurantes discriminadas nas Finanças, ícone de “Decoração e enriquecimento” corrigido com 33 novos itens decorativos e visitantes que circulam pelo zoológico inteiro. Saves das versões anteriores continuam funcionando.</div>
@@ -450,7 +587,7 @@ PREÇO     = 5.000 × aumento × fator   (arredondado a R$ 100)</div>
 <tr><td>Velocidade 1× / 2× / 4× / 8×</td><td>Botões ▶ ▶▶ ⏩ ⏭</td><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></td></tr>
 <tr><td>Ferramenta Caminho (último piso usado) / Recinto / Demolir</td><td>Barra esquerda</td><td><kbd>C</kbd> / <kbd>R</kbd> / <kbd>B</kbd></td></tr>
 <tr><td>Alternar lentes</td><td>Botões acima do minimapa</td><td><kbd>L</kbd></td></tr>
-<tr><td>Salvamento rápido</td><td>Menu ☰ → Salvar</td><td><kbd>F5</kbd></td></tr>
+<tr><td>Salvamento rápido</td><td>Menu ☰ → Salvar</td><td><kbd>F5</kbd> ou <kbd>Ctrl</kbd> + <kbd>S</kbd></td></tr>
 <tr><td><b>Desfazer a última ação</b> (2.3)</td><td>Botão ↶ no fim da barra de construção</td><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td></tr>
 <tr><td><b>Terreno por área</b> (2.3)</td><td>🏞️ Terreno e biomas → escolher o terreno → arrastar um retângulo (▭ Área) ou pintar (🖌️ Pincel)</td><td>—</td></tr>
 </table>
@@ -754,7 +891,7 @@ recuperação natural: 12%/dia para doenças leves (gravidade &lt; 0,3) sem trat
 <li><b>Sair</b> se: o parque vai fechar, o tempo de visita (6 a 11 h desde a 2.7) acabou ou a felicidade caiu abaixo de 12.</li>
 <li><b>Necessidades</b> (ordem): banheiro &lt; 25, fome &lt; 30, sede &lt; 30, energia &lt; 22 → busca em largura (BFS) até a porta mais próxima que atende a necessidade. Sem instalação alcançável: comentário de reclamação, −8 de felicidade e nova tentativa após 1,5 h.</li>
 <li><b>Lojinha no meio do passeio</b> (2.7): depois de ver 2 recintos, 20% de chance de ir à loja de lembranças, se tiver dinheiro.</li>
-<li><b>Recintos ainda não vistos</b> (2.7): uma BFS completa mede a distância pela rede até todos eles. O visitante escolhe com peso: (distância + 3) × sorteio de 0,55 a 1,45, mais 2,5 por visitante já indo para lá, menos 6 se o recinto tem animais. Depois segue a rota mais curta até um tile de observação desse recinto.</li>
+<li><b>Recintos ainda não vistos</b> (2.7): uma BFS completa mede a distância pela rede até todos eles. O visitante escolhe com peso: (distância + 3) × sorteio de 0,55 a 1,45, mais 2,5 por visitante já indo para lá, menos 6 se o recinto tem animais. Depois segue a rota mais curta até um tile de observação desse recinto. <b>Desde a 2.8</b> esse tile é o mais próximo de um animal sorteado do recinto (com variação aleatória), e não mais o primeiro tile visível. Assim o público se espalha por recintos grandes. Portões “Apenas funcionários” bloqueiam as rotas dos visitantes.</li>
 <li><b>Compras</b> (35% de chance, se tiver dinheiro e ainda não comprou) → loja de lembranças.</li>
 <li><b>Compra por impulso</b> (2.7): ao passar pela porta de uma lanchonete, restaurante ou quiosque, com fome ou sede abaixo de 72, há 40% de chance de comprar (no máximo uma vez a cada 1,2 h).</li>
 <li>Caso contrário, passeia aleatoriamente ou vai embora.</li>
@@ -1057,7 +1194,7 @@ eventos pontuais: morte por negligência −3 · nascimento +0,3 · transferênc
 <tr><td>Recorte pela câmera</td><td>A área preparada é um quadrado em volta do alvo da câmera, com raio igual ao canto visível mais distante (arredondado de 4 em 4 tiles), mais uma margem. Girar a câmera não muda essa área. Ela só é refeita quando a câmera anda ou o zoom passa do limite.</td></tr>
 <tr><td>Índice espacial</td><td>As instâncias ficam ordenadas por células de 8×8 tiles. O recorte copia apenas os blocos das células visíveis.</td></tr>
 <tr><td>Terreno</td><td>Desenhado só na faixa de linhas visível (<code>drawRange</code>).</td></tr>
-<tr><td>LOD</td><td>Animais viram uma malha única simplificada a 55 tiles (alta) ou 40 (média). A decoração troca para a versão simplificada a 80/58 tiles e os itens rasteiros somem bem de longe.</td></tr>
+<tr><td>LOD</td><td>Animais viram uma malha única simplificada a 46 tiles (alta) ou 36 (média). A decoração troca para a versão simplificada a 72/54 tiles e os itens rasteiros somem bem de longe.</td></tr>
 <tr><td>Malhas</td><td>No máximo 8 segmentos por primitiva (6 nas qualidades baixas), copas com 80 faces, chanfro de 1 segmento, animais com grade de 30–40, tufos de grama de 5 triângulos e flat shading.</td></tr>
 <tr><td>Sombras</td><td>Máximo de 2048 px (alta), 1024 (média), nenhuma nas baixas. Mapa refeito a cada 3 quadros ou quando a câmera se desloca; só objetos relevantes projetam sombra.</td></tr>
 <tr><td>Resolução</td><td>Pixel ratio no máximo 1,5 (alta), 1,25 (média), 1 e 0,75 nas baixas. No modo automático, a qualidade cai sozinha se a taxa ficar abaixo de 24 quadros/s.</td></tr>
@@ -1171,7 +1308,7 @@ eventos pontuais: morte por negligência −3 · nascimento +0,3 · transferênc
 <tr><td><code>galeria-de-sprites.html</code></td><td>Visualizador de todos os sprites gerados pelo motor</td></tr></table>
 
 <h2 id="audio">26. Áudio</h2>
-<p>Efeitos sonoros sintetizados em tempo real com a Web Audio API (osciladores e ruído filtrado), sem arquivos: clique, abrir painel, construir, caminho, erro, dinheiro, compra, nascimento (arpejo), alerta, falecimento, nova etapa (fanfarra) e demolição. Volume e silenciar no menu ☰. O navegador só libera o áudio após a primeira interação.</p>
+<p>Efeitos sonoros sintetizados em tempo real com a Web Audio API (osciladores e ruído filtrado), sem arquivos: clique, abrir painel, construir, caminho, erro, dinheiro, compra, nascimento (arpejo), alerta, falecimento, nova etapa (fanfarra) e demolição. Volume e silenciar no menu ☰, lembrados entre partidas (2.9). O navegador só libera o áudio após a primeira interação.</p>
 
 <h2 id="save">27. Salvamento</h2>
 <ul>
@@ -1283,6 +1420,6 @@ eventos pontuais: morte por negligência −3 · nascimento +0,3 · transferênc
 <tr><td><b>Lente</b></td><td>Modo de visualização que colore os recintos por indicador</td></tr></table>
 </main>
 </div>
-<footer>FAUNÓPOLIS · Manual do Jogo · v1.0.0 · “Construa · Cuide · Cresça”</footer>
+<footer>FAUNÓPOLIS · Manual do Jogo · 2.9.0 · “Construa · Cuide · Cresça”</footer>
 </body>
 </html>
