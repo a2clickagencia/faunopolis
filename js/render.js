@@ -39,9 +39,9 @@ function chunkSig(G, cx, cy, full){
   let h = 7;
   // v2.4.1: no modo "completo" (zoom bem afastado) o pedaço também guarda cercas e itens;
   // a assinatura inclui recintos e objetos, com 2 tiles de margem (copas passam da borda)
-  const m = full ? 2 : 0;
+  const m = full ? 2 : 0, maxZ = FP.World.zooMaxY(G);
   const xs = Math.max(0, cx * CH - m), xe = Math.min(FP.W, cx * CH + CH + m), ys = Math.max(0, cy * CH - m), ye = Math.min(FP.H, (cy + 1) * CH + m);
-  for (let y = ys; y < ye; y++){ let i = y * FP.W + xs; const e = y * FP.W + xe; for (; i < e; i++){ h = (h * 31 + G.ground[i] * 4 + G.path[i] * 2 + G.road[i]) | 0; if (full) h = (h * 17 + G.obj[i] * 3 + G.enc[i] + (R.cageSet.has(G.enc[i]) ? 9973 : 0)) | 0; } }
+  for (let y = ys; y < ye; y++){ let i = y * FP.W + xs; const e = y * FP.W + xe; for (; i < e; i++){ h = (h * 31 + G.ground[i] * 4 + G.path[i] * 2 + G.road[i] + (y > maxZ ? G.owned[i] * 64 : 0)) | 0; if (full) h = (h * 17 + G.obj[i] * 3 + G.enc[i] + (R.cageSet.has(G.enc[i]) ? 9973 : 0)) | 0; } }
   if (full) h = (h * 31 + (G.fenceVersion || 0)) | 0; // v2.8: girar uma cerca refaz o pedaço
   return h;
 }
@@ -74,7 +74,7 @@ function getChunk(G, cx, cy, tier, full){
       const low = [], top = [];
       for (const k in G.objects){
         const o = G.objects[k];
-        if (o.x + o.w < x0 - 2 || o.x > x1 + 2 || o.y + o.h < y0 - 2 || o.y > y1 + 2) continue;
+        if (o.x + o.w < x0 - 2 || o.x > x1 + 2 || o.y + o.h < y0 - 2 || o.y > y1 + 2 || FP.World.isLot(G, U.idx(o.x, o.y))) continue;
         (o.kind === 'deco' && FP.DECOS[o.type].copa ? top : low).push(o);
       }
       low.sort((a, b) => a.y - b.y).forEach(o => drawObject(G, o));
@@ -90,10 +90,28 @@ function getChunk(G, cx, cy, tier, full){
   return c.cv;
 }
 R.clearGroundCache = () => { chunkCache.forEach(v => { v.cv.width = v.cv.height = 0; }); chunkCache.clear(); chunkPix = 0; };
+/* v2.9: pátio de concreto (lotes não comprados antes da entrada): vagas de 1 tile, faixas duplas e corredor.
+   Mesmo desenho do 3D (R.paintLot): repete a cada 2 × 4 tiles. */
+let lotTex = null;
+R.paintLot = function(p, s){
+  const r = U.rng(91);
+  p.fillStyle = '#a9aca8'; p.fillRect(0, 0, 2 * s, 4 * s);
+  for (let n = 0; n < 260; n++){ p.fillStyle = r() < .5 ? 'rgba(60,62,60,.10)' : 'rgba(235,236,230,.12)'; p.fillRect(r() * 2 * s, r() * 4 * s, s * .05, s * .05); }
+  p.fillStyle = 'rgba(70,74,72,.35)'; for (let y = 0; y < 4; y += 2) p.fillRect(0, y * s, 2 * s, s * .03);   // juntas do concreto
+  p.fillStyle = '#eef0ea';
+  for (let x = 0; x < 2; x++) p.fillRect(x * s - (x ? s * .03 : 0), .2 * s, s * .06, 2.7 * s);
+  p.fillRect(2 * s - s * .03, .2 * s, s * .03, 2.7 * s);
+  p.fillRect(0, 1.52 * s, 2 * s, s * .06);
+};
+function drawLotTile(g, x, y, ov){
+  if (!lotTex){ lotTex = document.createElement('canvas'); lotTex.width = 2 * T * 2; lotTex.height = 4 * T * 2; R.paintLot(lotTex.getContext('2d'), T * 2); }
+  g.drawImage(lotTex, (x % 2) * T * 2, (y % 4) * T * 2, T * 2, T * 2, x * T, y * T, T + ov, T + ov);
+}
 function drawGround(g, G, x0, y0, x1, y1, ov){
     // 1. terreno
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++){
       const i = y * FP.W + x;
+      if (FP.World.isLot(G, i)){ drawLotTile(g, x, y, ov); continue; }
       const tid = G.ground[i];
       g.drawImage(S.terrain(tid, Math.floor(U.hash(x, y) * 4)), x * T, y * T, T + ov, T + ov);
     }
@@ -101,7 +119,7 @@ function drawGround(g, G, x0, y0, x1, y1, ov){
     g.lineWidth = 1.2;
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++){
       const i = y * FP.W + x;
-      if (G.ground[i] !== FP.T.agua) continue;
+      if (G.ground[i] !== FP.T.agua || FP.World.isLot(G, i)) continue;
       g.strokeStyle = 'rgba(230,214,160,.85)';
       if (y > 0 && G.ground[i - FP.W] !== FP.T.agua){ g.beginPath(); g.moveTo(x * T, y * T + .6); g.lineTo(x * T + T, y * T + .6); g.stroke(); }
       if (y < FP.H - 1 && G.ground[i + FP.W] !== FP.T.agua){ g.beginPath(); g.moveTo(x * T, y * T + T - .6); g.lineTo(x * T + T, y * T + T - .6); g.stroke(); }
@@ -215,7 +233,7 @@ R.draw = function(dt){
   if (z > .45){
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++){
       const i = y * FP.W + x;
-      if (G.ground[i] !== FP.T.agua) continue;
+      if (G.ground[i] !== FP.T.agua || FP.World.isLot(G, i)) continue;
       const ph = Math.sin(time * 1.5 + x * .7 + y * 1.3);
       if (ph > .6){ g.fillStyle = 'rgba(255,255,255,' + ((ph - .6) * .6).toFixed(2) + ')'; g.fillRect(x * T + 8 + U.hash(x, y, 2) * 12, y * T + 10 + U.hash(x, y, 3) * 12, 6, 1.4); }
     }
@@ -267,7 +285,7 @@ R.draw = function(dt){
   // 6. objetos baixos (decoração sem copa e instalações), ordenados por y
   const vis = [], canopies = [];
   if (!far) Object.values(G.objects).forEach(o => {
-    if (o.x + o.w < x0 || o.x > x1 + 1 || o.y + o.h < y0 || o.y > y1 + 1) return;
+    if (o.x + o.w < x0 || o.x > x1 + 1 || o.y + o.h < y0 || o.y > y1 + 1 || FP.World.isLot(G, U.idx(o.x, o.y))) return;
     if (o.kind === 'deco' && FP.DECOS[o.type].copa) canopies.push(o); else vis.push(o);
   });
   vis.sort((a, b) => a.y - b.y);
@@ -685,10 +703,10 @@ R.miniVisible = () => !!(mini && mini.offsetParent);
 R.drawMinimap = function(){
   const G = FP.G; if (!G || !R.miniVisible()) return;
   if (!miniOff){ miniOff = document.createElement('canvas'); miniOff.width = FP.W; miniOff.height = FP.H; miniData = miniOff.getContext('2d').createImageData(FP.W, FP.H); }
-  const d = miniData.data, road = rgb('#4b5158'), path = rgb('#e6dcc4'), enc = [167 * .5 + 123 * .5, 119 * .5 + 200 * .5, 74 * .5 + 108 * .5];
+  const d = miniData.data, road = rgb('#4b5158'), lot = rgb('#a9aca8'), path = rgb('#e6dcc4'), enc = [167 * .5 + 123 * .5, 119 * .5 + 200 * .5, 74 * .5 + 108 * .5];
   for (let i = 0, n = FP.W * FP.H; i < n; i++){
     let c = rgb(FP.TERRAINS[G.ground[i]].cor);
-    if (G.road[i]) c = road;
+    if (G.road[i]) c = road; else if (FP.World.isLot(G, i)) c = lot;
     if (G.path[i]) c = G.path[i] === 1 ? path : rgb((FP.PATHS[G.path[i]] || FP.PATHS[1]).mini);
     if (G.enc[i] >= 0) c = enc;
     const o = G.obj[i];

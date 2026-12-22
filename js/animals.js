@@ -204,7 +204,7 @@ A.daily = function(){
         const n = U.randi(1, sp.ninhada);
         for (let k = 0; k < n; k++){
           const baby = A.create(a.sp, Math.random() < .5 ? 'M' : 'F', 0, enc && !a.quar ? enc : null, {origin:'nascimento'});
-          if (a.quar || !enc){ baby.enc = a.homeEnc; baby.homeEnc = a.homeEnc; const he = G.enclosures[a.homeEnc]; if (he) A.placeRandom(baby, he); }
+          if (a.quar || !enc){ baby.enc = a.homeEnc; baby.homeEnc = a.homeEnc; const he = G.enclosures[a.homeEnc]; if (he) A.placeRandom(baby, he); else { baby.quar = true; baby.quarDay = G.day; } } // v2.9: sem recinto de origem, o filhote fica com a mãe na quarentena
           else { baby.x = a.x + U.rand(-.3, .3); baby.y = a.y + U.rand(-.3, .3); A.ensureInside(baby); }
           baby.health = 90; baby.sat = 80; baby.happy = 70;
           newborn.push(baby);

@@ -2,10 +2,13 @@
 'use strict';
 (function(){
 const A = FP.Audio = { muted: false, volume: 0.5 };
+// v2.9: volume e "silenciar" ficam guardados entre uma partida e outra
+try { const v = parseFloat(localStorage.getItem('faunopolis_volume')); if (v >= 0 && v <= 1) A.volume = v; A.muted = localStorage.getItem('faunopolis_mudo') === '1'; } catch (e){}
+const keep = (k, v) => { try { localStorage.setItem(k, v); } catch (e){} };
 let ctx = null, master = null, ambNode = null;
 
 function ensure(){
-  if (ctx) return true;
+  if (ctx){ if (ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch(() => {}); return true; } // v2.9: volta depois de uma ligação ou troca de app
   try {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     master = ctx.createGain(); master.gain.value = A.volume; master.connect(ctx.destination);
@@ -48,6 +51,6 @@ A.play = function(name){
     case 'demolish': noise(.25, .22, 600); break;
   }
 };
-A.setMuted = m => { A.muted = m; };
-A.setVolume = v => { A.volume = v; if (master) master.gain.value = v; };
+A.setMuted = m => { A.muted = m; keep('faunopolis_mudo', m ? '1' : '0'); };
+A.setVolume = v => { A.volume = v; keep('faunopolis_volume', v); if (master) master.gain.value = v; };
 })();

@@ -906,8 +906,9 @@ class SDF {
       d = k0 * (k0 - 1) / k1;
     } else {
       const pax = x - P.a[0], pay = y - P.a[1], paz = z - P.a[2];
-      const h = U.clamp((pax * P.ba[0] + pay * P.ba[1] + paz * P.ba[2]) / P.bb, 0, 1);
-      d = Math.hypot(pax - P.ba[0] * h, pay - P.ba[1] * h, paz - P.ba[2] * h) - (P.ra + (P.rb - P.ra) * h);
+      let h = (pax * P.ba[0] + pay * P.ba[1] + paz * P.ba[2]) / P.bb; h = h < 0 ? 0 : h > 1 ? 1 : h;
+      const ex = pax - P.ba[0] * h, ey = pay - P.ba[1] * h, ez = paz - P.ba[2] * h;
+      d = Math.sqrt(ex * ex + ey * ey + ez * ez) - (P.ra + (P.rb - P.ra) * h); // v2.9: sqrt direto (Math.hypot é bem mais lento)
     }
     if (P.rough) d += (vnoise(x * P.rf + 3, y * P.rf, z * P.rf) - .5) * P.rough;
     return d;
@@ -1539,12 +1540,12 @@ M3.statueGeo = function(spId){
    PESSOAS (geometrias para instâncias)
    ========================================================= */
 M3.personGeos = function(){
-  const capsule = (r, h, seg) => { const p = []; for (let i = 0; i <= 5; i++){ const a = -Math.PI / 2 + i / 5 * Math.PI / 2; p.push([Math.cos(a) * r, r + Math.sin(a) * r]); } for (let i = 0; i <= 5; i++){ const a = i / 5 * Math.PI / 2; p.push([Math.cos(a) * r, h - r + Math.sin(a) * r]); } return S.lathe('cap' + r + '_' + h, p, seg || 10); };
-  const torso = S.lathe('torso', [[0, 0], [.072, 0], [.08, .04], [.078, .12], [.086, .19], [.07, .22], [.03, .235], [0, .24]], 12);
-  const head = S.sphere(12, 10);
-  const hairG = (() => { const g = new THREE.SphereGeometry(1, 12, 8, 0, Math.PI * 2, 0, Math.PI * .55); return g; })();
-  const leg = capsule(.034, .23, 8).clone(); leg.translate(0, -.23, 0);
-  const arm = capsule(.026, .2, 8).clone(); arm.translate(0, -.2, 0);
+  const capsule = (r, h, seg) => { const p = []; for (let i = 0; i <= 2; i++){ const a = -Math.PI / 2 + i / 2 * Math.PI / 2; p.push([Math.cos(a) * r, r + Math.sin(a) * r]); } for (let i = 0; i <= 2; i++){ const a = i / 2 * Math.PI / 2; p.push([Math.cos(a) * r, h - r + Math.sin(a) * r]); } return S.lathe('cap' + r + '_' + h, p, seg || 10); };
+  const torso = S.lathe('torso', [[0, 0], [.072, 0], [.08, .04], [.078, .12], [.086, .19], [.07, .22], [0, .24]], 8); // v2.9: pessoas com menos da metade dos triângulos
+  const head = S.sphere(8, 6);
+  const hairG = (() => { const g = new THREE.SphereGeometry(1, 8, 4, 0, Math.PI * 2, 0, Math.PI * .55); return g; })();
+  const leg = capsule(.034, .23, 6).clone(); leg.translate(0, -.23, 0);
+  const arm = capsule(.026, .2, 6).clone(); arm.translate(0, -.2, 0);
   return {torso, head, hair: hairG, leg, arm};
 };
 

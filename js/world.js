@@ -217,6 +217,9 @@ W.inZoo = (G, i) => G.owned[i] === 1 && U.iy(i) <= W.zooMaxY(G);
 W.isFacade = (G, i) => W.outside(G, i) && U.iy(i) < W.AVENUE_Y;
 W.inFacade = (G, i) => G.owned[i] === 1 && W.isFacade(G, i);
 W.buildable = (G, i) => W.inZoo(G, i) || W.inFacade(G, i);
+/* v2.9: enquanto o lote antes da entrada não é comprado, ele aparece como um pátio de concreto
+   com vagas pintadas (sem relevo, mato nem árvores): cenário bem mais leve no navegador. */
+W.isLot = (G, i) => !G.owned[i] && !G.road[i] && W.isFacade(G, i);
 W.facadeAllows = function(kind, type){
   if (kind === 'building') return type === 'estacionamento';
   const d = FP.DECOS[type]; if (!d) return false;
@@ -268,6 +271,12 @@ W.buyChunk = function(G, cx, cy){
   const price = W.chunkPrice(G, cx, cy);
   if (G.money < price) return {ok:false, msg:'Dinheiro insuficiente para comprar este lote (' + U.money(price) + ').'};
   FP.Economy.spend(price, 'terreno');
+  // v2.9: antes da entrada o terreno é entregue limpo e plano (era um pátio), pronto para estacionamento e paisagismo
+  for (let y = cy * FP.CHUNK; y < (cy + 1) * FP.CHUNK; y++) for (let x = cx * FP.CHUNK; x < (cx + 1) * FP.CHUNK; x++){
+    if (!U.inMap(x, y)) continue; const i = U.idx(x, y); if (!W.isLot(G, i)) continue;
+    if (G.obj[i] >= 0) W.removeObject(G, G.obj[i]);
+    G.ground[i] = FP.T.grama;
+  }
   setChunkOwned(G, cx, cy);
   return {ok:true, price};
 };
@@ -519,10 +528,17 @@ W.releaseTiles = function(G, tiles){
     if (as.length && left > 0 && left < 9){ msgs.push(`${e.name}: um recinto com animais precisa manter pelo menos 9 tiles.`); return; }
     if (as.length && left <= 0){
       // procura destino para cada animal
-      const moves = [];
+      // v2.9: soma quem já foi designado para cada destino (antes cada animal era conferido
+      // sozinho e um grupo inteiro podia ir parar num recinto que só comportava mais um)
+      const moves = [], extra = {}, going = {};
+      const fits = (d, a, need) => d.id !== e.id && W.compatible(G, d, a.sp).ok
+        && (going[d.id] || []).every(o => o === a.sp || (!FP.SPECIES[o].pred && !FP.SPECIES[a.sp].pred && FP.SPECIES[o].bioma === FP.SPECIES[a.sp].bioma))
+        && W.encOccupancy(G, d).used + (extra[d.id] || 0) + need <= d.tiles.length;
       for (const a of as){
-        const dest = Object.values(G.enclosures).find(d => d.id !== e.id && W.compatible(G, d, a.sp).ok && W.encOccupancy(G, d).used + FP.SPECIES[a.sp].esp <= d.tiles.length);
+        const need = FP.SPECIES[a.sp].esp * (FP.Animals.isBaby(a) ? .5 : 1);
+        const dest = Object.values(G.enclosures).find(d => fits(d, a, need));
         if (!dest){ moves.length = 0; break; }
+        extra[dest.id] = (extra[dest.id] || 0) + need; (going[dest.id] = going[dest.id] || []).push(a.sp);
         moves.push([a, dest]);
       }
       if (moves.length !== as.length){ msgs.push(`${e.name}: não há outro recinto compatível com espaço para os animais. Mova-os antes de liberar a área inteira.`); return; }
@@ -705,7 +721,7 @@ W.pickToy = function(G, a){
 /* v7.1: lago dentro do recinto (cavar / aterrar) */
 W.pondPreview = function(G, enc, tiles, fill){
   const T = FP.T;
-  const sel = tiles.filter(i => G.enc[i] === enc.id && (fill ? G.ground[i] === T.agua : G.ground[i] !== T.agua) && (G.obj[i] < 0 || (!fill && false)));
+  const sel = tiles.filter(i => G.enc[i] === enc.id && (fill ? G.ground[i] === T.agua : G.ground[i] !== T.agua) && G.obj[i] < 0);
   const cost = sel.length * (fill ? 8 : FP.TERRAINS[T.agua].custo);
   if (!sel.length) return {ok:false, n:0, cost:0, msg: fill ? 'Não há água nesta área do recinto.' : 'Selecione uma área livre (sem plantas ou objetos) dentro do recinto.'};
   if (!fill){

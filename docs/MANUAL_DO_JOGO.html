@@ -12,12 +12,14 @@
   <img src="../assets/brand/logo-negativo.svg" alt="Faunópolis">
   <h1>Manual Completo do Jogo</h1>
   <p>Jogabilidade, sistemas, fórmulas, física, sprites, assets, interface, balanceamento e arquitetura técnica de Faunópolis — o simulador de construção e gestão de zoológico em 2D e 3D, para computador, celular e tablet.</p>
-  <div class="meta">Versão do jogo 2.8.0 · Documento 2.8.0 · 19 de dezembro de 2026 · Baseado no GDD “visão, conceito e design do jogo” (v1.0)</div>
+  <div class="meta">Versão do jogo 2.9.0 · Documento 2.9.0 · 22 de dezembro de 2026 · Baseado no GDD “visão, conceito e design do jogo” (v1.0)</div>
 </header>
 <div class="layout">
 <nav class="toc">
   <b>Sumário</b>
   <ol>
+    <li><a href="#novidades29"><b>Novidades da versão 2.9</b></a>
+      <ul style="list-style:none;padding-left:10px;margin:2px 0"><li><a href="#v29-patio">↳ 2.9: pátio de concreto</a></li><li><a href="#v29-3d">↳ 2.9: 3D mais leve</a></li><li><a href="#v29-desfazer">↳ 2.9: desfazer</a></li><li><a href="#v29-correcoes">↳ 2.9: correções</a></li><li><a href="#v29-windows">↳ 2.9: app do Windows</a></li></ul></li>
     <li><a href="#novidades28"><b>Novidades da versão 2.8</b></a>
       <ul style="list-style:none;padding-left:10px;margin:2px 0"><li><a href="#v28-decoracao">↳ 2.8: decoração por categorias</a></li><li><a href="#v28-sazonal">↳ 2.8: enriquecimento sazonal</a></li><li><a href="#v28-destaque">↳ 2.8: itens recomendados</a></li><li><a href="#v28-cercas">↳ 2.8: cercas e grades 2D/3D</a></li><li><a href="#v28-visitantes">↳ 2.8: visitantes</a></li><li><a href="#v28-portao">↳ 2.8: portão de funcionários</a></li><li><a href="#v28-fachada">↳ 2.8: área antes da entrada</a></li></ul></li>
     <li><a href="#novidades27"><b>Novidades da versão 2.7</b></a>
@@ -59,6 +61,61 @@
   </ol>
 </nav>
 <main>
+
+<h2 id="novidades29">Novidades da versão 2.9</h2>
+<div class="box gold"><b>Versão 2.9.0 (22 de dezembro de 2026): revisão, correções e otimização para o navegador.</b> Pátio de concreto antes da entrada, 3D mais leve, desfazer refeito, visitantes já no primeiro dia e salvamentos mais seguros. Saves das versões anteriores continuam funcionando.</div>
+
+<h3 id="v29-patio">2.9: 🅿️ Pátio de concreto antes da entrada</h3>
+<figure class="shot"><img src="img/v29/3d-patio-concreto.jpg" alt="Entrada do zoológico em 3D com o pátio de concreto e as vagas pintadas"><figcaption>O pátio em 3D: concreto com vagas pintadas dos dois lados da estrada de acesso.</figcaption></figure>
+<ul>
+<li>A área entre a bilheteria e a avenida deixou de ser mato, lago e floresta. Agora é um <b>pátio de concreto com vagas pintadas</b>, em 2D, em 3D e no minimapa.</li>
+<li>Os lotes dali <b>continuam à venda</b>, só para estacionamento, árvores, plantas, decoração externa e paisagismo. O lote comprado é entregue <b>limpo e plano</b>, com grama, pronto para construir. Ctrl+Z desfaz a compra.</li>
+<li>Lotes dessa área comprados em versões anteriores ficam como estão.</li>
+</ul>
+<figure class="shot"><img src="img/v29/2d-patio-concreto.jpg" alt="A mesma área na visão 2D"><figcaption>A mesma área em 2D. O tom mais escuro indica lotes ainda não comprados.</figcaption></figure>
+
+<h3 id="v29-3d">2.9: 🏙️ 3D mais leve no navegador</h3>
+<ul>
+<li>Fora do terreno adquirido: árvores simplificadas e sem sombra, sem grama nem plantas rasteiras.</li>
+<li>Terreno detalhado só onde o tipo de chão muda (margens de lago, bordas de bioma).</li>
+<li>Cercas, postes, meio-fio e pessoas com menos polígonos; grama um pouco menos densa.</li>
+<li>Mexer no chão recalcula só a região alterada, e não mais o mapa inteiro.</li>
+<li>No modo automático, computadores com vídeo integrado começam na qualidade <b>Média</b>. Dá para trocar em ☰ Menu → Gráficos 3D.</li>
+</ul>
+<table>
+<tr><th>Medido em um notebook com Intel Iris Xe, qualidade alta</th><th>2.8.0</th><th>2.9.0</th></tr>
+<tr><td>Zoológico pequeno: triângulos por quadro</td><td>590 a 637 mil</td><td>cerca de 150 mil</td></tr>
+<tr><td>Zoológico pequeno: tempo de desenho por quadro</td><td>17,8 a 21,0 ms</td><td>12,1 a 15,4 ms</td></tr>
+<tr><td>Zoológico pequeno: pausa ao mudar o chão</td><td>115 a 198 ms</td><td>17 a 25 ms</td></tr>
+<tr><td>Mapa lotado no criativo: triângulos por quadro</td><td>cerca de 1 milhão</td><td>cerca de 725 mil</td></tr>
+<tr><td>Mapa lotado no criativo: pausa ao mudar o chão</td><td>108 a 335 ms</td><td>27 a 53 ms</td></tr>
+</table>
+<p>No mapa lotado, o tempo de desenho por quadro ficou parecido com o da 2.8 nesse notebook.</p>
+
+<h3 id="v29-desfazer">2.9: ↶ Desfazer (Ctrl+Z) refeito</h3>
+<ul>
+<li>Desfaz <b>só a ação</b>. Antes, desfazer um banco colocado há horas também apagava a receita e os nascimentos desde então.</li>
+<li>Não deixa desfazer a criação de um recinto que já tem animais.</li>
+</ul>
+
+<h3 id="v29-correcoes">2.9: 🐾 Correções</h3>
+<ul>
+<li><b>Visitantes no primeiro dia:</b> um zoológico aberto depois das 8h não recebia ninguém até o dia seguinte. Agora recebe.</li>
+<li><b>Superlotação:</b> ao liberar a área de um recinto, os animais podiam ir todos para o mesmo destino e passar da capacidade.</li>
+<li><b>Terreno:</b> a ferramenta não alaga mais o recinto inteiro de animais que precisam de terra firme.</li>
+<li><b>Filhotes</b> de mãe em quarentena sem recinto de origem ficam com ela na quarentena.</li>
+<li><b>Ctrl+S</b> salva o jogo (antes movia a câmera), e a câmera não fica mais andando sozinha ao trocar de janela.</li>
+<li><b>Volume e silenciar</b> são lembrados entre partidas.</li>
+<li>Continuar um jogo salvo ao sair para o menu não o traz mais pausado.</li>
+<li><b>Salvamento danificado:</b> o jogo tenta a cópia de segurança e avisa, em vez de travar.</li>
+</ul>
+
+<h3 id="v29-windows">2.9: 💻 App do Windows</h3>
+<ul>
+<li>Os manuais do menu Ajuda são abertos de uma pasta que o Windows consegue ler, e há um item novo para o Manual de instalação.</li>
+<li>Abrir o jogo duas vezes mostra a janela que já está aberta, para duas cópias não gravarem no mesmo salvamento.</li>
+<li>A cópia de segurança (<code>.bak</code>) guarda um ponto mais antigo, e não a gravação de segundos atrás.</li>
+</ul>
 
 <h2 id="novidades28">Novidades da versão 2.8</h2>
 <div class="box gold"><b>Versão 2.8.0 (19 de dezembro de 2026): organização, cercas e circulação.</b> Atende à especificação de atualização de 19/12/2026: aba de decoração separada por categorias, enriquecimento sazonal, destaque dos itens indicados para o recinto aberto, cercas que se ligam sozinhas (e grades visíveis no 3D), visitantes que se espalham por todo o zoológico, portão “Apenas funcionários” e regras para a área antes da entrada. Saves das versões anteriores continuam funcionando.</div>
@@ -530,7 +587,7 @@ PREÇO     = 5.000 × aumento × fator   (arredondado a R$ 100)</div>
 <tr><td>Velocidade 1× / 2× / 4× / 8×</td><td>Botões ▶ ▶▶ ⏩ ⏭</td><td><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></td></tr>
 <tr><td>Ferramenta Caminho (último piso usado) / Recinto / Demolir</td><td>Barra esquerda</td><td><kbd>C</kbd> / <kbd>R</kbd> / <kbd>B</kbd></td></tr>
 <tr><td>Alternar lentes</td><td>Botões acima do minimapa</td><td><kbd>L</kbd></td></tr>
-<tr><td>Salvamento rápido</td><td>Menu ☰ → Salvar</td><td><kbd>F5</kbd></td></tr>
+<tr><td>Salvamento rápido</td><td>Menu ☰ → Salvar</td><td><kbd>F5</kbd> ou <kbd>Ctrl</kbd> + <kbd>S</kbd></td></tr>
 <tr><td><b>Desfazer a última ação</b> (2.3)</td><td>Botão ↶ no fim da barra de construção</td><td><kbd>Ctrl</kbd>+<kbd>Z</kbd></td></tr>
 <tr><td><b>Terreno por área</b> (2.3)</td><td>🏞️ Terreno e biomas → escolher o terreno → arrastar um retângulo (▭ Área) ou pintar (🖌️ Pincel)</td><td>—</td></tr>
 </table>
@@ -1137,7 +1194,7 @@ eventos pontuais: morte por negligência −3 · nascimento +0,3 · transferênc
 <tr><td>Recorte pela câmera</td><td>A área preparada é um quadrado em volta do alvo da câmera, com raio igual ao canto visível mais distante (arredondado de 4 em 4 tiles), mais uma margem. Girar a câmera não muda essa área. Ela só é refeita quando a câmera anda ou o zoom passa do limite.</td></tr>
 <tr><td>Índice espacial</td><td>As instâncias ficam ordenadas por células de 8×8 tiles. O recorte copia apenas os blocos das células visíveis.</td></tr>
 <tr><td>Terreno</td><td>Desenhado só na faixa de linhas visível (<code>drawRange</code>).</td></tr>
-<tr><td>LOD</td><td>Animais viram uma malha única simplificada a 55 tiles (alta) ou 40 (média). A decoração troca para a versão simplificada a 80/58 tiles e os itens rasteiros somem bem de longe.</td></tr>
+<tr><td>LOD</td><td>Animais viram uma malha única simplificada a 46 tiles (alta) ou 36 (média). A decoração troca para a versão simplificada a 72/54 tiles e os itens rasteiros somem bem de longe.</td></tr>
 <tr><td>Malhas</td><td>No máximo 8 segmentos por primitiva (6 nas qualidades baixas), copas com 80 faces, chanfro de 1 segmento, animais com grade de 30–40, tufos de grama de 5 triângulos e flat shading.</td></tr>
 <tr><td>Sombras</td><td>Máximo de 2048 px (alta), 1024 (média), nenhuma nas baixas. Mapa refeito a cada 3 quadros ou quando a câmera se desloca; só objetos relevantes projetam sombra.</td></tr>
 <tr><td>Resolução</td><td>Pixel ratio no máximo 1,5 (alta), 1,25 (média), 1 e 0,75 nas baixas. No modo automático, a qualidade cai sozinha se a taxa ficar abaixo de 24 quadros/s.</td></tr>
@@ -1251,7 +1308,7 @@ eventos pontuais: morte por negligência −3 · nascimento +0,3 · transferênc
 <tr><td><code>galeria-de-sprites.html</code></td><td>Visualizador de todos os sprites gerados pelo motor</td></tr></table>
 
 <h2 id="audio">26. Áudio</h2>
-<p>Efeitos sonoros sintetizados em tempo real com a Web Audio API (osciladores e ruído filtrado), sem arquivos: clique, abrir painel, construir, caminho, erro, dinheiro, compra, nascimento (arpejo), alerta, falecimento, nova etapa (fanfarra) e demolição. Volume e silenciar no menu ☰. O navegador só libera o áudio após a primeira interação.</p>
+<p>Efeitos sonoros sintetizados em tempo real com a Web Audio API (osciladores e ruído filtrado), sem arquivos: clique, abrir painel, construir, caminho, erro, dinheiro, compra, nascimento (arpejo), alerta, falecimento, nova etapa (fanfarra) e demolição. Volume e silenciar no menu ☰, lembrados entre partidas (2.9). O navegador só libera o áudio após a primeira interação.</p>
 
 <h2 id="save">27. Salvamento</h2>
 <ul>
@@ -1363,6 +1420,6 @@ eventos pontuais: morte por negligência −3 · nascimento +0,3 · transferênc
 <tr><td><b>Lente</b></td><td>Modo de visualização que colore os recintos por indicador</td></tr></table>
 </main>
 </div>
-<footer>FAUNÓPOLIS · Manual do Jogo · v1.0.0 · “Construa · Cuide · Cresça”</footer>
+<footer>FAUNÓPOLIS · Manual do Jogo · 2.9.0 · “Construa · Cuide · Cresça”</footer>
 </body>
 </html>

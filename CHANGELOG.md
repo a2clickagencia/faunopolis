@@ -2,6 +2,22 @@
 
 Formato: versão · data · resumo. Detalhes em cada `NOVIDADES_v*.md` e no `docs/MANUAL_DO_JOGO.html`.
 
+## [2.9.0] — 2026-12-22
+### Adicionado
+- Pátio de concreto com vagas na área antes da entrada (2D, 3D e minimapa). O lote comprado ali é entregue limpo e plano.
+- Ctrl+S salva; volume e silenciar são lembrados; item “Manual de instalação” no menu do app do Windows.
+### Alterado
+- 3D mais leve: cenário externo simplificado, terreno detalhado só nas bordas de bioma, cercas, meio-fio e pessoas com menos polígonos, e recálculo só da região alterada.
+- Qualidade automática começa em Média nos computadores com vídeo integrado.
+- Desfazer (Ctrl+Z) reverte só a ação, sem apagar a receita e os nascimentos posteriores.
+- App do Windows em instância única e `.bak` com um ponto mais antigo.
+### Corrigido
+- Nenhum visitante no primeiro dia quando o zoológico ficava pronto depois das 8h.
+- Superlotação do recinto de destino ao liberar uma área.
+- Ferramenta de terreno alagando recintos de animais que precisam de terra firme.
+- Filhote sem recinto quando a mãe estava em quarentena.
+- Câmera andando sozinha ao trocar de janela, jogo que voltava pausado e trava ao abrir salvamento danificado.
+
 ## [2.8.0] — 2026-12-19
 ### Adicionado
 - Enriquecimento sazonal por recinto (janeiro, abril, julho e outubro), com bônus de bem-estar e penalidade por rotina monótona.

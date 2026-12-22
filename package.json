@@ -1,7 +1,7 @@
 {
   "name": "faunopolis",
   "productName": "Faunópolis",
-  "version": "2.8.0",
+  "version": "2.9.0",
   "description": "Faunópolis — construa, cuide e faça crescer o seu zoológico (2D e 3D).",
   "author": "Faunópolis",
   "license": "UNLICENSED",
@@ -32,6 +32,9 @@
       "build/icon.png",
       "package.json",
       "!**/*.map"
+    ],
+    "asarUnpack": [
+      "docs/**"
     ],
     "win": {
       "target": [

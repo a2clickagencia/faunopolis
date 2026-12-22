@@ -6,8 +6,8 @@
 'use strict';
 const FP = window.FP = {};
 
-FP.VERSION = '2.8.0';
-FP.VERSION_DATE = '2026-12-19';  /* v2.8: data da versão (pasta, manuais e changelog) */
+FP.VERSION = '2.9.0';
+FP.VERSION_DATE = '2026-12-22';  /* data da versão (pasta, manuais e changelog) */
 FP.TILE = 32;            // pixels por tile no zoom 1
 FP.W = 160;              // largura do mapa (tiles) — v2.0: mapa 4,8x maior
 FP.H = 120;              // altura do mapa (tiles)

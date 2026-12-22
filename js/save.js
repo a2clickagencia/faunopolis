@@ -87,8 +87,19 @@ SV.load = function(slot){
   let s = null; try { s = localStorage.getItem(KEY + slot); } catch(e){}
   if (!s && D) s = D.read(slot);
   if (!s) return false;
-  SV.deserialize(s);
-  return true;
+  // v2.9: um salvamento danificado não derruba mais o jogo: tenta o arquivo e o backup do PC e avisa
+  const cur = FP.G, tries = [() => s];
+  if (D) tries.push(() => D.read(slot), () => D.readBackup && D.readBackup(slot));
+  for (let k = 0; k < tries.length; k++){
+    try {
+      const data = tries[k](); if (!data) continue;
+      SV.deserialize(data);
+      if (k) setTimeout(() => FP.UI.toast('O salvamento estava danificado: o jogo foi recuperado da cópia de segurança.', 'info'), 600);
+      return true;
+    } catch (e){ console.warn('Salvamento ilegível (' + slot + ')', e); FP.G = cur; }
+  }
+  FP.UI.toast('Não foi possível abrir este salvamento: o arquivo está danificado.', 'error');
+  return false;
 };
 SV.meta = function(slot){ try { return JSON.parse(localStorage.getItem(KEY + slot + '_meta')); } catch(e){ return null; } };
 SV.has = slot => { try { if (localStorage.getItem(KEY + slot)) return true; } catch(e){} return !!(D && D.list().some(f => f.slot === slot)); };
@@ -107,7 +118,9 @@ SV.exportFile = function(){
 };
 SV.importFile = function(file, cb){
   const r = new FileReader();
-  r.onload = () => { try { SV.deserialize(r.result); cb(true); } catch(e){ cb(false, e.message); } };
+  const cur = FP.G;
+  r.onload = () => { try { SV.deserialize(r.result); cb(true); } catch(e){ FP.G = cur; cb(false, e.message); } };
+  r.onerror = () => cb(false, 'não foi possível ler o arquivo');
   r.readAsText(file);
 };
 SV.syncFromFiles();

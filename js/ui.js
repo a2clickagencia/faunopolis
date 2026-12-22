@@ -127,8 +127,9 @@ UI.helpDialog = function(){
   <div class="help-grid">
    <div><h4>Câmera</h4><p>WASD / setas: mover · Roda do mouse: zoom · Botão direito + arrastar: mover · Clique direito: cancelar ferramenta.</p></div>
    <div><h4>Câmera 3D (v2.0)</h4><p>V: alterna os modos (2D, Isométrica, Órbita livre, Seguir animal, Olhar do visitante, Tour) · Q/E: girar 90° · Botão do meio (ou Alt + botão direito): orbitar · Shift + roda ou PgUp/PgDn: inclinar.</p></div>
-   <div><h4>Tempo</h4><p>Espaço: pausar · 1, 2, 3, 4: velocidades 1×, 2×, 4×, 8× · F5: salvar rápido.</p></div>
+   <div><h4>Tempo</h4><p>Espaço: pausar · 1, 2, 3, 4: velocidades 1×, 2×, 4×, 8× · F5 ou Ctrl+S: salvar rápido.</p></div>
    <div><h4>Atalhos</h4><p>C: caminho · R: recinto (com uma cerca selecionada, R gira a peça) · X: liberar área de recinto · B: demolir · L: alternar lentes · Esc: cancelar/fechar · <b>Ctrl+Z: desfazer</b> (ou o botão ↶ na barra).</p></div>
+   <div><h4>Novidades da versão 2.9 (22/12/2026)</h4><p>↶ Ctrl+Z desfaz só a ação (a receita e os nascimentos desde então continuam) · 🎟️ O zoológico recebe visitantes já no primeiro dia · 💾 Ctrl+S salva · 🔊 Volume lembrado entre partidas · 🏙️ 3D mais leve no navegador · 🅿️ Pátio de concreto antes da entrada (os lotes continuam à venda para estacionamento e paisagismo) · 🛟 Salvamento danificado é recuperado ou avisado.</p></div>
    <div><h4>Novidades da versão 2.8 (19/12/2026)</h4><p>⛲ Decoração separada por categorias (Animais / Visitantes) · 🌿 Enriquecimento mudou para a aba 🧸 · 📅 Enriquecimento sazonal no painel do recinto · ⭐ Itens recomendados em destaque quando o painel de um recinto está aberto · 🚧 Cercas que se ligam sozinhas (R gira a peça) e grades visíveis no 3D · 🚶 Visitantes se espalham por todo o zoológico · 🔒 Portão "Apenas funcionários" · 🅿️ Área antes da entrada: só estacionamento, árvores e decoração.</p></div>
    <div><h4>Novidades da versão 2.3</h4><p>🏞️ Terreno por área (arraste como um recinto) e ⛰️ Aterrar água · 🧨 Demolir remove só o item e mantém o recinto · 🪑 Banco, lixeira, poste e ponto de informação no próprio caminho · 🐾 Cada item mostra para quais animais é indicado · 🍽️ Comedouro e 🚰 bebedouro · 8 novos brinquedos · Ctrl+Z.</p></div>
    <div><h4>Caminhos em linha (v7.1)</h4><p>Ferramenta Caminho (C): clique no início, arraste até o fim e solte. A reta (ou o "L") inteira é construída de uma vez, com prévia de custo e tiles bloqueados.</p></div>
@@ -169,7 +170,7 @@ UI.pauseMenu = function(){
   $('#pm-help').onclick = () => { UI.closeModal(); UI.helpDialog(); };
   $('#pm-vol').oninput = e => FP.Audio.setVolume(+e.target.value);
   $('#pm-mute').onchange = e => FP.Audio.setMuted(e.target.checked);
-  $('#pm-quit').onclick = () => { FP.Save.save('auto'); UI.closeModal(); UI.closePanels(); UI.showMenu(); };
+  $('#pm-quit').onclick = () => { UI.closeModal(); FP.Save.save('auto'); UI.closePanels(); UI.showMenu(); };
 };
 
 /* =============== MODAIS, TOASTS =============== */
@@ -189,7 +190,8 @@ UI.confirm = function(title, html, ok, okLabel){
 UI.toast = function(msg, type){
   const t = document.createElement('div');
   t.className = 'toast ' + (type || '');
-  t.innerHTML = msg;
+  // v2.9: texto puro — nomes de recintos, animais e do zoológico nunca são lidos como HTML
+  t.textContent = String(msg).replace(/&(amp|lt|gt|quot|#39);/g, (m, k) => ({amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'"})[k]);
   $('#toasts').appendChild(t);
   setTimeout(() => t.classList.add('out'), 3200);
   setTimeout(() => t.remove(), 3700);
@@ -447,14 +449,14 @@ UI.hover = function(t, m){
   } else {
     const i = U.idx(t.x, t.y);
     const e = G.enc[i] >= 0 ? G.enclosures[G.enc[i]] : null;
-    const o = G.obj[i] >= 0 ? G.objects[G.obj[i]] : null;
+    const lot = FP.World.isLot(G, i), o = !lot && G.obj[i] >= 0 ? G.objects[G.obj[i]] : null;
     if (e) html = encTooltip(e);
     else if (o && o.kind === 'building'){
       const b = FP.BUILDINGS[o.type];
       html = `<b>${b.icone} ${b.nome}</b><br><small>${o.type === 'entrada' ? 'Ingresso: ' + U.money(G.ticket) : (o.door >= 0 || b.foraCaminhoOk ? '✅ Conectada' : '⛔ Sem acesso a caminho')}${o.uses ? ' · ' + o.uses + ' usos' : ''}${o.revenue ? ' · ' + U.money(o.revenue) : ''}</small>`;
     } else if (o){
       const d = FP.DECOS[o.type]; html = `<b>${d.nome}</b>${d.biomas.length ? '<br><small>Biomas: ' + d.biomas.map(b => FP.BIOMES[b].nome).join(', ') + '</small>' : ''}`;
-    } else if (!G.owned[i] && !G.road[i]) html = `<small>Terreno não adquirido · lote ${U.money(FP.World.chunkPrice(G, ...FP.World.chunkOf(t.x, t.y)))}</small>`;
+    } else if (!G.owned[i] && !G.road[i]) html = `<small>${lot ? '🅿️ Pátio antes da entrada (só estacionamento e paisagismo)' : 'Terreno não adquirido'} · lote ${U.money(FP.World.chunkPrice(G, ...FP.World.chunkOf(t.x, t.y)))}</small>`;
     else if (G.litter[i]) html = `<small>Lixo no caminho (${G.litter[i]})</small>`;
   }
   const tip = $('#tooltip');
@@ -502,7 +504,15 @@ function encTooltip(e){
   if (!e.viewTiles.length) html += '<div class="twarn">👁️ Sem caminho para visitantes ao lado</div>';
   return html;
 }
+/* v2.9: os selos são recalculados 3×/s por recinto (antes: a cada quadro, com 3 filtros de animais cada) */
+const iconCache = new WeakMap();
 UI.encAlertIcons = function(e){
+  const t = performance.now(), c = iconCache.get(e);
+  if (c && t - c.t < 330) return c.ic;
+  const ic = encIcons(e); iconCache.set(e, {t, ic});
+  return ic;
+};
+function encIcons(e){
   const G = FP.G;
   const as = FP.World.encAnimals(G, e);
   const ic = [];
@@ -513,7 +523,7 @@ UI.encAlertIcons = function(e){
   if (as.some(a => a.sick && a.sick.known)) ic.push('🤒');
   if (FP.World.encOccupancy(G, e).occ > 1) ic.push('⚠️');
   return ic;
-};
+}
 
 /* =============== CLIQUE NO MUNDO =============== */
 UI.clickWorld = function(t){
@@ -1032,7 +1042,7 @@ function pGuide(){
     ['Avance de etapa', 'Veja os objetivos no painel 🏆 Progresso.', G.stage >= 2]
   ];
   let h = '<div class="guide">' + steps.map(([t, d, ok], i) => `<div class="gstep ${ok ? 'ok' : ''}"><span>${ok ? '✅' : i + 1}</span><div><b>${t}</b><p>${d}</p></div></div>`).join('') + '</div>';
-  h += `<h4>Controles</h4><p class="note">WASD/setas movem a câmera · roda do mouse: zoom · botão direito/meio arrasta · Espaço pausa · 1-4 velocidade · Esc cancela · L alterna lentes · F5 salva.</p>
+  h += `<h4>Controles</h4><p class="note">WASD/setas movem a câmera · roda do mouse: zoom · botão direito/meio arrasta · Espaço pausa · 1-4 velocidade · Esc cancela · L alterna lentes · F5 ou Ctrl+S salva.</p>
   <h4>Leitura do parque</h4><p class="note">Passe o mouse sobre recintos para ver <b>população/capacidade</b> (ex.: 5/15), bem-estar, limpeza, alimentação, saúde e habitat. Ícones sobre recintos indicam problemas: 🍖 fome · 🧹 sujeira · 🤒 doença · ⚠️ superlotação. Use as lentes (canto inferior direito) para colorir os recintos por indicador.</p>
   <p><a class="btn sm ghost" href="docs/MANUAL_DO_JOGO.html" target="_blank">📖 Abrir o manual completo</a></p>`;
   return h;

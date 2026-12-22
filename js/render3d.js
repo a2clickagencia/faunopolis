@@ -46,15 +46,28 @@ R3._dbg = () => ({scene, camera, renderer, sun, skyUni, terrainGeo});
 /* sub: subdivisões do terreno · env: reflexos do céu (PMREM) · view: alcance da visão
    detail: detalhe dos animais esculpidos · people: pessoas desenhadas · halos: brilhos noturnos */
 const QUAL = {
-  alta:   {nome: 'Alta',   pr: 1.5,  shadows: true,  shadow: 2048, soft: false, grass: .6,   aa: true,  sub: 2, env: true,  view: 1,   detail: 1,   people: 1700, halos: 400, lodA: 55, lodT: 80},
-  media:  {nome: 'Média',  pr: 1.25, shadows: true,  shadow: 1024, soft: false, grass: .4,  aa: true,  sub: 2, env: true,  view: .8,  detail: .8,  people: 600,  halos: 120, lodA: 40, lodT: 58},
+  alta:   {nome: 'Alta',   pr: 1.5,  shadows: true,  shadow: 2048, soft: false, grass: .45,  aa: true,  sub: 2, env: true,  view: 1,   detail: 1,   people: 1700, halos: 400, lodA: 46, lodT: 72},
+  media:  {nome: 'Média',  pr: 1.25, shadows: true,  shadow: 1024, soft: false, grass: .3,  aa: true,  sub: 2, env: true,  view: .8,  detail: .8,  people: 600,  halos: 120, lodA: 36, lodT: 54},
   baixa:  {nome: 'Baixa',  pr: 1,    shadows: false, shadow: 1024, soft: false, grass: 0,   aa: false, sub: 1, env: false, view: .55, detail: .5,  people: 250,  halos: 0, lodA: 32, lodT: 46},
   minima: {nome: 'Mínima', pr: .75,  shadows: false, shadow: 512,  soft: false, grass: 0,   aa: false, sub: 1, env: false, view: .4,  detail: .42, people: 120,  halos: 0, lodA: 24, lodT: 34}
 };
 R3.QUAL = QUAL;
+/* v2.9: notebooks com vídeo integrado (ou sem aceleração) começam na qualidade média no modo automático */
+let _intGpu = null;
+function integratedGpu(){
+  if (_intGpu !== null) return _intGpu;
+  _intGpu = false;
+  try {
+    const gl = document.createElement('canvas').getContext('webgl'), e = gl && gl.getExtension('WEBGL_debug_renderer_info');
+    const n = e ? String(gl.getParameter(e.UNMASKED_RENDERER_WEBGL)) : '';
+    _intGpu = /Intel(?!.*Arc)|SwiftShader|llvmpipe|Microsoft Basic|Radeon\(TM\) (Vega \d+ )?Graphics|Radeon Graphics/i.test(n);
+    const l = gl && gl.getExtension('WEBGL_lose_context'); if (l) l.loseContext();
+  } catch (err){}
+  return _intGpu;
+}
 R3.autoQuality = function(){
   const coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
-  if (!coarse) return 'alta';
+  if (!coarse) return integratedGpu() ? 'media' : 'alta';
   const mem = navigator.deviceMemory || 4, cores = navigator.hardwareConcurrency || 4;
   const big = Math.min(screen.width, screen.height) >= 700;
   if (big && mem >= 6 && cores >= 8) return 'media';
@@ -116,6 +129,7 @@ function init(){
   try {
     renderer = new THREE.WebGLRenderer({canvas, antialias: Q().aa, powerPreference: 'high-performance'});
   } catch (e){ FP.UI.toast('Seu navegador não suporta WebGL: o modo 3D está indisponível.', 'error'); return false; }
+  if (renderer.debug) renderer.debug.checkShaderErrors = false; // v2.9: não trava esperando o relatório de cada shader
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = .86;
@@ -413,7 +427,7 @@ let pathMeshes = {}, cageWallMesh, cagePostMesh, cageRoofMesh;
 const CAGE_H = 2.6;
 let terrainMesh, terrainGeo, waterMesh, pathMesh, roadMesh, curbMesh, grassMesh, lineMesh, fenceMesh, postMesh, ownedLineMesh, overlayMesh, overlayCanvas, overlayCtx, overlayTex;
 let decoGroup, bldGroup, signGroup, animalGroup, carGroup, haloGroup;
-let bulbMesh, poolMesh;
+let bulbMesh, poolMesh, lotMesh, rowStart, usedV;
 let pTorso, pHead, pHair, pLeg, pArm;
 const prev = {};
 const OVS = 6;
@@ -425,12 +439,7 @@ function buildStatic(){
   terrainGeo = new THREE.BufferGeometry();
   const pos = new Float32Array(VW * VH * 3), uv = new Float32Array(VW * VH * 2);
   for (let vy = 0; vy < VH; vy++) for (let vx = 0; vx < VW; vx++){ const k = vy * VW + vx; pos[k * 3] = vx / SUB; pos[k * 3 + 2] = vy / SUB; uv[k * 2] = vx / SUB * .5; uv[k * 2 + 1] = vy / SUB * .5; }
-  const idx = new Uint32Array((VW - 1) * (VH - 1) * 6); let q = 0;
-  for (let vy = 0; vy < VH - 1; vy++) for (let vx = 0; vx < VW - 1; vx++){
-    const a = vy * VW + vx, b = a + 1, c = a + VW, d = c + 1;
-    if ((vx + vy) % 2){ idx[q++] = a; idx[q++] = c; idx[q++] = b; idx[q++] = b; idx[q++] = c; idx[q++] = d; }
-    else { idx[q++] = a; idx[q++] = c; idx[q++] = d; idx[q++] = a; idx[q++] = d; idx[q++] = b; }
-  }
+  const idx = new Uint32Array((VW - 1) * (VH - 1) * 6); // preenchido em buildTerrainIndex
   terrainGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   terrainGeo.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(VW * VH * 3), 3));
   terrainGeo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(VW * VH * 3), 3));
@@ -461,8 +470,13 @@ function buildStatic(){
     const m = new THREE.Mesh(new THREE.BufferGeometry(), PBR({map: tx.map, normalMap: tx.normal, normalScale: new THREE.Vector2(.7, .7), roughness: FP.PATHS[k].key === 'concreto' ? .8 : .92, envMapIntensity: .5, polygonOffset: true, polygonOffsetFactor: -1}));
     m.receiveShadow = true; m.frustumCulled = false; scene.add(m); pathMeshes[k] = m;
   });
+  // v2.9: pátio de concreto antes da entrada (vagas pintadas na textura; 2 triângulos por faixa contínua)
+  const lt = document.createElement('canvas'); lt.width = 256; lt.height = 512; FP.Render.paintLot(lt.getContext('2d'), 128);
+  const lotTex = new THREE.CanvasTexture(lt); lotTex.encoding = THREE.sRGBEncoding; lotTex.wrapS = lotTex.wrapT = THREE.RepeatWrapping; lotTex.repeat.set(.5, .25); lotTex.anisotropy = 4;
+  lotMesh = new THREE.Mesh(new THREE.BufferGeometry(), PBR({map: lotTex, color: col('#b4b8b4'), roughness: .95, envMapIntensity: .35}));
+  lotMesh.receiveShadow = true; lotMesh.frustumCulled = false; scene.add(lotMesh);
   roadMesh = new THREE.Mesh(new THREE.BufferGeometry(), matRoad); roadMesh.receiveShadow = true; roadMesh.frustumCulled = false; scene.add(roadMesh);
-  curbMesh = new THREE.InstancedMesh(M3.S.rbox(1, .07, .1, .025, 1), matCurb, 24000);
+  curbMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, .07, .1).translate(0, .035, 0), matCurb, 24000);
   curbMesh.receiveShadow = true; curbMesh.castShadow = false; /* v2.7: meio-fio baixo não projeta sombra */
   curbMesh.frustumCulled = false; curbMesh.count = 0; scene.add(curbMesh);
   // faixas da estrada
@@ -471,12 +485,12 @@ function buildStatic(){
   // --- grama instanciada com vento ---
   buildGrass();
   // --- cercas ---
-  const rail = new THREE.CylinderGeometry(.028, .028, 1, 5); rail.rotateZ(Math.PI / 2);
+  const rail = new THREE.CylinderGeometry(.028, .028, 1, 4, 1, true); /* v2.9: 8 triângulos (eram 20) */ rail.rotateZ(Math.PI / 2);
   fenceMesh = new THREE.InstancedMesh(rail, matFence, 40000);
   fenceMesh.castShadow = false; fenceMesh.receiveShadow = true; /* só os postes projetam sombra */
   // v2.8: a v2.7 deixou esta linha dentro de um comentário e o alambrado nunca era adicionado à cena 3D
   fenceMesh.frustumCulled = false; fenceMesh.count = 0; scene.add(fenceMesh);
-  const postG = M3.S.lathe('fpost', [[0, 0], [.055, 0], [.05, .88], [.035, .96], [0, .98]], 10);
+  const postG = M3.S.lathe('fpost', [[0, 0], [.055, 0], [.05, .88], [0, .98]], 6);
   postMesh = new THREE.InstancedMesh(postG, matPost, 20000);
   postMesh.castShadow = true; postMesh.receiveShadow = true; postMesh.frustumCulled = false; postMesh.count = 0; scene.add(postMesh);
   // --- v2.6: viveiros telados (paredes e teto de tela, postes de metal) ---
@@ -527,7 +541,88 @@ function tileColor(G, i, x, y){
   if (!c){ c = tColCache[k] = lerpC(t.cor, t.cor2, (k % 4) / 3); }
   return c;
 }
-let waterDist = null;
+/* v2.9: malha do terreno em dois níveis. Só onde o tipo de chão muda (margens de lago,
+   bordas de bioma) dentro do terreno adquirido há subdivisões; o resto usa 2 triângulos por tile, e o pátio de concreto dispensa o terreno embaixo.
+   Os vértices do meio nas divisas são alinhados com a borda reta vizinha, para não abrir frestas. */
+let fine = null;
+function buildTerrainIndex(G){
+  const w = FP.W, hh = FP.H, n = w * hh, VW = w * SUB + 1, idx = terrainGeo.index.array;
+  if (!fine){ fine = new Uint8Array(n); rowStart = new Uint32Array(hh + 1); usedV = new Uint8Array(VW * (hh * SUB + 1)); }
+  fine.fill(0); usedV.fill(0);
+  if (SUB > 1) for (let i = 0; i < n; i++){
+    if (!G.owned[i]) continue;
+    const x = i % w, y = (i / w) | 0, t = G.ground[i];
+    for (let yy = Math.max(0, y - 1); yy <= Math.min(hh - 1, y + 1) && !fine[i]; yy++) for (let xx = Math.max(0, x - 1); xx <= Math.min(w - 1, x + 1); xx++) if (G.ground[yy * w + xx] !== t){ fine[i] = 1; break; }
+  }
+  let q = 0;
+  const cell = (a, b, c, d, odd) => {
+    usedV[a] = usedV[b] = usedV[c] = usedV[d] = 1;
+    if (odd){ idx[q++] = a; idx[q++] = c; idx[q++] = b; idx[q++] = b; idx[q++] = c; idx[q++] = d; }
+    else { idx[q++] = a; idx[q++] = c; idx[q++] = d; idx[q++] = a; idx[q++] = d; idx[q++] = b; }
+  };
+  for (let y = 0; y < hh; y++){
+    rowStart[y] = q;
+    for (let x = 0; x < w; x++){
+      const i = y * w + x; if (FP.World.isLot(G, i)) continue;
+      if (fine[i] && SUB > 1){
+        for (let sy = 0; sy < SUB; sy++) for (let sx = 0; sx < SUB; sx++){ const vx = x * SUB + sx, vy = y * SUB + sy, a = vy * VW + vx; cell(a, a + 1, a + VW, a + VW + 1, (vx + vy) % 2); }
+      } else { const a = y * SUB * VW + x * SUB; cell(a, a + SUB, a + SUB * VW, a + SUB * VW + SUB, (x + y) % 2); }
+    }
+  }
+  rowStart[hh] = q;
+  terrainGeo.index.needsUpdate = true;
+}
+/* normais só das linhas alteradas (antes: o mapa inteiro a cada mudança no chão) */
+function terrainNormals(y0, y1){
+  const VW = FP.W * SUB + 1, P = terrainGeo.attributes.position.array, N = terrainGeo.attributes.normal.array, I = terrainGeo.index.array;
+  const v0 = y0 * SUB * VW, v1 = ((y1 + 1) * SUB + 1) * VW;
+  N.fill(0, v0 * 3, v1 * 3);
+  for (let t = rowStart[Math.max(0, y0 - 1)], e = rowStart[Math.min(FP.H, y1 + 2)]; t < e; t += 3){
+    const a = I[t], b = I[t + 1], c = I[t + 2], a3 = a * 3, b3 = b * 3, c3 = c * 3;
+    const ux = P[c3] - P[b3], uy = P[c3 + 1] - P[b3 + 1], uz = P[c3 + 2] - P[b3 + 2], vx = P[a3] - P[b3], vy = P[a3 + 1] - P[b3 + 1], vz = P[a3 + 2] - P[b3 + 2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    if (a >= v0 && a < v1){ N[a3] += nx; N[a3 + 1] += ny; N[a3 + 2] += nz; }
+    if (b >= v0 && b < v1){ N[b3] += nx; N[b3 + 1] += ny; N[b3 + 2] += nz; }
+    if (c >= v0 && c < v1){ N[c3] += nx; N[c3 + 1] += ny; N[c3 + 2] += nz; }
+  }
+  for (let k = v0 * 3; k < v1 * 3; k += 3){ const l = Math.sqrt(N[k] * N[k] + N[k + 1] * N[k + 1] + N[k + 2] * N[k + 2]); if (l){ N[k] /= l; N[k + 1] /= l; N[k + 2] /= l; } else N[k + 1] = 1; }
+  terrainGeo.attributes.normal.needsUpdate = true;
+}
+/* alinha os vértices do meio na divisa entre tile detalhado e tile simples */
+function snapSeams(G, bx0, by0, bx1, by1){
+  if (SUB < 2) return;
+  const w = FP.W, hh = FP.H, VW = w * SUB + 1, P = terrainGeo.attributes.position.array, Cc = terrainGeo.attributes.color.array;
+  const mid = (a, b, m) => { P[m * 3 + 1] = (P[a * 3 + 1] + P[b * 3 + 1]) / 2; for (let c = 0; c < 3; c++) Cc[m * 3 + c] = (Cc[a * 3 + c] + Cc[b * 3 + c]) / 2; };
+  for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++){
+    const i = y * w + x; if (!fine[i]) continue;
+    const a = y * 2 * VW + x * 2, b = a + 2, c = a + 2 * VW, d = c + 2;
+    if (y > 0 && !fine[i - w]) mid(a, b, a + 1);
+    if (y < hh - 1 && !fine[i + w]) mid(c, d, c + 1);
+    if (x > 0 && !fine[i - 1]) mid(a, c, a + VW);
+    if (x < w - 1 && !fine[i + 1]) mid(b, d, b + VW);
+  }
+}
+/* pátio: tiles vizinhos da mesma linha viram um retângulo só, e linhas iguais se juntam */
+function rebuildLot(G){
+  const rects = [], open = new Map();
+  for (let y = FP.World.zooMaxY(G) + 1; y < FP.World.AVENUE_Y; y++){
+    const now = new Map();
+    for (let x = 0; x < FP.W; x++){
+      if (!FP.World.isLot(G, y * FP.W + x)) continue;
+      let e = x; while (e + 1 < FP.W && FP.World.isLot(G, y * FP.W + e + 1)) e++;
+      const k = x + ':' + e, r = open.get(k);
+      if (r){ r[3] = y + 1; now.set(k, r); } else { const nr = [x, y, e + 1, y + 1]; rects.push(nr); now.set(k, nr); }
+      x = e;
+    }
+    open.clear(); now.forEach((r, k) => open.set(k, r));
+  }
+  const pos = [], nor = [], uv = [], idx = [];
+  rects.forEach(([x0, y0, x1, y1]) => { const b = pos.length / 3; pos.push(x0, .005, y0, x1, .005, y0, x0, .005, y1, x1, .005, y1); for (let k = 0; k < 4; k++) nor.push(0, 1, 0); uv.push(x0, -y0, x1, -y0, x0, -y1, x1, -y1); idx.push(b, b + 2, b + 1, b + 1, b + 2, b + 3); });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+  lotMesh.geometry.dispose(); lotMesh.geometry = g; lotMesh.visible = rects.length > 0;
+}
+let waterDist = null, ownedVer = 0;
 function computeWaterDist(G){
   const n = FP.W * FP.H; if (!waterDist) waterDist = new Uint8Array(n);
   const qx = [];
@@ -546,25 +641,34 @@ function updateTerrain(G, all){
   const n = FP.W * FP.H;
   if (!prev.ground){ prev.ground = new Uint8Array(n).fill(255); prev.path = new Uint8Array(n).fill(255); prev.road = new Uint8Array(n).fill(255); prev.owned = new Uint8Array(n).fill(255); }
   let changed = false, ownedChanged = false, pathChanged = false;
+  let bx0 = FP.W, by0 = FP.H, bx1 = -1, by1 = -1; // v2.9: só a região alterada é recalculada
   for (let i = 0; i < n; i++){
     if (prev.ground[i] !== G.ground[i] || prev.owned[i] !== G.owned[i] || prev.path[i] !== G.path[i] || prev.road[i] !== G.road[i]){
       if (prev.owned[i] !== G.owned[i]) ownedChanged = true;
       if (prev.path[i] !== G.path[i] || prev.road[i] !== G.road[i]) pathChanged = true;
       prev.ground[i] = G.ground[i]; prev.path[i] = G.path[i]; prev.road[i] = G.road[i]; prev.owned[i] = G.owned[i];
       changed = true;
+      const x = i % FP.W, y = (i / FP.W) | 0; if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y;
     }
   }
   if (!changed && !all) return false;
   computeWaterDist(G);
-  if (ownedChanged || all || !ownedDist) computeOwnedDist(G);
+  if (pathChanged || ownedChanged || all || !ownedDist) computeOwnedDist(G); // (a estrada também conta)
+  buildTerrainIndex(G); terrainRange();
+  if (ownedChanged || all){ ownedVer++; rebuildLot(G); }
+  // margem: água alcança 4 tiles e a distância ao terreno adquirido, 9
+  const mg = ownedChanged ? 12 : 7;
+  if (all){ bx0 = by0 = 0; bx1 = FP.W - 1; by1 = FP.H - 1; }
+  else { bx0 = Math.max(0, bx0 - mg); by0 = Math.max(0, by0 - mg); bx1 = Math.min(FP.W - 1, bx1 + mg); by1 = Math.min(FP.H - 1, by1 + mg); }
   const VW = FP.W * SUB + 1, VH = FP.H * SUB + 1;
   const P = terrainGeo.attributes.position.array, Cc = terrainGeo.attributes.color.array;
   const agua = FP.T.agua, tmp = new THREE.Color(), grey = new THREE.Color(), bottom = col('#5f6a4a'), deep = col('#2b4a52');
   const isW = new Float32Array(FP.W * FP.H), wdep = new Float32Array(FP.W * FP.H);
   for (let i = 0; i < FP.W * FP.H; i++){ isW[i] = G.ground[i] === agua ? 1 : 0; wdep[i] = Math.min(3, waterDist[i]); }
-  for (let vy = 0; vy < VH; vy++){
-    for (let vx = 0; vx < VW; vx++){
+  for (let vy = by0 * SUB; vy <= (by1 + 1) * SUB; vy++){
+    for (let vx = bx0 * SUB; vx <= (bx1 + 1) * SUB; vx++){
       const k = vy * VW + vx, X = vx / SUB, Y = vy / SUB;
+      if (!usedV[k]) continue;
       // posição levemente "tremida" por ruído: margens e manchas de bioma orgânicas
       const jx = X + (M3.vnoise(X * .55, 3.1, Y * .55) - .5) * .9, jy = Y + (M3.vnoise(X * .55, 8.7, Y * .55) - .5) * .9;
       const cx = Math.floor(jx - .5), cy = Math.floor(jy - .5);
@@ -582,7 +686,7 @@ function updateTerrain(G, all){
       // tiles que tocam o vértice (caminho / terreno adquirido): sem tremido
       for (let ty = Math.ceil(Y) - 1; ty <= Math.floor(Y); ty++) for (let tx = Math.ceil(X) - 1; tx <= Math.floor(X); tx++){
         if (tx < 0 || ty < 0 || tx >= FP.W || ty >= FP.H) continue;
-        const i = ty * FP.W + tx; if (G.owned[i] || G.road[i]) own++; if (G.path[i] || G.road[i]) pav++;
+        const i = ty * FP.W + tx; if (G.owned[i] || G.road[i]) own++; if (G.path[i] || G.road[i] || FP.World.isLot(G, i)) pav++;
       }
       const wf = ww ? wat / ww : 0, depth = wat ? dep / wat : 0;
       const t = U.clamp((wf - .28) / .44, 0, 1), sm = t * t * (3 - 2 * t);
@@ -600,8 +704,9 @@ function updateTerrain(G, all){
       Cc[k * 3] = tmp.r; Cc[k * 3 + 1] = tmp.g; Cc[k * 3 + 2] = tmp.b;
     }
   }
+  snapSeams(G, bx0, by0, bx1, by1);
   terrainGeo.attributes.position.needsUpdate = true; terrainGeo.attributes.color.needsUpdate = true;
-  terrainGeo.computeVertexNormals();
+  terrainNormals(by0, by1);
   if (pathChanged || all) rebuildPaths(G);
   if (ownedChanged || all) rebuildOwnedLine(G);
   return true;
@@ -731,29 +836,33 @@ function buildGrass(){
   scene.add(grassMesh);
 }
 let grassSig = '';
+let grassTiles = [], grassQ = 0; // v2.9: tufos prontos por tile (só o tile que muda de chão é refeito)
 function rebuildGrass(G){
   mats();
   if (!Q().grass){ grassMesh.count = 0; stash(grassMesh); return; }
   const PAL = {[FP.T.grama]: ['#5d9a3c', '#86c254', 7], [FP.T.savana]: ['#b09a44', '#e2cf78', 6], [FP.T.floresta]: ['#356a2e', '#5aa04a', 5], [FP.T.cerrado]: ['#8a7f3a', '#b9a656', 3], [FP.T.lama]: ['#556a38', '#7a8f4a', 2], [FP.T.mistico]: ['#7a5ac8', '#c8a8ff', 3], [FP.T.neve]: ['#c8d8de', '#f4fbff', 0]};
+  if (grassQ !== Q().grass){ grassTiles = []; grassQ = Q().grass; }
   let k = 0; const max = grassMesh.instanceMatrix.count, c = new THREE.Color(), q = new THREE.Quaternion(), ax = new THREE.Vector3(0, 1, 0);
   for (let i = 0; i < FP.W * FP.H && k < max - 6; i++){
-    if (G.path[i] || G.road[i]) continue;
+    if (!G.owned[i] || G.path[i] || G.road[i]) continue; // v2.9: grama só dentro do terreno adquirido
     const pal = PAL[G.ground[i]]; if (!pal || !pal[2]) continue;
     const o = G.obj[i];
     if (o >= 0){ const ob = G.objects[o]; if (ob && (ob.kind === 'building' || (FP.DECOS[ob.type] && FP.DECOS[ob.type].bloqueia))) continue; }
     const x = i % FP.W, y = (i / FP.W) | 0;
-    const own = G.owned[i];
-    const n = Math.round((own ? pal[2] : Math.max(1, pal[2] - 4)) * Q().grass);
-    const tc = tileColor(G, i, x, y);
-    for (let j = 0; j < n; j++){
-      const hx = U.hash(x, y, 30 + j), hz = U.hash(x, y, 40 + j);
-      const s = (G.ground[i] === FP.T.savana ? 1.5 : 1) * (.75 + U.hash(x, y, 20 + j) * .6);
-      q.setFromAxisAngle(ax, U.hash(x, y, 60 + j) * 6.28);
-      V3.set(x + .1 + hx * .8, 0, y + .1 + hz * .8); S3.set(s, s, s); M4.compose(V3, q, S3); grassMesh.setMatrixAt(k, M4);
-      c.copy(lerpC(pal[0], pal[1], U.hash(x, y, 50 + j))).lerp(tc, .45);
-      if (!own) c.multiplyScalar(.8);
-      grassMesh.setColorAt(k, c); k++;
+    const n = Math.min(Math.round(pal[2] * Q().grass), max - k);
+    let gt = grassTiles[i];
+    if (!gt || gt.g !== G.ground[i]){
+      gt = grassTiles[i] = {g: G.ground[i], m: new Float32Array(n * 16), c: new Float32Array(n * 3)};
+      const tc = tileColor(G, i, x, y);
+      for (let j = 0; j < n; j++){
+        const hx = U.hash(x, y, 30 + j), hz = U.hash(x, y, 40 + j);
+        const s = (G.ground[i] === FP.T.savana ? 1.5 : 1) * (.75 + U.hash(x, y, 20 + j) * .6);
+        q.setFromAxisAngle(ax, U.hash(x, y, 60 + j) * 6.28);
+        V3.set(x + .1 + hx * .8, 0, y + .1 + hz * .8); S3.set(s, s, s); M4.compose(V3, q, S3); M4.toArray(gt.m, j * 16);
+        c.copy(lerpC(pal[0], pal[1], U.hash(x, y, 50 + j))).lerp(tc, .45).toArray(gt.c, j * 3);
+      }
     }
+    grassMesh.instanceMatrix.array.set(gt.m, k * 16); grassMesh.instanceColor.array.set(gt.c, k * 3); k += gt.c.length / 3;
   }
   grassMesh.count = k; grassMesh.instanceMatrix.needsUpdate = true; grassMesh.instanceColor.needsUpdate = true;
   stash(grassMesh);
@@ -817,7 +926,13 @@ function rebuildDecos(G){
   const groups = {}; const bulbs = [], pools = [];
   Object.values(G.objects).forEach(o => {
     if (o.kind !== 'deco') return;
-    const d = FP.DECOS[o.type], vv = o.variant % 3;
+    const d = FP.DECOS[o.type], ti = U.idx(o.x, o.y); let vv = o.variant % 3;
+    if (!G.owned[ti]){
+      // v2.9: mato fora do terreno adquirido: some no pátio de concreto; plantas rasteiras não são desenhadas
+      // e as demais usam o modelo simplificado, numa só variação e sem sombra
+      if (FP.World.isLot(G, ti) || (!d.copa && !d.bloqueia)) return;
+      vv = 'x';
+    }
     (groups[o.type + '|' + vv] = groups[o.type + '|' + vv] || []).push(o);
     if (d.luz){
       const [ox, oz] = d.naBorda ? FP.World.borderOffset(G, o.x, o.y) : [0, 0];
@@ -833,9 +948,10 @@ function rebuildDecos(G){
       if (a.n && a.s) P.push([0, 0, Math.PI / 2, 1]); else { if (a.n) P.push([0, -.25, Math.PI / 2, .5]); if (a.s) P.push([0, .25, Math.PI / 2, .5]); }
       return P; }) : null;
     const nInst = fenceParts ? fenceParts.reduce((n, P) => n + P.length, 0) : list.length;
-    const im = new THREE.InstancedMesh(M3.decoGeo(type, +vv), matStd, Math.max(1, nInst));
-    im.userData.hi = im.geometry; im.userData.dk = [type, +vv]; im.userData.lo = null; im.userData.isLo = false;
-    im.castShadow = !(type === 'flores' || type === 'aguape' || type === 'boia'); im.receiveShadow = true;
+    const wild = vv === 'x';
+    const im = new THREE.InstancedMesh(wild ? M3.decoLod(type, 0) : M3.decoGeo(type, +vv), matStd, Math.max(1, nInst));
+    im.userData.hi = im.geometry; im.userData.dk = [type, wild ? 0 : +vv]; im.userData.lo = wild ? im.geometry : null; im.userData.isLo = false;
+    im.castShadow = !(wild || type === 'flores' || type === 'aguape' || type === 'boia'); im.receiveShadow = true;
     if (fenceParts){
       let k = 0;
       list.forEach((o, i) => { const base = G.path[U.idx(o.x, o.y)] ? .03 : 0; fenceParts[i].forEach(([dx, dz, ry, sx]) => {
@@ -880,9 +996,13 @@ function stash(im){
   const cellOf = new Int32Array(n), order = new Int32Array(n);
   for (let i = 0; i < n; i++){
     const cx = U.clamp(Math.floor((src[i * 16 + 12] + 4) / CELL), 0, CW - 1), cy = U.clamp(Math.floor((src[i * 16 + 14] + 4) / CELL), 0, 4095);
-    cellOf[i] = cy * CW + cx; order[i] = i;
+    cellOf[i] = cy * CW + cx;
   }
-  order.sort((p, q) => cellOf[p] - cellOf[q]);
+  // v2.9: ordenação por contagem (linear) no lugar de comparar dezenas de milhares de instâncias
+  let nc = 0; for (let i = 0; i < n; i++) if (cellOf[i] >= nc) nc = cellOf[i] + 1;
+  const start = new Uint32Array(nc + 1); for (let i = 0; i < n; i++) start[cellOf[i] + 1]++;
+  for (let c = 0; c < nc; c++) start[c + 1] += start[c];
+  for (let i = 0; i < n; i++) order[start[cellOf[i]]++] = i;
   const m = new Float32Array(n * 16), c = srcC ? new Float32Array(n * 3) : null, runs = new Map();
   for (let k = 0; k < n; k++){
     const i = order[k];
@@ -939,6 +1059,12 @@ function computeView(){
   // margem para objetos altos (árvores, prédios) que entram na tela por baixo
   VIEW.x0 = Math.max(-2, x0 - 3); VIEW.x1 = Math.min(FP.W + 2, x1 + 3); VIEW.y0 = Math.max(-2, y0 - 3); VIEW.y1 = Math.min(FP.H + 2, y1 + 4);
 }
+/* terreno: só a faixa de linhas visível (o índice está organizado por linhas de tiles) */
+function terrainRange(){
+  if (!applied.ok || !rowStart) return;
+  const r0 = U.clamp(Math.floor(applied.y0), 0, FP.H), r1 = U.clamp(Math.ceil(applied.y1), r0, FP.H);
+  terrainGeo.setDrawRange(rowStart[r0], rowStart[r1] - rowStart[r0]);
+}
 function updateView(){
   computeView();
   const A = applied, V = VIEW;
@@ -951,10 +1077,7 @@ function updateView(){
     [grassMesh, fenceMesh, postMesh, curbMesh, lineMesh, ownedLineMesh, bulbMesh, poolMesh, cageWallMesh, cageRoofMesh, cagePostMesh].concat(decoMeshes).forEach(cullInst);
     halos.forEach(h => h.visible = inView(h.position.x, h.position.z, 0));
     halosApplied = halos.length;
-    // terreno: só a faixa de linhas visível (o índice está organizado por linhas)
-    const qw = (FP.W * SUB) * 6;
-    const r0 = U.clamp(Math.floor(A.y0 * SUB), 0, FP.H * SUB), r1 = U.clamp(Math.ceil(A.y1 * SUB), 0, FP.H * SUB);
-    terrainGeo.setDrawRange(r0 * qw, Math.max(0, r1 - r0) * qw);
+    terrainRange();
   } else if (halosApplied !== halos.length){ halos.forEach(h => h.visible = inView(h.position.x, h.position.z, 0)); halosApplied = halos.length; }
 }
 
@@ -1140,7 +1263,7 @@ function makeAnimalObj(model){
   return {g, root, limbs, wings, model};
 }
 function updateAnimals(G, dt){
-  const seen = new Set(); let built = 0;
+  const seen = new Set(); let builtMs = 0;
   G.animals.forEach(a => {
     if (a.quar) return;
     seen.add(a.id);
@@ -1149,7 +1272,7 @@ function updateAnimals(G, dt){
     const sexKey = (sp.vis.juba || sp.vis.galhada) ? a.sex : 'X';
     let o = animalObjs.get(a.id);
     if (!o || o.key !== a.sp + sexKey){
-      if (!M3.hasModel(a.sp, sexKey)){ if (built >= (Q().env ? 2 : 1)) return; built++; }
+      if (!M3.hasModel(a.sp, sexKey)){ if (builtMs > 6) return; const t0 = performance.now(); M3.animalModel(a.sp, sexKey); builtMs += performance.now() - t0; } // v2.9: orçamento de tempo por quadro (modelos pesados não se somam)
       if (o) animalGroup.remove(o.g);
       o = makeAnimalObj(M3.animalModel(a.sp, sexKey)); o.key = a.sp + sexKey; o.ph = Math.random() * 6;
       animalGroup.add(o.g); animalObjs.set(a.id, o);
@@ -1336,7 +1459,7 @@ R3.draw = function(dt){
     sigTimer = .5; // v2.7: verificação de mudanças 2×/s (antes 4×/s)
     let os = 0, oc = 0; for (const k in G.objects){ os += +k; oc++; }
     const tChanged = updateTerrain(G, !prev.ground);
-    const dsig = oc + ':' + os + ':' + (G.fenceVersion || 0);
+    const dsig = oc + ':' + os + ':' + (G.fenceVersion || 0) + ':' + ownedVer;
     if (dsig !== decoSig){ decoSig = dsig; rebuildDecos(G); rebuildBuildings(G); }
     let es = ''; for (const k in G.enclosures){ const e = G.enclosures[k]; es += k + ':' + e.tiles.length + ':' + e.minX + ':' + e.minY + ':' + e.maxX + (FP.Render.cageSet && FP.Render.cageSet.has(e.id) ? 'c' : '') + ';'; }
     if (es !== encSig){ encSig = es; rebuildFences(G); }
@@ -1374,6 +1497,7 @@ R3.draw = function(dt){
     if (farT && !u.lo) u.lo = M3.decoLod(u.dk[0], u.dk[1]);
     im.geometry = farT ? u.lo : u.hi; u.isLo = farT;
   }
+  grassMesh.visible = !farT; // v2.9: de longe as lâminas ficam menores que um pixel
   skyMesh.position.copy(camera.position);
   FP.Cam.x = C.syncX = C.tx * T; FP.Cam.y = C.syncY = C.ty * T;
   // água em movimento

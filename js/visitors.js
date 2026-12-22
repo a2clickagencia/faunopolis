@@ -177,9 +177,10 @@ function pickEnclosure(v){
   }
   if (!best.size) return null;
   let pick = null, ps = Infinity;
+  // v2.9: população por recinto numa única passada (antes: um filtro de todos os animais por recinto)
+  const pop = {}; for (const a of G.animals) if (!a.quar) pop[a.enc] = (pop[a.enc] || 0) + 1;
   best.forEach((d, e) => {
-    const enc = G.enclosures[e];
-    const animals = enc ? Wd().encAnimals(G, enc).length : 0;
+    const animals = pop[e] || 0;
     const s = (d + 3) * U.rand(.55, 1.45) + (goingTo.get(e) || 0) * 2.5 - (animals ? 6 : -20);
     if (s < ps){ ps = s; pick = e; }
   });
@@ -333,7 +334,7 @@ V.update = function(dtGame){
   const gone = G.visitors.filter(v => v.state === 'gone');
   if (gone.length){
     gone.forEach(v => {
-      G.stats.satSum += v.happy; G.stats.satN++;
+      G.stats.satSum += U.clamp(v.happy, 0, 100); G.stats.satN++;
       if (v.happy > 80 && Math.random() < .15) V.comment('bonito');
     });
     G.visitors = G.visitors.filter(v => v.state !== 'gone');
@@ -346,7 +347,7 @@ V.update = function(dtGame){
 V.satisfaction = function(){
   const G = FP.G;
   let s = G.stats.satSum, n = G.stats.satN;
-  G.visitors.forEach(v => { s += v.happy; n++; });
+  G.visitors.forEach(v => { s += U.clamp(v.happy, 0, 100); n++; });
   return n ? s / n : G.stats.satToday;
 };
 

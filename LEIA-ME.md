@@ -2,7 +2,7 @@
 
 Jogo de simulação, construção e gestão de zoológico em **3D de alta qualidade** e 2D (HTML5, roda no navegador, sem instalação).
 
-> **Versão 2.8 (19/12/2026)**: veja [`NOVIDADES_v2.8.md`](NOVIDADES_v2.8.md) (decoração por categorias, enriquecimento sazonal, itens recomendados, cercas corrigidas no 2D/3D, portão de funcionários, visitantes nas áreas novas e área antes da entrada) e o [`CHANGELOG.md`](CHANGELOG.md). Anteriores: [`NOVIDADES_v2.7.md`](NOVIDADES_v2.7.md) (3D muito mais leve, preço fixo dos lotes, finanças com lojinhas e restaurantes, 33 itens de decoração e visitantes circulando pelo zoológico inteiro), [`NOVIDADES_v2.6.md`](NOVIDADES_v2.6.md) (modo criativo, pisos, brinquedos equilibrados, viveiros, luz e terrenos), [`NOVIDADES_v2.5.md`](NOVIDADES_v2.5.md), [`NOVIDADES_v2.4.md`](NOVIDADES_v2.4.md) (desempenho no celular) e [`NOVIDADES_v2.3.md`](NOVIDADES_v2.3.md). Histórico: [`NOVIDADES_v7.2.md`](NOVIDADES_v7.2.md) (2.2, celular e tablet), [`NOVIDADES_v7.1.md`](NOVIDADES_v7.1.md) (2.1) e [`NOVIDADES_v2.0.md`](NOVIDADES_v2.0.md).
+> **Versão 2.9 (22/12/2026)**: veja [`NOVIDADES_v2.9.md`](NOVIDADES_v2.9.md) (3D mais leve no navegador, pátio de concreto antes da entrada, Ctrl+Z refeito e correções) e o [`CHANGELOG.md`](CHANGELOG.md). Anteriores: [`NOVIDADES_v2.8.md`](NOVIDADES_v2.8.md) (decoração por categorias, enriquecimento sazonal, itens recomendados, cercas corrigidas no 2D/3D, portão de funcionários, visitantes nas áreas novas e área antes da entrada), [`NOVIDADES_v2.7.md`](NOVIDADES_v2.7.md) (3D muito mais leve, preço fixo dos lotes, finanças com lojinhas e restaurantes, 33 itens de decoração e visitantes circulando pelo zoológico inteiro), [`NOVIDADES_v2.6.md`](NOVIDADES_v2.6.md) (modo criativo, pisos, brinquedos equilibrados, viveiros, luz e terrenos), [`NOVIDADES_v2.5.md`](NOVIDADES_v2.5.md), [`NOVIDADES_v2.4.md`](NOVIDADES_v2.4.md) (desempenho no celular) e [`NOVIDADES_v2.3.md`](NOVIDADES_v2.3.md). Histórico: [`NOVIDADES_v7.2.md`](NOVIDADES_v7.2.md) (2.2, celular e tablet), [`NOVIDADES_v7.1.md`](NOVIDADES_v7.1.md) (2.1) e [`NOVIDADES_v2.0.md`](NOVIDADES_v2.0.md).
 
 ## Como jogar agora
 - **No navegador:** https://faunopolis.a2clickagencia.workers.dev
@@ -31,6 +31,6 @@ Jogo de simulação, construção e gestão de zoológico em **3D de alta qualid
 Extras: `galeria-de-sprites.html` (todos os sprites do jogo) e `tools/gerar-tabelas.js` (sincroniza as tabelas do manual com o código).
 
 ## Controles essenciais
-WASD/setas: câmera · roda: zoom · botão direito: arrastar/cancelar · V: modo de câmera · Q/E: girar (3D) · R: girar cerca selecionada · botão do meio: orbitar (3D) · Shift+roda: inclinar · Espaço: pausa · 1–4: velocidade · C: caminho · R: recinto · X: liberar área de recinto · B: demolir · L: lentes · F5: salvar · Esc: fechar.
+WASD/setas: câmera · roda: zoom · botão direito: arrastar/cancelar · V: modo de câmera · Q/E: girar (3D) · R: girar cerca selecionada · botão do meio: orbitar (3D) · Shift+roda: inclinar · Espaço: pausa · 1–4: velocidade · C: caminho · R: recinto · X: liberar área de recinto · B: demolir · L: lentes · F5 ou Ctrl+S: salvar · Ctrl+Z: desfazer · Esc: fechar.
 
-Versão 2.8.0 — 19/12/2026
+Versão 2.9.0 — 22/12/2026

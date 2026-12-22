@@ -19,10 +19,10 @@ O comando monta a pasta `dist-web/` (apenas os arquivos do jogo) e publica no Cl
    - `CLOUDFLARE_ACCOUNT_ID`, que aparece na página inicial do painel do Cloudflare.
 
 ## Lançar uma nova versão do instalador
-1. Mude `"version"` no `package.json`, por exemplo para `7.2.0`.
+1. Mude `"version"` no `package.json`, por exemplo para `2.9.0`.
 2. Faça o commit e envie a tag:
    ```powershell
-   git tag v7.2.0; git push; git push --tags
+   git tag v2.9.0; git push; git push --tags
    ```
 3. O GitHub Actions (workflow "Instalador Windows") monta o `.exe` e cria a Release. O arquivo sempre se chama `Faunopolis-Setup.exe`, então o link direto acima não muda.
 4. Publique o site também (`npm run deploy:web`): o celular recebe a versão nova ao abrir o jogo com internet.
